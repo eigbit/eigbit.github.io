@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://paolutan.github.io/sitemap.xml
+Sitemap: https://eigbit.github.io/sitemap.xml
