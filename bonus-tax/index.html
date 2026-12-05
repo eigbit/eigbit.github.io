@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html data-page-node-id="1FxWXwFDBK9aasmvfsQwdj" lang="zh-CN"><head data-page-node-id="kG3vJ8gZBN9GHyUPeDr31m">
+  <meta data-page-node-id="oOHCtHBYLIkAlgBF1cKQPk" charset="UTF-8">
+  <meta data-page-node-id="jkrtLoRTtbhWunve1nWA9z" name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-page-node-id="lTe2xZ0wSVbVJnN1rODeIB" data-pnid-children="7Q8QuY5MGBTEEtGTBcLwSg">中国年终奖个税智能筹划测算器（2026-2027政策版）</title>
+  <style data-page-node-id="cEBROMjcyayXZo6fLCO1MY" data-pnid-children="vB44N3mBHJ6ztRmeExXhQc">
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0ea5e9;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --border: #e2e8f0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-md: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    /* 所有金额与数字强制等宽对齐 */
+    .form-input,
+    .metric-val-big,
+    .metric-val-sub,
+    .plan-tax-num,
+    .plan-diff,
+    .plan-detail-item strong,
+    .stat-cell strong,
+    .social-pill strong,
+    .summary-row span:last-child,
+    table.blind-table td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 隐藏 number 输入框自带的微调上下箭头，避免与右侧“元/月”重叠 */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* 顶部横幅 */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 36px 24px 42px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0) 70%);
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #bae6fd;
+      margin-bottom: 12px;
+    }
+
+    .hero-badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hero-badge.privacy {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      margin-bottom: 0;
+    }
+
+    .hero-badge {
+      margin-bottom: 0;
+    }
+
+    /* 输入框聚焦/悬停时的隐私安全浮动气泡提示（替代常驻占位提示框） */
+    .input-wrap::after {
+      content: "🔒 薪酬隐私保护：纯本地离线测算，系统不上传、不留存任何记录";
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 6px);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 20;
+    }
+
+    .input-wrap:focus-within::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: #cbd5e1;
+      max-width: 760px;
+    }
+
+    /* 主体双栏网格（左右两列顶部与底部严格对齐，内部自适应均分高度） */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 425px minmax(0, 1fr);
+      gap: 24px;
+      margin-top: -24px;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+      align-items: stretch;
+    }
+
+    .main-grid > * {
+      min-width: 0;
+    }
+
+    .left-col,
+    .result-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* 让左右两栏底部的最后一张卡片（附录 & 第三步）自动延伸对齐底边 */
+    .card-appendix {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-appendix > div:first-child {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-appendix .table-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-appendix table.blind-table {
+      flex: 1;
+      height: 100%;
+    }
+
+    .card-step3 {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .advice-grid-3col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .advice-grid-3col .advice-item {
+      flex: 1;
+    }
+
+    .preset-bar {
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      padding: 7px 10px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-input {
+      padding: 9px 44px 9px 28px;
+      font-size: 14px;
+    }
+
+    .social-auto-box {
+      padding: 9px 11px;
+      margin-top: 7px;
+    }
+
+    .summary-strip {
+      margin-top: 14px;
+      padding: 10px 12px;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      /* 窄屏单列模式下，拆开左右列容器直接按顺序排列：第一步 → 第二步 → 第三步 → 附录 */
+      .left-col,
+      .result-col {
+        display: contents;
+      }
+      .card-step1 { order: 1; }
+      .saving-banner { order: 2; }
+      #blindAlertBox { order: 3; }
+      .card-step2 { order: 4; }
+      .card-step3 { order: 5; }
+      .card-appendix { order: 6; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 典型案例预设按钮 */
+    .preset-bar {
+      margin-bottom: 20px;
+    }
+
+    .preset-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      display: block;
+      font-weight: 500;
+    }
+
+    .preset-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.10);
+    }
+
+    .preset-btn strong {
+      display: block;
+      font-size: 12px;
+      color: var(--primary-dark);
+      margin-bottom: 2px;
+    }
+
+    .preset-btn span {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* 表单项 */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 14px;
+      color: var(--text-sub);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 44px 10px 28px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: all 0.15s;
+    }
+
+    .form-input:focus {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 2px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+
+    .mode-switch button.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      font-weight: 600;
+    }
+
+    /* 专项附加扣除快捷标签 */
+    .deduction-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .chip.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    /* 三险一金自动估算控制栏 */
+    .social-auto-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .social-auto-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .social-row-label {
+      color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .social-select {
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      flex: 1;
+      min-width: 0;
+      max-width: 245px;
+      text-overflow: ellipsis;
+    }
+
+    .social-select:focus {
+      border-color: var(--primary);
+    }
+
+    .social-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .social-badge.manual {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .social-recalc-btn {
+      font-size: 11px;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: underline;
+      padding: 0;
+      display: none;
+    }
+
+    .social-recalc-btn.show {
+      display: inline;
+    }
+
+    .social-formula-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      line-height: 1.45;
+    }
+
+    .summary-strip {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 18px;
+      font-size: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .summary-row:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .summary-val-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .rate-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    /* 核心省税结论横幅 */
+    .saving-banner {
+      background: linear-gradient(135deg, #065f46 0%, #047857 50%, #059669 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: 0 12px 28px -6px rgba(5, 150, 105, 0.35);
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .saving-banner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .saving-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .saving-headline {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.35;
+    }
+
+    .saving-desc {
+      font-size: 13px;
+      color: #d1fae5;
+      line-height: 1.55;
+    }
+
+    .saving-metrics {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .metric-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+
+    .metric-val-big {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fde047;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-val-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* 盲区警告框 */
+    .alert-box {
+      display: none;
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      color: #7f1d1d;
+    }
+
+    .alert-box.show {
+      display: block;
+    }
+
+    .alert-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--danger);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-text {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* 方案对比卡片网格 */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .plans-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .plan-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      background: #ffffff;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      transition: all 0.2s;
+    }
+
+    .plan-card.best {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 45%);
+      box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.15);
+    }
+
+    .best-ribbon {
+      position: absolute;
+      top: -11px;
+      right: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .plan-card.best .best-ribbon {
+      display: inline-block;
+    }
+
+    .plan-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .plan-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+      min-height: 36px;
+    }
+
+    .plan-tax-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .plan-card.best .plan-tax-num {
+      color: var(--primary-dark);
+    }
+
+    .plan-diff {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .plan-diff.is-best {
+      color: var(--success);
+    }
+
+    .plan-diff.is-more {
+      color: var(--danger);
+    }
+
+    .plan-detail-list {
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      margin-top: auto;
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .plan-detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .plan-detail-item strong {
+      color: var(--text-main);
+    }
+
+    /* 税负可视化横向对比条 */
+    .tax-bar-wrap {
+      margin: 4px 0 12px;
+      background: #f1f5f9;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .tax-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #94a3b8;
+      transition: width 0.25s ease;
+    }
+
+    .plan-card.best .tax-bar-fill {
+      background: linear-gradient(90deg, #2563eb 0%, #10b981 100%);
+    }
+
+    /* 交互式拆分滑块推演 */
+    .slider-section {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .slider-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .slider-ctrl {
+      width: 100%;
+      margin: 6px 0 4px;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      user-select: none;
+    }
+
+    .slider-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .slider-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-cell span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .stat-cell strong {
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    /* 实操行动指南与进阶扣除（纵向卡片支持3列等高并排） */
+    .advice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .advice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .advice-item:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .advice-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .advice-content h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.4;
+      margin: 0 0 4px 0;
+    }
+
+    .advice-content p {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* 6个临界点速查表（紧凑适合左侧栏） */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.blind-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: left;
+    }
+
+    table.blind-table th,
+    table.blind-table td {
+      padding: 8.5px 6px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.blind-table th {
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    table.blind-table tr.active-zone {
+      background: #fef2f2;
+      font-weight: 600;
+    }
+
+    table.blind-table tr.active-zone td {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body data-page-node-id="ZbCRpdkm3H45a7zKHdusVG">
+
+  <!-- 顶部标题栏 -->
+  <header data-page-node-id="YfuL7hY3HmWou5qz4fmYk0" class="hero">
+    <div data-page-node-id="eaBHa7dclYeNptpL1ROQWC" class="container">
+      <div data-page-node-id="d8h4VOsY7y6GAjAEm9INq8" class="hero-badges-wrap">
+        <div data-page-node-id="3E9EtMxAQENxtFMxC57QWx" class="hero-badge">依据《财政部 税务总局公告2023年第30号》 · 优惠期至 2027-12-31</div>
+        <div data-page-node-id="LuEZfsuVFSNN91GqsSQqCP" class="hero-badge privacy">
+          <svg data-page-node-id="eXY7z6bOv3hAL0vsgFqMwd" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect data-page-node-id="G0cKQVPlCjaUBVHklWwnrf" x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path data-page-node-id="PYOAv381nALGlzmqdxVKpK" d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span data-page-node-id="5DLhYgXDY3zjfFhDjmneyz">纯本地浏览器测算 · 零上传零留存</span>
+        </div>
+      </div>
+      <h1 data-page-node-id="8PVuH1laGt6FQC4qYL3ItJ">中国年终奖个税智能筹划与拆分测算器</h1>
+      <p data-page-node-id="aKakwecrxQoKOAnqdcps69">输入全年薪资、年终奖及扣除情况，自动穷举全部发放配比，对比「单独计税」「全部并入工资」「临界点拆分+混入工资」三大方案，精准计算最多可少交多少个税。</p>
+    </div>
+  </header>
+
+  <!-- 主体内容 -->
+  <main data-page-node-id="kw1umFgrml7X7Lcj5tI6ae" class="container main-grid">
+
+    <!-- 左栏容器（第一步 + 附录，自然流式高度自适应衔接） -->
+    <div class="left-col">
+
+    <!-- 左侧1：收入与扣除参数输入 -->
+    <section data-page-node-id="RITgD9tQrQCUVaio1fp0mk" class="card card-step1">
+      <div data-page-node-id="scmi2kJPQDGzPFiYx2bxmt" class="card-title">
+        <div data-page-node-id="C3CreXoX4cOif6xsIWtyih" class="card-title-left">
+          <svg data-page-node-id="JxkOrDoArLFARPgT5UvprY" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect data-page-node-id="YCuC3n5vSUOd92VheupxEz" x="2" y="4" width="20" height="16" rx="2"></rect><path data-page-node-id="IoNYmfVQKM0WDp6BcNcWfQ" d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M6 16h12"></path></svg>
+          <span data-page-node-id="Ug0IImlW9cOQcd63VS9Fkm">第一步：输入您的全年收入与扣除</span>
+        </div>
+      </div>
+
+      <!-- 4个典型场景一键体验（随参保城市与公积金比例实时联动） -->
+      <div data-page-node-id="f9Cvo6sJMYGRJhhbhAtATR" class="preset-bar">
+        <span data-page-node-id="m9yHWop9fX4oL3vHAu7WzH" class="preset-label" id="presetBarLabel">快速体验典型案例（已与当前所选城市及公积金比例联动）：</span>
+        <div data-page-node-id="l9Jk1g92yLdWVPpkMoMBth" class="preset-btns">
+          <button data-page-node-id="pO8xu3gGV8rlclqWGVoETn" type="button" class="preset-btn active" id="presetBtn0" onclick="applyPresetByIndex(0)">
+            <strong data-page-node-id="k3sa89lrMj19AieHz5comX">案例1：低薪高扣除人群</strong>
+            <span data-page-node-id="297jVeKlYCrIVul8xziSbX" id="presetSub0">年薪12万+奖5万，综合省税</span>
+          </button>
+          <button data-page-node-id="TdtWVqk828HAmwPcSTcCHM" type="button" class="preset-btn" id="presetBtn1" onclick="applyPresetByIndex(1)">
+            <strong data-page-node-id="J6wIjf7ikIS7ioJAuXfWwk">案例2：15万年终奖踩盲区</strong>
+            <span data-page-node-id="fAP3lEQ2m22t3mZ1usvFKn" id="presetSub1">拆分6千进工资，立省 ¥13,800</span>
+          </button>
+          <button data-page-node-id="FBkDYSebK8TUHZwNYv51Tk" type="button" class="preset-btn" id="presetBtn2" onclick="applyPresetByIndex(2)">
+            <strong data-page-node-id="EI0i9L5CpRbDK7sRg4gjuI">案例3：18万奖跨档拆分</strong>
+            <span data-page-node-id="zpnLAihY216qDS1zMzwu2n" id="presetSub2">14.4万单独+3.6万并入，省 ¥16,800</span>
+          </button>
+          <button data-page-node-id="QRcNXQYqCHWA0mfnAJrvj1" type="button" class="preset-btn" id="presetBtn3" onclick="applyPresetByIndex(3)">
+            <strong data-page-node-id="x0FrXjEp8JpshXyNHzqdpE">案例4：高管31万奖踩盲区</strong>
+            <span data-page-node-id="fjQUVWgFwyrQHEk8BFNzlY" id="presetSub3">卡30万临界点拆分，立省 ¥11,750</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. 日常税前工资 -->
+      <div data-page-node-id="JVewyt6MgOLVhFrYmPKGy6" class="form-group">
+        <div data-page-node-id="NQMDRYPCPcAqBXaXGoc4tW" class="form-header">
+          <label data-page-node-id="DRu8b6iO6wcj2DxgVoY5ja" class="form-label">日常税前工资（不含年终奖）</label>
+          <div data-page-node-id="8upBwce7cme60h2XgrBhlk" class="mode-switch">
+            <button data-page-node-id="IkWsnVjwUvWa9h1JaaKwTf" type="button" id="btnSalaryMonth" class="active" onclick="setSalaryMode('month')">按月输入</button>
+            <button data-page-node-id="66ohChSgtinEPiRS7RRGjx" type="button" id="btnSalaryYear" onclick="setSalaryMode('year')">按年输入</button>
+          </div>
+        </div>
+        <div data-page-node-id="POI5Zx60SEzf4W8uOHnQuC" class="input-wrap">
+          <span data-page-node-id="qyhF2mxZ9kEAX3Dv2xbTFa" class="input-prefix">¥</span>
+          <input data-page-node-id="p9zPYo1j4yAXplnAAgBTPH" type="number" id="salaryInput" class="form-input" value="15000" min="0" step="500" oninput="clearActivePresetHighlight(); onSalaryInput()">
+          <span data-page-node-id="vrF7SIAo1ZMslGRjS356rq" class="input-suffix" id="salarySuffix">元/月</span>
+        </div>
+        <div data-page-node-id="g1zCnyS4ORJeE5DgzuhbGT" class="form-hint" id="salarySubHint" style="margin-top:4px">相当于全年税前工资总额：¥180,000 元/年</div>
+      </div>
+
+      <!-- 2. 计划发放年终奖 -->
+      <div data-page-node-id="gEKus3BDMoPneiq80tt2Ij" class="form-group">
+        <div data-page-node-id="Euccm7LG1Ya9YtTHuCOMS2" class="form-header">
+          <label data-page-node-id="iJEJTkOALujvvnZwipVs32" class="form-label">税前总年终奖金额</label>
+          <span data-page-node-id="BermcWqeqCDcxNf818hQmh" class="form-hint">待筹划的目标奖金池</span>
+        </div>
+        <div data-page-node-id="t9eXFbzjd8pBUaQsTsdiBk" class="input-wrap">
+          <span data-page-node-id="dhuNCRV2LSu047qVRSDkyv" class="input-prefix">¥</span>
+          <input data-page-node-id="1AzuuJtg2KtB0D3pVwH9Tb" type="number" id="bonusInput" class="form-input" value="150000" min="0" step="1000" oninput="clearActivePresetHighlight(); calculateAll()">
+          <span data-page-node-id="UEMUb8YwvZ5rQ9dpeULbN0" class="input-suffix">元/年</span>
+        </div>
+      </div>
+
+      <!-- 3. 三险一金个人缴纳部分 -->
+      <div data-page-node-id="fZ119gFCNAgUspcsV2yyGu" class="form-group"><div data-page-node-id="HnX3CGEuJIOgSbyp9qC9HN" class="form-header">
+          <label data-page-node-id="bRmShzzeHDGmQzdCFcd7zQ" class="form-label">全年五险一金（个人缴纳部分）</label>
+          <div data-page-node-id="KFpDYzRO8iHRvzKKX26GD4" style="display:flex;align-items:center;gap:8px">
+            <span data-page-node-id="tgs7miNf27pg1J8GMy86uu" class="social-badge" id="socialModeBadge">自动按比例估算</span>
+            <button data-page-node-id="mFxhlcBkELchO2wcHfgLA9" type="button" class="social-recalc-btn" id="btnRestoreAutoSocial" onclick="restoreAutoSocial()">恢复自动计算</button>
+          </div>
+        </div><div data-page-node-id="FRrz6bbzkgsNHWrwI6kpij" class="input-wrap">
+          <span data-page-node-id="zpuvBjVTRoiaDshVT0yWCr" class="input-prefix">¥</span>
+          <input data-page-node-id="wL3WJcYY8xiDKdg3gW64Ne" type="number" id="socialInput" class="form-input" value="36900" min="0" step="500" oninput="onManualSocialInput()">
+          <span data-page-node-id="IxzuUMVDtfCuNwxtDVJINg" class="input-suffix">元/年</span>
+        </div><div data-page-node-id="6ZcUbQfgbEjdWi4oNdueU6" class="social-auto-box">
+          <div data-page-node-id="9swJLNPFGyG6Nc8G9C51fU" class="social-auto-row">
+            <span data-page-node-id="SusGHJV5gcC34ZFbsMEn4a" class="social-row-label">参保城市（3倍封顶）：</span>
+            <select data-page-node-id="OGa8U9yT6mPhmY04z3Ng1D" id="socialCitySelect" class="social-select" onchange="onSocialConfigChange()">
+              <option data-page-node-id="eRU2NSRlSh3MrADsQxGpf3" value="sz" selected="">深圳 · 分档封顶 (最高48,471)</option>
+              <option data-page-node-id="gPQqVMWqihVmGBSvC060bu" value="bj">北京 · 统一封顶 36,348/月</option>
+              <option data-page-node-id="tr7P2RcUdEP3IYTEsVBLjd" value="sh">上海 · 统一封顶 37,731/月</option>
+              <option data-page-node-id="V1hrj6FHb0Zex51YDdqN0l" value="tier2">新一线/省会 · 28,000/月</option>
+              <option data-page-node-id="XZaBZD5Ew3m5hB3CG4ihuu" value="nocap">不设封顶（按实际工资算）</option>
+            </select>
+          </div>
+          <div data-page-node-id="nq4lEHWw63hFJnC6UCdmPT" class="social-auto-row" style="margin-top:8px">
+            <span data-page-node-id="GfqJboyMmjGe4X5LxHgsNi" class="social-row-label">住房公积金个人比例：</span>
+            <select data-page-node-id="JVRXmvEA3hfvtOGVumyFrh" id="socialGjjRateSelect" class="social-select" onchange="onSocialConfigChange()">
+              <option data-page-node-id="6KgAOAIxEGnl0Y7eChiGdx" value="0.12" selected="">12%（顶格 / 沪7%+5%）</option>
+              <option data-page-node-id="4gOxL1QGVLwBM0lcyVgivA" value="0.10">10%（常见较高档）</option>
+              <option data-page-node-id="il3DBClyL6G4MHiDoTWBG9" value="0.08">8%（常规标准档）</option>
+              <option data-page-node-id="MUiDsy9fOj8eH3gEcYjhAc" value="0.07">7%（上海基本顶格）</option>
+              <option data-page-node-id="qnhDCmLgVrML9FGUQp9yVE" value="0.05">5%（法定下限档）</option>
+            </select>
+          </div>
+          <div data-page-node-id="ib1QmG9mPU1BR6Oy22GbQ5" class="social-formula-hint" id="socialFormulaHint"></div>
+        </div></div>
+
+      <!-- 4. 专项附加扣除 -->
+      <div data-page-node-id="rBhf0xsZH1cQzu0TXvDrup" class="form-group">
+        <div data-page-node-id="VP2VAQQ6PLoqU25h4T42GC" class="form-header">
+          <label data-page-node-id="Yy3D3NU6drjk0u3Zi7zKkM" class="form-label">全年专项附加扣除总额</label>
+          <span data-page-node-id="mCNidVmD2sWcFQFmNv8f67" class="form-hint">可点击下方标签快速累加</span>
+        </div>
+        <div data-page-node-id="hlPmYKqGGynj0PG9SzDAHT" class="input-wrap">
+          <span data-page-node-id="p9zPYo1j4yAXplnAAgBTPH" class="input-prefix">¥</span>
+          <input data-page-node-id="Shle0EGgFMEobZ2RkEwQ9l" type="number" id="specialInput" class="form-input" value="24000" min="0" step="1000" oninput="clearChipStates(); calculateAll();">
+          <span data-page-node-id="M66QkH3xhWruaScyfb3fyB" class="input-suffix">元/年</span>
+        </div>
+        <div data-page-node-id="67QBs33UEjwgQi6iLR88S6" class="deduction-chips">
+          <span data-page-node-id="uk2pGwqHgKBGjYSEfknbJF" class="chip active" data-val="24000" onclick="toggleChip(this)">子女教育/婴幼儿 (2.4万/孩)</span>
+          <span data-page-node-id="apsBZXW85UKVq7eRajUGuO" class="chip" data-val="36000" onclick="toggleChip(this)">赡养老人·独生 (3.6万)</span>
+          <span data-page-node-id="5MCwUf1SGh7MKewi3Z9gfB" class="chip" data-val="18000" onclick="toggleChip(this)">租房扣除·一二线 (1.8万)</span>
+          <span data-page-node-id="hucEKzTIBOijivvmTNPyjB" class="chip" data-val="12000" onclick="toggleChip(this)">房贷利息 (1.2万)</span>
+          <span data-page-node-id="jVroms93SxkTsRXxyFiqku" class="chip" data-val="4800" onclick="toggleChip(this)">继续教育 (0.48万)</span>
+        </div>
+      </div>
+
+      <!-- 5. 个人养老金与其他免税扣除 -->
+      <div data-page-node-id="oUNtmkFDVXrCtFbmdE01ZT" class="form-group">
+        <div data-page-node-id="KOhfTsYt1BgEnJryeJ1b7F" class="form-header">
+          <label data-page-node-id="cYDKFGIoWYcDnp2tcApudF" class="form-label">个人养老金 / 税优健康险等其他扣除</label>
+          <span data-page-node-id="SxfUmgSbm1gb7RLqXXuZiA" class="form-hint">养老金上限1.2万/年</span>
+        </div>
+        <div data-page-node-id="A7MyGGJpyUrcbhw3VU7uPd" class="input-wrap">
+          <span data-page-node-id="RCeDVPFM7ixjmXWbB5luuy" class="input-prefix">¥</span>
+          <input data-page-node-id="gLoeMGLVK4cCxBvURmOJRr" type="number" id="otherDedInput" class="form-input" value="0" min="0" step="1000" oninput="calculateAll()">
+          <span data-page-node-id="AuKFEcJIrsufj9VeP5HXSk" class="input-suffix">元/年</span>
+        </div>
+      </div>
+
+      <!-- 左侧底部数据摘要 -->
+      <div data-page-node-id="BPwAzfcmQ4XbWjkPPZ1XQ9" class="summary-strip">
+        <div data-page-node-id="zav04DA2IPHhjrZakaFXgD" class="summary-row">
+          <span data-page-node-id="Qvo69b1d8IAhxzCsHsHy5w">全年法定基本减除费用（起征点）：</span>
+          <span data-page-node-id="Q6Zq0bjjPs7URVYlqZXvyr">¥60,000 元</span>
+        </div>
+        <div data-page-node-id="m8k6vevEaujrKtSAVdhqcr" class="summary-row">
+          <span data-page-node-id="Keszq8NTzQlRyHONhnsOxj">全年免税扣除合计（含起征点）：</span>
+          <span data-page-node-id="Mp9zr7MAeGkBSXkyYFSz3T" id="sumTotalDeduction">¥114,000 元</span>
+        </div>
+        <div data-page-node-id="Ew3bxZa1v87LAN7OgVGKhF" class="summary-row">
+          <span data-page-node-id="zDps2DgTwF4bA6cM8imMDv">日常工资应纳税所得额：</span>
+          <span data-page-node-id="WKWxSVi0Qm0u7230gZA6fH" class="summary-val-wrap" id="sumBaseTaxable">
+            <span data-page-node-id="42RL0ehS4Fm1BzSCPTlAH1">¥66,000 元</span>
+            <span data-page-node-id="dfpPkD3JXLto7HVOsTDeS3" class="rate-pill">税率 10%</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 左侧2：全年一次性奖金6大临界点盲区速查表（紧接第一步下方，高度自适应） -->
+    <div data-page-node-id="b1e0UUJtXPnNESk51O21oY" class="card card-appendix">
+      <div data-page-node-id="z5Xu9DSVdFZf7vBRy9GpS5">
+        <div data-page-node-id="uT1dI6773iC2NxW1cszsYk" class="card-title" style="margin-bottom:12px">
+          <div data-page-node-id="XxrSZCAJyJlDrv6T0CYhHq" class="card-title-left">
+            <svg data-page-node-id="UuM91lqO3nleVowt8mces0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><circle data-page-node-id="xUCZUnH6ZXKdx590EAIGTc" cx="12" cy="12" r="10"></circle><line data-page-node-id="5m6GBD57v5FmfxGJdggNBP" x1="12" y1="8" x2="12" y2="12"></line><line data-page-node-id="0WkiUv01hbelEF9RKRQXqy" x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span data-page-node-id="3CBvjDom3CYtLroscaD7AQ">附：年终奖 6 大“跳档盲区”速查表</span>
+          </div>
+        </div>
+        <div data-page-node-id="t0uMJ4C0elxUljsUZYc3Eu" class="table-wrap">
+          <table data-page-node-id="zoHriKhtVVMt71wodyZIUc" class="blind-table">
+            <thead data-page-node-id="eAtHmQ8wWhSY2AfxFyYJuM">
+              <tr data-page-node-id="xVXZ2ZwDoFfVKFBObK0Ov2">
+                <th data-page-node-id="y9TB03KcwnWI58Z8S9asId">跳档</th>
+                <th data-page-node-id="JNXNrufBiACxBOFdmQPNQi">最优卡点</th>
+                <th data-page-node-id="bmhFilqSzZWYT4gDDWFCem">多1元损失</th>
+                <th data-page-node-id="vEJjxLXxOjvSOWj5133Ns4">税后反降盲区（元）</th>
+              </tr>
+            </thead>
+            <tbody data-page-node-id="g9ND5H5gCfi4h2mrmY0zaL" id="blindTableBody">
+              <tr data-page-node-id="1ILG0RniJcf8RfBIMHz4J8" data-min="36000.01" data-max="38566.67">
+                <td data-page-node-id="WKJqwxXZEgD85wCOJsHhPH">3%→10%</td>
+                <td data-page-node-id="al7Yn29lnjsekqB5nofsDq"><strong data-page-node-id="j3uhIXlSbu2nYkuTfqJs05">¥36,000</strong></td>
+                <td data-page-node-id="Dl8H7z1JlZmCGapoAPw3PW">-¥2,309</td>
+                <td data-page-node-id="7e1ffXnWWjYFJGNw4Euqjd">36,001 ～ 38,567</td>
+              </tr>
+              <tr data-page-node-id="D1pyPUhLbSJIV0Dhhqu6AE" data-min="144000.01" data-max="160500">
+                <td data-page-node-id="06A6ZZsnObePIteKeEtWzG">10%→20%</td>
+                <td data-page-node-id="XDLLXwdx6Rwi7SNFTOHvgD"><strong data-page-node-id="DtDpgnGkSzztsyIjaWeLXD">¥144,000</strong></td>
+                <td data-page-node-id="dRS0dxx2kC8CRnkqHXKEMd">-¥13,199</td>
+                <td data-page-node-id="DUPaNXIYDHJt6sDGISwOEq">144,001 ～ 160,500</td>
+              </tr>
+              <tr data-page-node-id="q1ZM21sHFVkrT0WAxXEoCL" data-min="300000.01" data-max="318333.33">
+                <td data-page-node-id="DESfEMX6tN5fIaPkfSJzPP">20%→25%</td>
+                <td data-page-node-id="9OiD9RreJ1LedHkloQdAY2"><strong data-page-node-id="nc5dMD3HAMFLAAi7hxy8TB">¥300,000</strong></td>
+                <td data-page-node-id="lJzJSF6oZbkxq2lPyYZmra">-¥13,749</td>
+                <td data-page-node-id="ZDGOR0UP1xa2EikdjvVZAG">300,001 ～ 318,333</td>
+              </tr>
+              <tr data-page-node-id="tXRNtO9KMCraXpyPgKubrv" data-min="420000.01" data-max="447500">
+                <td data-page-node-id="kYhvY4q0C685f2aj72Sns9">25%→30%</td>
+                <td data-page-node-id="yqRPMmNTGe0otYkR8DI4TK"><strong data-page-node-id="poG7Se7sl3FsnZ6mApmdEb">¥420,000</strong></td>
+                <td data-page-node-id="FtscDai6CALiJ19XOSLmOu">-¥19,249</td>
+                <td data-page-node-id="moiFrS264bcNbOvsXeMotv">420,001 ～ 447,500</td>
+              </tr>
+              <tr data-page-node-id="AefvtgQbBDIoEmPTaiQtob" data-min="660000.01" data-max="706538.46">
+                <td data-page-node-id="eHz1UGqfSmcrZcpda4BxRJ">30%→35%</td>
+                <td data-page-node-id="d882DjWhEPqs3FcABmkOch"><strong data-page-node-id="iDUQ7lkq27eeI5FFu3NN5i">¥660,000</strong></td>
+                <td data-page-node-id="5ENgvL65Vy3ENveBCCh8zz">-¥30,249</td>
+                <td data-page-node-id="ONHhON117GIyn0AkJAhYOd">660,001 ～ 706,538</td>
+              </tr>
+              <tr data-page-node-id="BU81e5noE0RMCQViyboss9" data-min="960000.01" data-max="1120000">
+                <td data-page-node-id="TVCvIFEmie2qddZU8QiIgn">35%→45%</td>
+                <td data-page-node-id="TkET7CCsZKvm19AahbRqgc"><strong data-page-node-id="Cy3QZI8d7CLyHP8ANBeEiI">¥960,000</strong></td>
+                <td data-page-node-id="xT20yQkx0hs9VboGt3NEjL">-¥87,999</td>
+                <td data-page-node-id="gy2TCHubPnGl3J6bj223Fb">960,001 ～ 1,120,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div data-page-node-id="yzFAavwGCmsRqIG2aehOYZ" style="font-size:11px;color:var(--text-muted);margin-top:10px">
+        注：标红行代表您当前输入的年终奖正落入该“多发反少拿”盲区。
+      </div>
+    </div>
+
+    </div><!-- /left-col -->
+
+    <!-- 右栏容器（核心横幅 + 第二步 + 第三步，自然流式高度自适应衔接） -->
+    <div data-page-node-id="tnr4AbuAWvrDR1mhQrfUWV" class="result-col">
+
+      <!-- 1. 顶部核心结论卡片 -->
+      <div data-page-node-id="8rqX8Ay004uIisbzAKlM3S" class="saving-banner">
+        <div data-page-node-id="XiYBYyLOC95hqWHFqz2kVv">
+          <div data-page-node-id="AuvnyTvkOBDFOmKeq4OWok" class="saving-tag">
+            <svg data-page-node-id="WMOA9k01mByvVw6BIRPVwr" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline data-page-node-id="uRc3kiuBnlrvMV0YDvxMqu" points="20 6 9 17 4 12"></polyline></svg>
+            <span data-page-node-id="EwpFmJtP57ohtSUA6xZPa2" id="bestBadgeText">AI 智能最优筹划方案</span>
+          </div>
+          <div data-page-node-id="ucGKWSEGZfUUAeovZ8PphD" class="saving-headline" id="bestHeadline">建议将年终奖拆分为「144,000元单独计税 + 6,000元并入工资」</div>
+          <div data-page-node-id="6LA8TPLDyHo4fd34xOAhlc" class="saving-desc" id="bestReason">您的150,000元年终奖恰好落入「14.4万~16.05万」的跳档盲区！直接按单独计税将适用20%税率；只需将超出14.4万的6,000元作为月度/季度绩效随工资发放，即可让14.4万主体奖金锁定10%低税率。</div>
+        </div>
+        <div data-page-node-id="dmurl3jcyzCSWux3x8AbHx" class="saving-metrics">
+          <div data-page-node-id="txZuAHASMpWXioHjGYx8GJ" class="metric-box">
+            <span data-page-node-id="1KjLWSmlzLbKcqXWkw6QaH" class="metric-label">相比最差方案少交个税：</span>
+            <span data-page-node-id="P0sCuPMxYr8cyHHoAuezP1" class="metric-val-big" id="maxSavedAmount">¥12,600.00</span>
+          </div>
+          <div data-page-node-id="5GRfcB8B4WjapPztIsfTcE" class="metric-box">
+            <span data-page-node-id="X3C45NHGATnemwJxD9LHSz" class="metric-label">相比常规不拆分少交：</span>
+            <span data-page-node-id="6ibn9vsjxBcACDgCXzuB3H" class="metric-val-sub" id="vsDefaultSaved">¥12,600.00</span>
+          </div>
+          <div data-page-node-id="OBVvxX6ARPzHxlzlev7nsO" class="metric-box" style="border-top:1px solid rgba(255,255,255,0.18);padding-top:8px">
+            <span data-page-node-id="zrItgiQZz3q4y1eYSElDwP" class="metric-label">最优方案全年税后总到手：</span>
+            <span data-page-node-id="HDeJh295ua5Z1VdjnZoJDP" class="metric-val-sub" id="bestNetIncome">¥277,730.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 临界点盲区警报（动态显示） -->
+      <div data-page-node-id="4cAyBIvXumkz0c937aN9Dl" class="alert-box" id="blindAlertBox">
+        <div data-page-node-id="Qhh9JxgygC1UjIlD8S25Tp" class="alert-title">
+          <svg data-page-node-id="0Tohyo3YVuDXyP1LLrGYwP" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path data-page-node-id="gxyeaQ8NOOIRb7vwLFMgST" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line data-page-node-id="XxMYEMlPSvDjnd2fU9oTyW" x1="12" y1="9" x2="12" y2="13"></line><line data-page-node-id="12KIXUVm3Gka0JcuXIyArF" x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <span data-page-node-id="FI7c6tGBEtzdhsBDILRao9" id="blindAlertTitle">高危预警：您的年终奖正处于“多发反少拿”的税率跳档盲区！</span>
+        </div>
+        <div data-page-node-id="pTcVD3ktnSxZzxTcQFKhod" class="alert-text" id="blindAlertDesc"></div>
+      </div>
+
+      <!-- 3. 三大方案全维对比 -->
+      <div data-page-node-id="Bbnotr1OrOEN79VOuirlce" class="card card-step2">
+        <div data-page-node-id="q8HbowfaU8DR3Cpn1drg2Y" class="card-title">
+          <div data-page-node-id="4O4r0Hk3LbjkrTokSDSzSK" class="card-title-left">
+            <svg data-page-node-id="69F3VPgC1yzX7vYEXYVXe6" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><path data-page-node-id="nakHtdYdHqyksxHxLLTVNq" d="M18 20V10M12 20V4M6 20v-6"></path></svg>
+            <span data-page-node-id="s8VkrCJB6uld7gFWMA0kY7">第二步：三种年终奖发放方案税负对比</span>
+          </div>
+          <span data-page-node-id="oQmGAYV1GaxvgEN6Iig2x1" style="font-size:12px;color:var(--text-muted);font-weight:400">含日常工资个税 + 年终奖个税全年合计</span>
+        </div>
+
+        <div data-page-node-id="AMUeEzXJGJUUiX0A132HZH" class="plans-grid">
+          <!-- 方案 A：全部单独计税 -->
+          <div data-page-node-id="RKzWDH17bOSjcswwKt5VJp" class="plan-card" id="cardPlanA">
+            <span data-page-node-id="u9i8sfwgNvWWMoxnh5ByH1" class="best-ribbon">最优省税方案</span>
+            <div data-page-node-id="t1p1cJhnOhj1nWgYk8V3Wu">
+              <div data-page-node-id="ReeICxX5EacCSXwVRI9p4t" class="plan-name">方案 A：整笔单独计税</div>
+              <div data-page-node-id="FIe7bCSkcGIppO7U4XNsjA" class="plan-sub" id="subPlanA">整笔年终奖按“全年一次性奖金”单独申报，不混入工资</div>
+              <div data-page-node-id="ZwgfrpflwMoAOspPUA0SlY" class="plan-tax-num" id="taxPlanA">¥32,670.00</div>
+              <div data-page-node-id="hGTFnaIsw1RSOwosoBmeHo" class="tax-bar-wrap"><div data-page-node-id="Xr6S7t3bhsfdVHdZ2YbedR" class="tax-bar-fill" id="barPlanA" style="width:100%"></div></div>
+              <div data-page-node-id="6CvuXqJjIulzYBpu5hGHG5" class="plan-diff" id="diffPlanA">比最优方案多交 ¥12,600.00</div>
+            </div>
+            <div data-page-node-id="xONVNRIK6D4yzLzrqPHKjJ" class="plan-detail-list">
+              <div data-page-node-id="hwA2c8PVpZKPIbbJ8RiHeH" class="plan-detail-item"><span data-page-node-id="THzWj98dkx01R0XJArXutO">日常工资个税：</span><strong data-page-node-id="vW8U1a36Yk3NGrBSEdc3Zv" id="salTaxA">¥4,080.00</strong></div>
+              <div data-page-node-id="f1tKazEPBYtQgoUjxTkf7I" class="plan-detail-item"><span data-page-node-id="Ai8231LJRW4eTTxUkK9BpK">年终奖单独个税：</span><strong data-page-node-id="Hquz5LIHuRNbMaqqVQUR4D" id="bonTaxA">¥28,590.00</strong></div>
+              <div data-page-node-id="jT1cvi9xLYH0fJQDpzE0oy" class="plan-detail-item"><span data-page-node-id="7UAcsKmI7WK7eUYjGgY6Oq">年终奖适用税率：</span><strong data-page-node-id="88poexotoz1fSDImUFkaGn" id="bonRateA">20%</strong></div>
+              <div data-page-node-id="PEwHIx2d7sdNcgRGKoSdDm" class="plan-detail-item"><span data-page-node-id="GbLftqHzyc8kKqFnndtERF">全年税后总到手：</span><strong data-page-node-id="yEGyL3yIHc2eBZAZj3TlAP" id="netPlanA">¥267,330.00</strong></div>
+            </div>
+          </div>
+
+          <!-- 方案 B：全部并入综合所得 -->
+          <div data-page-node-id="nEmgqwntbLorgG9Z0cfIQ8" class="plan-card" id="cardPlanB">
+            <span data-page-node-id="NAsdEb6EYEusA0VIalh7Ir" class="best-ribbon">最优省税方案</span>
+            <div data-page-node-id="QJJaqov2ZmL2WCHVOGYAKF">
+              <div data-page-node-id="ioEDgVFRFye4fznOCJTKZX" class="plan-name">方案 B：全部并入工资</div>
+              <div data-page-node-id="ZhgnXIAsEGgHoEvsRtN7sP" class="plan-sub" id="subPlanB">放弃单独计税，全部年终奖并入当年综合所得统一累进计税</div>
+              <div data-page-node-id="X9MqDOBx0lCTE6HCtNX4m4" class="plan-tax-num" id="taxPlanB">¥26,280.00</div>
+              <div data-page-node-id="MEDL5Bwrjebiz9iUWcGiq3" class="tax-bar-wrap"><div data-page-node-id="t4vwdPgD205KeDMMzfXjPb" class="tax-bar-fill" id="barPlanB" style="width:80%"></div></div>
+              <div data-page-node-id="H2qVoFroAkbvY3cpNtAZN3" class="plan-diff" id="diffPlanB">比最优方案多交 ¥6,210.00</div>
+            </div>
+            <div data-page-node-id="qNIbEdP4xEGSlYWmMJHxZX" class="plan-detail-list">
+              <div data-page-node-id="ICjt9Sok33lqyaI9vqK5mN" class="plan-detail-item"><span data-page-node-id="0qQEmHgRLuNB2ifKFmrdws">合并后应纳税所得额：</span><strong data-page-node-id="7Euy90DgGdzKyfluuQJ7Ni" id="mergedTaxableB">¥216,000.00</strong></div>
+              <div data-page-node-id="0CHmAetDmnKK6cFmth2irc" class="plan-detail-item"><span data-page-node-id="27yWVIgoOuFsfsYiUzQfYU">合并后最高边际税率：</span><strong data-page-node-id="eCOSFvGe4OUPJrqrzBTW1C" id="mergedRateB">20%</strong></div>
+              <div data-page-node-id="HAEII5ig7nPQtlMnVhpvDH" class="plan-detail-item"><span data-page-node-id="JVUu2EUtachqslUsKHS1T7">年终奖独立税额：</span><strong data-page-node-id="mZu1fQP48T5Tw6e3Vuzted">¥0.00 (已合并)</strong></div>
+              <div data-page-node-id="O8LcHOLCslHcJMMN9XHZLW" class="plan-detail-item"><span data-page-node-id="yi5bhSqwmEQ1eCoADTU9Ax">全年税后总到手：</span><strong data-page-node-id="jOrehAF89i5fhKhZNN3z5H" id="netPlanB">¥273,720.00</strong></div>
+            </div>
+          </div>
+
+          <!-- 方案 C：AI 智能临界点拆分 -->
+          <div data-page-node-id="okv67RFhGJu4BCSttj79FN" class="plan-card best" id="cardPlanC">
+            <span data-page-node-id="TgwLwuai1S0HjZh1k9PUKi" class="best-ribbon">最优省税方案</span>
+            <div data-page-node-id="aaLwOfNx6GrPgFmYyDdX0p">
+              <div data-page-node-id="6ANbSUF5bQw4vLjU397rSG" class="plan-name">方案 C：智能分批/拆分发放</div>
+              <div data-page-node-id="lXqU4HN23oPhjUAh3qv2Cn" class="plan-sub" id="subPlanC">144,000元按年终奖单独计税 + 6,000元混入工资发放</div>
+              <div data-page-node-id="AGCMCsLvpFpVEmhiAJFHAp" class="plan-tax-num" id="taxPlanC">¥20,070.00</div>
+              <div data-page-node-id="S8IB63vrKkwRCEbi0WmvH2" class="tax-bar-wrap"><div data-page-node-id="CbvJ8mTnirFgp6CnAyHoTh" class="tax-bar-fill" id="barPlanC" style="width:60%"></div></div>
+              <div data-page-node-id="H2Q1JntD9QnIgSd12cHras" class="plan-diff is-best" id="diffPlanC">当前最低税负（已省 ¥12,600.00）</div>
+            </div>
+            <div data-page-node-id="XOEyDPoqpxVOyuCOPEr2PE" class="plan-detail-list">
+              <div data-page-node-id="wpFGOGgn3pm4amlFRyNajw" class="plan-detail-item"><span data-page-node-id="An8HpbIenwY4FS4yiEE9Zk">混入工资后工资个税：</span><strong data-page-node-id="GnbWlVeIeVJFO7QNRWdakn" id="salTaxC">¥4,680.00</strong></div>
+              <div data-page-node-id="8m9PlKm0X1XyqFhIOZiVwn" class="plan-detail-item"><span data-page-node-id="KoaCJpJajlI9R2get5K0Gs">拆分后年终奖个税：</span><strong data-page-node-id="NtefM7ZRhF8C4yCebOT2dL" id="bonTaxC">¥14,190.00</strong></div>
+              <div data-page-node-id="iGpaPfrjEFn4Ozjs9bO2zX" class="plan-detail-item"><span data-page-node-id="WRDZzb3CMoyqBWIUrcXEGA">拆分后年终奖税率：</span><strong data-page-node-id="XU2CGiYB7IsvCThKxyLYJw" id="bonRateC">10%</strong></div>
+              <div data-page-node-id="oXbJgcnG9Wppq1Fo9EHJw3" class="plan-detail-item"><span data-page-node-id="OkdNvU7w3FbsUMgB3UM2go">全年税后总到手：</span><strong data-page-node-id="AtiSwvS6wAPb3C0v0z4bQK" id="netPlanC">¥279,930.00</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 交互式滑块：自由拖动验证拆分效果 -->
+        <div data-page-node-id="0bfFaIBdPum5XCBowmErfI" class="slider-section" style="margin-top:18px">
+          <div data-page-node-id="FpIE00ObhV7GGlCCiUlvt5" class="slider-header">
+            <span data-page-node-id="YTxGlkoGFQuKX4xo4LRMZR" class="slider-title">手动拖动模拟：自定义“单独计税”与“混入工资”拆分比例</span>
+            <button data-page-node-id="DRAMMNSoGGZPhzPRKxxJfj" type="button" class="chip active" onclick="resetSliderToOptimal()">一键回到最优拆分点</button>
+          </div>
+          <input data-page-node-id="Mq9Injqrst7TGv8brRe6b2" type="range" id="splitSlider" class="slider-ctrl" min="0" max="150000" step="100" value="144000" oninput="onSliderChange()">
+          <div data-page-node-id="cwyOsDgHPUSawk7KGTsEnM" class="slider-ticks">
+            <span data-page-node-id="JSopif7xWauhFdccbFENZR">← 0元（100%并入工资）</span>
+            <span data-page-node-id="H4rJ2LhEz020kKNjD3C5LF" id="sliderMidHint">拖动滑块实时观测税额拐点</span>
+            <span data-page-node-id="SZQzYJqYDBIxX6Tl9UriwT" id="sliderMaxTick">100%单独计税 →</span>
+          </div>
+          <div data-page-node-id="lBdyktzsAMHjZKKGh4rpmC" class="slider-stats">
+            <div data-page-node-id="L9kFFP7FF8MoDkFOBiW9gf" class="stat-cell">
+              <span data-page-node-id="cQdG2NSm2XwDC1MAX1kjZh">作为年终奖单独计税：</span>
+              <strong data-page-node-id="LZe1nEJpzqccU71Skz1AWu" id="simBonusAlone">¥144,000</strong>
+            </div>
+            <div data-page-node-id="2kMpJvWfFQlKKcoUsYjUy4" class="stat-cell">
+              <span data-page-node-id="AKp79a4AmYYGJqAuQJDEKv">混入日常工资发放：</span>
+              <strong data-page-node-id="HUWGUB9pNGHBDZtr8rHDa2" id="simBonusToSal">¥6,000</strong>
+            </div>
+            <div data-page-node-id="P5mJifYPkyCRvOsXUa5XTa" class="stat-cell">
+              <span data-page-node-id="0mYlMgia1P4HIShOOUB79X">该拆分下全年总个税：</span>
+              <strong data-page-node-id="b5OTDlvXSFAuJeESTha7kp" id="simTotalTax" style="color:var(--primary-dark)">¥18,870.00</strong>
+            </div>
+            <div data-page-node-id="jp4X3CFFLStJ8BCaQ6xjPn" class="stat-cell">
+              <span data-page-node-id="3XvkBLFf3XB7GAatiqDdSZ">相比整笔单独计税：</span>
+              <strong data-page-node-id="nloVZaSBbpDnINta2F6IGL" id="simDiffVsA" style="color:var(--success)">少交 ¥13,800.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 具体落地操作建议与进阶省税测算（紧接第二步下方，高度自适应） -->
+      <div data-page-node-id="tGN6N3GrUc0YIRHT9x8NOh" class="card card-step3">
+        <div data-page-node-id="p4eMReqCzCysyo4CnWJV8k" class="card-title">
+          <div data-page-node-id="5lsTBWYq8hwxVSaOL0YYEX" class="card-title-left">
+            <svg data-page-node-id="q7scS154nWQt07Y7hU1bnJ" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><path data-page-node-id="t4ihzdsO0hgGS8P9VYAnE0" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span data-page-node-id="o8GYbBvG4cnJfF12nNFgj8">第三步：您的专属发放操作指南与合规建议</span>
+          </div>
+          <span data-page-node-id="QAsBL3FJGgXZMPgPegpQBO" style="font-size:12px;color:var(--text-muted);font-weight:400">根据上方薪酬测算结果实时定制生成</span>
+        </div>
+        <div data-page-node-id="nTdGQdkIsK6LBBqBDVYCNO" class="advice-grid-3col" id="adviceListContainer">
+          <!-- JS 动态渲染 3 列等高卡片 -->
+        </div>
+      </div>
+
+    </div><!-- /result-col -->
+
+  </main>
+
+  <script data-page-node-id="jDznMUnP8Z2eGwjJyD6BXx" data-pnid-children="ATaebKJx2kmcxiDjCwFrmj">
+    // 年度综合所得税率表
+    const ANNUAL_BRACKETS = [
+      { max: 36000, rate: 0.03, quick: 0 },
+      { max: 144000, rate: 0.10, quick: 2520 },
+      { max: 300000, rate: 0.20, quick: 16920 },
+      { max: 420000, rate: 0.25, quick: 31920 },
+      { max: 660000, rate: 0.30, quick: 52920 },
+      { max: 960000, rate: 0.35, quick: 85920 },
+      { max: Infinity, rate: 0.45, quick: 181920 }
+    ];
+
+    // 全年一次性奖金按月换算税率表（临界点按全年金额算：36000, 144000, 300000, 420000, 660000, 960000）
+    const BONUS_BRACKETS = [
+      { max: 36000, rate: 0.03, quick: 0 },
+      { max: 144000, rate: 0.10, quick: 210 },
+      { max: 300000, rate: 0.20, quick: 1410 },
+      { max: 420000, rate: 0.25, quick: 2660 },
+      { max: 660000, rate: 0.30, quick: 4410 },
+      { max: 960000, rate: 0.35, quick: 7160 },
+      { max: Infinity, rate: 0.45, quick: 15160 }
+    ];
+
+    // 6大无效区间（盲区）定义
+    const BLIND_ZONES = [
+      { threshold: 36000, max: 38566.67, fromRate: '3%', toRate: '10%', lossOneYuan: 2309.10 },
+      { threshold: 144000, max: 160500.00, fromRate: '10%', toRate: '20%', lossOneYuan: 13199.20 },
+      { threshold: 300000, max: 318333.33, fromRate: '20%', toRate: '25%', lossOneYuan: 13749.25 },
+      { threshold: 420000, max: 447500.00, fromRate: '25%', toRate: '30%', lossOneYuan: 19249.30 },
+      { threshold: 660000, max: 706538.46, fromRate: '30%', toRate: '35%', lossOneYuan: 30249.35 },
+      { threshold: 960000, max: 1120000.00, fromRate: '35%', toRate: '45%', lossOneYuan: 87999.45 }
+    ];
+
+    let salaryMode = 'month'; // 默认优先按月输入 ('month' or 'year')
+    let currentOptimalAlone = 0;
+    let isSocialAuto = true; // 默认开启三险一金随工资自动按比例估算
+
+    function fmtMoney(num) {
+      return '¥' + Number(num).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtInt(num) {
+      return '¥' + Math.round(num).toLocaleString('zh-CN');
+    }
+
+    // 计算综合所得个税
+    function calcComprehensiveTax(taxableIncome) {
+      if (taxableIncome <= 0) return { tax: 0, rate: 0 };
+      for (const b of ANNUAL_BRACKETS) {
+        if (taxableIncome <= b.max) {
+          return { tax: taxableIncome * b.rate - b.quick, rate: b.rate };
+        }
+      }
+      return { tax: 0, rate: 0 };
+    }
+
+    // 计算全年一次性奖金单独计税个税
+    function calcBonusSeparateTax(bonusAmount) {
+      if (bonusAmount <= 0) return { tax: 0, rate: 0 };
+      for (const b of BONUS_BRACKETS) {
+        if (bonusAmount <= b.max) {
+          return { tax: bonusAmount * b.rate - b.quick, rate: b.rate };
+        }
+      }
+      return { tax: 0, rate: 0 };
+    }
+
+    // 计算指定拆分金额（aloneAmount单独计税，其余并入综合所得）下的总税额
+    function evaluateSplit(annualSalary, totalBonus, totalDeductions, aloneAmount) {
+      const toSalaryAmount = Math.max(0, totalBonus - aloneAmount);
+      const compTaxable = annualSalary + toSalaryAmount - totalDeductions;
+      const compRes = calcComprehensiveTax(compTaxable);
+      const bonusRes = calcBonusSeparateTax(aloneAmount);
+      return {
+        aloneAmount,
+        toSalaryAmount,
+        compTaxable,
+        compTax: compRes.tax,
+        compRate: compRes.rate,
+        bonusTax: bonusRes.tax,
+        bonusRate: bonusRes.rate,
+        totalTax: compRes.tax + bonusRes.tax
+      };
+    }
+
+    // 搜索全局最优拆分点
+    // 因为税率表是分段线性的，极值点必然出现在：
+    // 1. 端点：alone = totalBonus（全部单独计税）或 alone = 0（全部并入工资）
+    // 2. 年终奖税率跳档临界点：alone = 36000, 144000, 300000, 420000, 660000, 960000
+    // 3. 综合所得刚好填满某一档（包括填满0元免税额）的拐点
+    function findOptimalStrategy(annualSalary, totalBonus, totalDeductions) {
+      const candidates = new Set([0, totalBonus]);
+
+      // 加入年终奖6个跳档临界点
+      [36000, 144000, 300000, 420000, 660000, 960000].forEach(t => {
+        if (t < totalBonus) candidates.add(t);
+      });
+
+      // 加入综合所得刚好填满0及各税率档位的拐点
+      [0, 36000, 144000, 300000, 420000, 660000, 960000].forEach(cap => {
+        // 令 annualSalary + (totalBonus - alone) - totalDeductions = cap
+        const alone = annualSalary + totalBonus - totalDeductions - cap;
+        if (alone > 0 && alone < totalBonus) {
+          candidates.add(Math.round(alone * 100) / 100);
+        }
+      });
+
+      // 再加上步长采样确保不遗漏任何边界
+      const step = Math.max(100, Math.floor(totalBonus / 500));
+      for (let x = 0; x <= totalBonus; x += step) {
+        candidates.add(x);
+      }
+
+      let best = null;
+      candidates.forEach(alone => {
+        const res = evaluateSplit(annualSalary, totalBonus, totalDeductions, alone);
+        const rank = a => (a === totalBonus || a === 0) ? 2 : ([36000,144000,300000,420000,660000,960000].includes(a) ? 1 : 0);
+        // 严格按“总税额更低 → 整笔不拆分优先 → 卡整临界点优先”排序（避免先遍历到拆分点、后遍历到0时因未重写<分支导致优先级失效）
+        if (!best || res.totalTax < best.totalTax - 0.01) {
+          best = res;
+        } else if (Math.abs(res.totalTax - best.totalTax) <= 0.01 && rank(alone) > rank(best.aloneAmount)) {
+          best = res;
+        }
+      });
+
+      return best;
+    }
+
+    // 切换按年/按月输入工资
+    function setSalaryMode(mode) {
+      if (mode === salaryMode) return;
+      const input = document.getElementById('salaryInput');
+      const val = parseFloat(input.value) || 0;
+      salaryMode = mode;
+      document.getElementById('btnSalaryYear').classList.toggle('active', mode === 'year');
+      document.getElementById('btnSalaryMonth').classList.toggle('active', mode === 'month');
+      if (mode === 'month') {
+        input.value = Math.round(val / 12);
+        document.getElementById('salarySuffix').textContent = '元/月';
+      } else {
+        input.value = Math.round(val * 12);
+        document.getElementById('salarySuffix').textContent = '元/年';
+      }
+      onSalaryInput();
+    }
+
+    function getAnnualSalary() {
+      const raw = parseFloat(document.getElementById('salaryInput').value) || 0;
+      return salaryMode === 'month' ? raw * 12 : raw;
+    }
+
+    function onSalaryInput() {
+      const annual = getAnnualSalary();
+      const hint = document.getElementById('salarySubHint');
+      if (salaryMode === 'year') {
+        hint.textContent = `相当于月均税前工资：${fmtInt(annual / 12)} 元/月（含月度绩效、津贴等）`;
+      } else {
+        hint.textContent = `相当于全年税前工资总额：${fmtInt(annual)} 元/年`;
+      }
+      if (isSocialAuto) {
+        autoComputeSocial();
+      } else {
+        updateSocialHintOnly();
+      }
+      calculateAll();
+    }
+
+    // 2026年度北上深及通用城市分险种个人缴费比例与3倍封顶基数配置
+    const CITY_SOCIAL_RULES = {
+      sz: {
+        name: '深圳',
+        pensionCap: 27603, pensionRate: 0.08,   // 广东省养老统一上限 27,603元 (8%)
+        medCap: 33633,     medRate: 0.02,       // 深圳一档医保上限 33,633元 (2%)
+        unempCap: 48471,   unempRate: 0.002,    // 深圳失业上限 48,471元 (0.2%)
+        gjjCap: 48471                           // 深圳公积金上限 48,471元
+      },
+      bj: {
+        name: '北京',
+        pensionCap: 36348, pensionRate: 0.08,   // 北京五险与公积金统一上限 36,348元
+        medCap: 36348,     medRate: 0.02,       // 北京医保个人 2% (+3元大病互助)
+        unempCap: 36348,   unempRate: 0.005,    // 北京失业个人 0.5%
+        gjjCap: 36348,
+        extraMonthly: 3                         // 北京每月3元大病医疗个人附加
+      },
+      sh: {
+        name: '上海',
+        pensionCap: 37731, pensionRate: 0.08,   // 上海五险与公积金统一上限 37,731元
+        medCap: 37731,     medRate: 0.02,       // 上海医保个人 2%
+        unempCap: 37731,   unempRate: 0.005,    // 上海失业个人 0.5%
+        gjjCap: 37731
+      },
+      tier2: {
+        name: '新一线/省会',
+        pensionCap: 28000, pensionRate: 0.08,
+        medCap: 28000,     medRate: 0.02,
+        unempCap: 28000,   unempRate: 0.005,
+        gjjCap: 28000
+      },
+      nocap: {
+        name: '不设封顶',
+        pensionCap: Infinity, pensionRate: 0.08,
+        medCap: Infinity,     medRate: 0.02,
+        unempCap: Infinity,   unempRate: 0.005,
+        gjjCap: Infinity
+      }
+    };
+
+    function calcCitySocialDetail(monthlySalary, cityKey, gjjRate) {
+      const rule = CITY_SOCIAL_RULES[cityKey] || CITY_SOCIAL_RULES.sz;
+      const pBase = Math.min(monthlySalary, rule.pensionCap);
+      const mBase = Math.min(monthlySalary, rule.medCap);
+      const uBase = Math.min(monthlySalary, rule.unempCap);
+      const gBase = Math.min(monthlySalary, rule.gjjCap);
+
+      const pAmt = pBase * rule.pensionRate;
+      const mAmt = mBase * rule.medRate + (rule.extraMonthly || 0);
+      const uAmt = uBase * rule.unempRate;
+      const gAmt = gBase * gjjRate;
+
+      const monthlyTotal = pAmt + mAmt + uAmt + gAmt;
+      const annualTotal = Math.round(monthlyTotal * 12);
+
+      return {
+        rule,
+        pBase, mBase, uBase, gBase,
+        pAmt, mAmt, uAmt, gAmt,
+        monthlyTotal,
+        annualTotal
+      };
+    }
+
+    // 根据月均工资、城市分项封顶规则与公积金比例自动估算三险一金
+    function autoComputeSocial() {
+      const annual = getAnnualSalary();
+      const monthlySalary = annual / 12;
+      const cityKey = document.getElementById('socialCitySelect').value || 'sz';
+      const gjjRate = parseFloat(document.getElementById('socialGjjRateSelect').value) || 0.12;
+      const detail = calcCitySocialDetail(monthlySalary, cityKey, gjjRate);
+      document.getElementById('socialInput').value = detail.annualTotal;
+      updateSocialBadgeAndHint();
+    }
+
+    function updateSocialHintOnly() {
+      updateSocialBadgeAndHint();
+    }
+
+    function updateSocialBadgeAndHint() {
+      const annual = getAnnualSalary();
+      const monthlySalary = annual / 12;
+      const cityKey = document.getElementById('socialCitySelect').value || 'sz';
+      const gjjRate = parseFloat(document.getElementById('socialGjjRateSelect').value) || 0.12;
+      const detail = calcCitySocialDetail(monthlySalary, cityKey, gjjRate);
+
+      const badge = document.getElementById('socialModeBadge');
+      const btnRestore = document.getElementById('btnRestoreAutoSocial');
+      const formulaHint = document.getElementById('socialFormulaHint');
+
+      if (isSocialAuto) {
+        badge.textContent = `自动按${detail.rule.name}标准估算`;
+        badge.classList.remove('manual');
+        btnRestore.classList.remove('show');
+        formulaHint.innerHTML =
+          `月缴 <strong style="color:var(--text-main);">${fmtInt(detail.monthlyTotal)}</strong>（养老 ${fmtInt(detail.pAmt)} + 医保 ${fmtInt(detail.mAmt)} + 失业 ${fmtInt(detail.uAmt)} + 公积金 ${fmtInt(detail.gAmt)}），不准可直接改上方数字`;
+      } else {
+        badge.textContent = '已手动微调';
+        badge.classList.add('manual');
+        btnRestore.classList.add('show');
+        const currentVal = parseFloat(document.getElementById('socialInput').value) || 0;
+        formulaHint.innerHTML =
+          `当前使用您手动输入的金额：<strong style="color:var(--text-main);">${fmtInt(currentVal)}/年</strong>（折合 <strong style="color:var(--text-main);">${fmtInt(currentVal / 12)}/月</strong>）。点击右上角「恢复自动计算」可切回${detail.rule.name}官方封顶标准。`;
+      }
+    }
+
+    // 用户手动修改三险一金输入框时，锁定为手动模式
+    function onManualSocialInput() {
+      isSocialAuto = false;
+      updateSocialBadgeAndHint();
+      calculateAll();
+    }
+
+    // 用户切换比例或封顶下拉框时，重新激活自动模式并重算
+    function onSocialConfigChange() {
+      isSocialAuto = true;
+      autoComputeSocial();
+      refreshPresetCardsSummary();
+      calculateAll();
+    }
+
+    // 一键恢复自动计算
+    function restoreAutoSocial() {
+      isSocialAuto = true;
+      autoComputeSocial();
+      calculateAll();
+    }
+
+    // 专项附加扣除快捷标签点击
+    function toggleChip(el) {
+      el.classList.toggle('active');
+      let sum = 0;
+      document.querySelectorAll('.deduction-chips .chip.active').forEach(c => {
+        sum += parseFloat(c.getAttribute('data-val')) || 0;
+      });
+      document.getElementById('specialInput').value = sum;
+      calculateAll();
+    }
+
+    function clearActivePresetHighlight() {
+      activePresetIdx = -1;
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+    }
+
+    function clearChipStates() {
+      document.querySelectorAll('.deduction-chips .chip').forEach(c => c.classList.remove('active'));
+    }
+
+    // 根据专项附加扣除金额，自动同步高亮对应的快捷标签
+    function syncChipStatesWithValue(val) {
+      clearChipStates();
+      const map = { 24000: '24000', 36000: '36000', 18000: '18000', 12000: '12000', 4800: '4800' };
+      if (map[val]) {
+        const target = document.querySelector(`.deduction-chips .chip[data-val="${map[val]}"]`);
+        if (target) target.classList.add('active');
+      }
+    }
+
+    // 4个预设典型案例定义（按收入由低到高排列：低薪高扣除 → 15万奖踩盲区 → 18万奖跨档拆分 → 高管31万奖踩盲区）
+    const PRESET_CASES = [
+      { annualSal: 120000, bonus: 38000,  special: 36000, other: 0 },
+      { annualSal: 180000, bonus: 150000, special: 24000, other: 0 },
+      { annualSal: 240000, bonus: 180000, special: 24000, other: 0 },
+      { annualSal: 800000, bonus: 310000, special: 36000, other: 12000 }
+    ];
+
+    let activePresetIdx = 0;
+
+    // 根据当前所选参保城市与公积金比例，实时动态重算4个案例卡片上的省税金额文案
+    function refreshPresetCardsSummary() {
+      const cityKey = document.getElementById('socialCitySelect').value || 'sz';
+      const gjjRate = parseFloat(document.getElementById('socialGjjRateSelect').value) || 0.12;
+      const cityRule = CITY_SOCIAL_RULES[cityKey] || CITY_SOCIAL_RULES.sz;
+      const gjjPct = (gjjRate * 100).toFixed(0) + '%';
+
+      document.getElementById('presetBarLabel').textContent =
+        `快速体验典型案例（已联动「${cityRule.name} + ${gjjPct}公积金」实时测算）：`;
+
+      PRESET_CASES.forEach((c, idx) => {
+        const socialAmt = calcCitySocialDetail(c.annualSal / 12, cityKey, gjjRate).annualTotal;
+        const totalDed = 60000 + socialAmt + c.special + c.other;
+        const pA = evaluateSplit(c.annualSal, c.bonus, totalDed, c.bonus);
+        const pB = evaluateSplit(c.annualSal, c.bonus, totalDed, 0);
+        const pC = findOptimalStrategy(c.annualSal, c.bonus, totalDed);
+        const maxT = Math.max(pA.totalTax, pB.totalTax, pC.totalTax);
+        const minT = Math.min(pA.totalTax, pB.totalTax, pC.totalTax);
+        const saved = Math.round(maxT - minT);
+
+        const subEl = document.getElementById('presetSub' + idx);
+        if (!subEl) return;
+
+        if (idx === 0) {
+          if (pC.aloneAmount > 0 && pC.toSalaryAmount > 0) {
+            subEl.textContent = `${(pC.aloneAmount/10000).toFixed(1)}万单独+余下并入，省 ¥${saved.toLocaleString('zh-CN')}`;
+          } else {
+            subEl.textContent = `全额并入工资，省 ¥${saved.toLocaleString('zh-CN')}`;
+          }
+        } else if (idx === 1) {
+          subEl.textContent = `拆6千进工资，立省 ¥${saved.toLocaleString('zh-CN')}`;
+        } else if (idx === 2) {
+          subEl.textContent = `14.4万+3.6万拆分，省 ¥${saved.toLocaleString('zh-CN')}`;
+        } else if (idx === 3) {
+          subEl.textContent = `卡30万临界点拆，省 ¥${saved.toLocaleString('zh-CN')}`;
+        }
+      });
+    }
+
+    // 预设案例一键填入（保持当前按月/按年输入偏好，以及三险一金自动按当前城市与比例计算）
+    function applyPresetByIndex(idx) {
+      const c = PRESET_CASES[idx];
+      if (!c) return;
+      activePresetIdx = idx;
+      document.querySelectorAll('.preset-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+      document.getElementById('salaryInput').value = salaryMode === 'month' ? Math.round(c.annualSal / 12) : c.annualSal;
+      document.getElementById('bonusInput').value = c.bonus;
+      document.getElementById('specialInput').value = c.special;
+      document.getElementById('otherDedInput').value = c.other;
+      isSocialAuto = true;
+      syncChipStatesWithValue(c.special);
+      onSalaryInput();
+    }
+
+    // 主计算入口
+    function calculateAll() {
+      const annualSalary = getAnnualSalary();
+      const totalBonus = Math.max(0, parseFloat(document.getElementById('bonusInput').value) || 0);
+      const social = Math.max(0, parseFloat(document.getElementById('socialInput').value) || 0);
+      const special = Math.max(0, parseFloat(document.getElementById('specialInput').value) || 0);
+      const otherDed = Math.max(0, parseFloat(document.getElementById('otherDedInput').value) || 0);
+
+      // 法定6万基本减除费用 + 各项扣除
+      const totalDeductions = 60000 + social + special + otherDed;
+      const baseTaxable = annualSalary - totalDeductions;
+      const baseCompRes = calcComprehensiveTax(baseTaxable);
+
+      // 更新左侧底部摘要
+      document.getElementById('sumTotalDeduction').textContent = fmtInt(totalDeductions) + ' 元';
+      if (baseTaxable <= 0) {
+        document.getElementById('sumBaseTaxable').innerHTML =
+          `<span>¥0 元</span><span class="rate-pill" style="background:#dcfce7;color:#166534;">免税余 ${fmtInt(Math.abs(baseTaxable))}</span>`;
+      } else {
+        document.getElementById('sumBaseTaxable').innerHTML =
+          `<span>${fmtInt(baseTaxable)} 元</span><span class="rate-pill">税率 ${(baseCompRes.rate * 100).toFixed(0)}%</span>`;
+      }
+
+      // 计算三大方案
+      // 方案 A：全部单独计税 (alone = totalBonus)
+      const planA = evaluateSplit(annualSalary, totalBonus, totalDeductions, totalBonus);
+      // 方案 B：全部并入工资 (alone = 0)
+      const planB = evaluateSplit(annualSalary, totalBonus, totalDeductions, 0);
+      // 方案 C：全局最优拆分
+      const planC = findOptimalStrategy(annualSalary, totalBonus, totalDeductions);
+
+      currentOptimalAlone = planC.aloneAmount;
+
+      const minTax = Math.min(planA.totalTax, planB.totalTax, planC.totalTax);
+      const maxTax = Math.max(planA.totalTax, planB.totalTax, planC.totalTax);
+      const defaultTax = planA.totalTax; // 大多数公司默认整笔单独计税
+
+      const totalGross = annualSalary + totalBonus - social; // 扣除社保公积金后的税前现金流口径
+      const netA = annualSalary + totalBonus - social - planA.totalTax;
+      const netB = annualSalary + totalBonus - social - planB.totalTax;
+      const netC = annualSalary + totalBonus - social - planC.totalTax;
+
+      // 渲染三张方案卡片
+      document.getElementById('taxPlanA').textContent = fmtMoney(planA.totalTax);
+      document.getElementById('salTaxA').textContent = fmtMoney(planA.compTax);
+      document.getElementById('bonTaxA').textContent = fmtMoney(planA.bonusTax);
+      document.getElementById('bonRateA').textContent = (planA.bonusRate * 100).toFixed(0) + '%';
+      document.getElementById('netPlanA').textContent = fmtMoney(netA);
+
+      document.getElementById('taxPlanB').textContent = fmtMoney(planB.totalTax);
+      document.getElementById('mergedTaxableB').textContent = fmtMoney(Math.max(0, planB.compTaxable));
+      document.getElementById('mergedRateB').textContent = (planB.compRate * 100).toFixed(0) + '%';
+      document.getElementById('netPlanB').textContent = fmtMoney(netB);
+
+      document.getElementById('taxPlanC').textContent = fmtMoney(planC.totalTax);
+      document.getElementById('salTaxC').textContent = fmtMoney(planC.compTax);
+      document.getElementById('bonTaxC').textContent = fmtMoney(planC.bonusTax);
+      document.getElementById('bonRateC').textContent = (planC.bonusRate * 100).toFixed(0) + '%';
+      document.getElementById('netPlanC').textContent = fmtMoney(netC);
+      document.getElementById('subPlanC').textContent =
+        planC.toSalaryAmount > 0 && planC.aloneAmount > 0
+          ? `${fmtInt(planC.aloneAmount)} 按年终奖单独计税 + ${fmtInt(planC.toSalaryAmount)} 混入工资发放`
+          : planC.aloneAmount === 0
+          ? `无需拆分，100%（${fmtInt(totalBonus)}）并入综合所得即为最优`
+          : `无需拆分，100%（${fmtInt(totalBonus)}）按年终奖单独计税即为最优`;
+
+        // 判断是否需要隐藏方案C的“最优省税方案”飘带（如果方案A或方案B已经与方案C税额完全相同，则只高亮无需拆分的A或B，避免两个“最优”同时出现）
+      const isABest = Math.abs(planA.totalTax - minTax) < 0.05;
+      const isBBest = Math.abs(planB.totalTax - minTax) < 0.05;
+      updateCardStatus('cardPlanA', 'diffPlanA', 'barPlanA', planA.totalTax, minTax, maxTax, isABest);
+      updateCardStatus('cardPlanB', 'diffPlanB', 'barPlanB', planB.totalTax, minTax, maxTax, !isABest && isBBest);
+      updateCardStatus('cardPlanC', 'diffPlanC', 'barPlanC', planC.totalTax, minTax, maxTax, !isABest && !isBBest);
+      document.getElementById('sliderMaxTick').textContent = `${fmtInt(totalBonus)}（100%单独计税）→`;
+
+      // 检查是否落入6大盲区
+      let hitZone = null;
+      for (const z of BLIND_ZONES) {
+        if (totalBonus > z.threshold && totalBonus <= z.max) {
+          hitZone = z;
+          break;
+        }
+      }
+
+      // 更新盲区警告框与表格高亮
+      const alertBox = document.getElementById('blindAlertBox');
+      if (hitZone) {
+        alertBox.classList.add('show');
+        const overAmt = totalBonus - hitZone.threshold;
+        const taxAtThreshold = calcBonusSeparateTax(hitZone.threshold).tax;
+        const netAtThreshold = hitZone.threshold - taxAtThreshold;
+        const netCurrentBonus = totalBonus - planA.bonusTax;
+        const netLoss = netAtThreshold - netCurrentBonus;
+        document.getElementById('blindAlertTitle').textContent =
+          `高危盲区预警：您的年终奖（${fmtInt(totalBonus)}）正处于「${fmtInt(hitZone.threshold)} ～ ${fmtMoney(hitZone.max)}」跳档盲区！`;
+        document.getElementById('blindAlertDesc').innerHTML =
+          `您的年终奖比临界点 <strong>${fmtInt(hitZone.threshold)}</strong> 多出了 <strong>${fmtMoney(overAmt)}</strong>，导致整笔奖金税率从 <strong>${hitZone.fromRate}</strong> 跳升至 <strong>${hitZone.toRate}</strong>。若直接按单独计税发放，年终奖税后到手反而比只发 ${fmtInt(hitZone.threshold)} <strong>倒亏了 ${fmtMoney(netLoss)}</strong>！强烈建议将超出的 ${fmtMoney(overAmt)} 拆分进月度工资或绩效中发放。`;
+      } else {
+        alertBox.classList.remove('show');
+      }
+
+      document.querySelectorAll('#blindTableBody tr').forEach(tr => {
+        const min = parseFloat(tr.getAttribute('data-min'));
+        const max = parseFloat(tr.getAttribute('data-max'));
+        tr.classList.toggle('active-zone', totalBonus >= min && totalBonus <= max);
+      });
+
+      // 更新顶部绿色结论横幅
+      const savedVsWorst = maxTax - minTax;
+      const savedVsDefault = defaultTax - minTax;
+      document.getElementById('maxSavedAmount').textContent = fmtMoney(savedVsWorst);
+      document.getElementById('vsDefaultSaved').textContent = fmtMoney(savedVsDefault);
+      document.getElementById('bestNetIncome').textContent = fmtMoney(netC);
+
+      const headlineEl = document.getElementById('bestHeadline');
+      const reasonEl = document.getElementById('bestReason');
+
+      // 判断是否已经需要拆分（只有当拆分比不拆分的A和B都真正省税超过0.05元时，才推荐拆分）
+      const bestNonSplitTax = Math.min(planA.totalTax, planB.totalTax);
+      const isSplitTrulyBetter = planC.aloneAmount > 0 && planC.toSalaryAmount > 0 && (bestNonSplitTax - planC.totalTax > 0.05);
+
+      if (totalBonus <= 0) {
+        headlineEl.textContent = '请输入您的税前总年终奖金额';
+        reasonEl.textContent = '输入大于 0 的年终奖金额后，系统将自动为您测算最优发放与计税方案。';
+      } else if (isSplitTrulyBetter) {
+        headlineEl.textContent = `最优方案：拆分为「${fmtInt(planC.aloneAmount)} 年终奖单独计税 + ${fmtInt(planC.toSalaryAmount)} 混入工资」`;
+        const vsBText = planB.totalTax - planC.totalTax > 0.05
+          ? `，比整笔并入工资少交 ${fmtMoney(planB.totalTax - planC.totalTax)}。`
+          : `（若无法拆分，次年汇算清缴选择整笔并入工资也可省税 ${fmtMoney(planA.totalTax - planB.totalTax)}）。`;
+        reasonEl.textContent = `通过将 ${fmtInt(planC.aloneAmount)} 卡在 ${(planC.bonusRate * 100).toFixed(0)}% 的低税率临界点单独申报，并将剩余 ${fmtInt(planC.toSalaryAmount)} 并入日常工资（适用 ${(planC.compRate * 100).toFixed(0)}% 综合所得边际税率），比整笔单独计税少交个税 ${fmtMoney(planA.totalTax - planC.totalTax)}${vsBText}`;
+      } else if (planB.totalTax <= planA.totalTax) {
+        headlineEl.textContent = `最优方案：无需拆分，将 ${fmtInt(totalBonus)} 年终奖「全部并入当年综合所得」计税`;
+        reasonEl.textContent = `您的日常工资扣除各项减免后，低税率额度（或6万元免税额）尚未用满。将年终奖全部并入综合所得，可优先填满免税额及 3%～10% 低税率阶梯，比单独计税直接省税 ${fmtMoney(planA.totalTax - planB.totalTax)}！`;
+      } else {
+        headlineEl.textContent = `最优方案：无需拆分，将 ${fmtInt(totalBonus)} 年终奖「整笔选择单独计税」`;
+        reasonEl.textContent = `您的日常工资应纳税所得额已处于较高税率档位（${(baseCompRes.rate * 100).toFixed(0)}%），且年终奖未落入跳档盲区。整笔采用“全年一次性奖金单独计税”可享受 ${(planA.bonusRate * 100).toFixed(0)}% 的独立低税率池，比并入工资少交个税 ${fmtMoney(planB.totalTax - planA.totalTax)}！`;
+      }
+
+      // 同步更新滑块范围与当前值
+      const slider = document.getElementById('splitSlider');
+      slider.max = totalBonus;
+      slider.step = totalBonus > 100000 ? 500 : 100;
+      slider.value = planC.aloneAmount;
+      onSliderChange();
+
+      // 生成实操建议列表
+      renderAdviceList(annualSalary, totalBonus, totalDeductions, otherDed, planA, planB, planC, hitZone);
+    }
+
+    function updateCardStatus(cardId, diffId, barId, tax, minTax, maxTax, highlightRibbon) {
+      const card = document.getElementById(cardId);
+      const diffEl = document.getElementById(diffId);
+      const barEl = document.getElementById(barId);
+      const isLowest = Math.abs(tax - minTax) < 0.05;
+      card.classList.toggle('best', !!highlightRibbon);
+      if (barEl) {
+        const pct = maxTax > 0 ? Math.max(8, Math.round((tax / maxTax) * 100)) : 8;
+        barEl.style.width = pct + '%';
+      }
+      if (isLowest) {
+        const saved = maxTax - minTax;
+        diffEl.className = 'plan-diff is-best';
+        diffEl.textContent = saved > 0.05 ? `当前最优方案（最高省税 ${fmtMoney(saved)}）` : '三种方案税负相同';
+      } else {
+        diffEl.className = 'plan-diff is-more';
+        diffEl.textContent = `比最优方案多交 ${fmtMoney(tax - minTax)}`;
+      }
+    }
+
+    function onSliderChange() {
+      const annualSalary = getAnnualSalary();
+      const totalBonus = Math.max(0, parseFloat(document.getElementById('bonusInput').value) || 0);
+      const social = Math.max(0, parseFloat(document.getElementById('socialInput').value) || 0);
+      const special = Math.max(0, parseFloat(document.getElementById('specialInput').value) || 0);
+      const otherDed = Math.max(0, parseFloat(document.getElementById('otherDedInput').value) || 0);
+      const totalDeductions = 60000 + social + special + otherDed;
+
+      const sliderVal = parseFloat(document.getElementById('splitSlider').value) || 0;
+      const simRes = evaluateSplit(annualSalary, totalBonus, totalDeductions, sliderVal);
+      const planA = evaluateSplit(annualSalary, totalBonus, totalDeductions, totalBonus);
+
+      document.getElementById('simBonusAlone').textContent = `${fmtInt(simRes.aloneAmount)} (${(simRes.bonusRate * 100).toFixed(0)}%)`;
+      document.getElementById('simBonusToSal').textContent = `${fmtInt(simRes.toSalaryAmount)} (${(simRes.compRate * 100).toFixed(0)}%)`;
+      document.getElementById('simTotalTax').textContent = fmtMoney(simRes.totalTax);
+
+      const diffVsA = planA.totalTax - simRes.totalTax;
+      const diffEl = document.getElementById('simDiffVsA');
+      if (diffVsA > 0.05) {
+        diffEl.style.color = 'var(--success)';
+        diffEl.textContent = `少交 ${fmtMoney(diffVsA)}`;
+      } else if (diffVsA < -0.05) {
+        diffEl.style.color = 'var(--danger)';
+        diffEl.textContent = `多交 ${fmtMoney(Math.abs(diffVsA))}`;
+      } else {
+        diffEl.style.color = 'var(--text-sub)';
+        diffEl.textContent = '税额持平 ¥0.00';
+      }
+    }
+
+    function resetSliderToOptimal() {
+      document.getElementById('splitSlider').value = currentOptimalAlone;
+      onSliderChange();
+    }
+
+    function renderAdviceList(annualSalary, totalBonus, totalDeductions, otherDed, planA, planB, planC, hitZone) {
+      const container = document.getElementById('adviceListContainer');
+      const items = [];
+
+      // 建议 1：针对当前最优发放方式的具体执行动作
+      if (planC.aloneAmount > 0 && planC.toSalaryAmount > 0) {
+        items.push({
+          title: `动作一：与公司 HR / 财务协商“名目分离”发放（立省 ${fmtMoney(planA.totalTax - planC.totalTax)}）`,
+          desc: `请勿让财务在报税系统里把同一笔年终奖无依据硬拆（《中国税务报》曾通报此类事后硬拆存在稽查补税风险）。正确合规做法是：在绩效奖金确认阶段，将 <strong>${fmtInt(planC.aloneAmount)}</strong> 作为<strong>“全年一次性奖金”</strong>单独申报，将超出的 <strong>${fmtInt(planC.toSalaryAmount)}</strong> 作为<strong>“第四季度绩效奖 / 专项项目奖 / 月度加薪”</strong>随月度工资合并发放。`
+        });
+      } else if (planC.aloneAmount === 0 && planB.totalTax < planA.totalTax) {
+        items.push({
+          title: `动作一：在个人所得税 APP 汇算清缴时改选“并入综合所得”（立省 ${fmtMoney(planA.totalTax - planB.totalTax)}）`,
+          desc: `即使公司财务在发放年终奖时默认帮您按“单独计税”预扣了个税，您也完全不必担心！在次年 3月1日～6月30日 办理年度个税汇算清缴时，打开<strong>个人所得税 APP → 综合所得年度汇算 → 奖金计税方式选择</strong>，将其切换为<strong>“全部并入综合所得计税”</strong>，系统将自动退还多交的 <strong>${fmtMoney(planA.totalTax - planB.totalTax)}</strong> 税款。`
+        });
+      } else {
+        items.push({
+          title: `动作一：坚持选择“全年一次性奖金单独计税”（比并入工资少交 ${fmtMoney(Math.max(0, planB.totalTax - planA.totalTax))}）`,
+          desc: `您的薪资结构下，整笔年终奖直接采用单独计税已是全局最优解，无需拆分混入工资。请注意：在一个纳税年度内，每位纳税人<strong>只能使用一次</strong>全年一次性奖金单独计税优惠；若公司分两次发放年终奖，请务必挑选金额较大的那一笔申报为“全年一次性奖金”。`
+        });
+      }
+
+      // 建议 2：个人养老金与专项附加扣除节税潜力测算（始终保留3张卡片对齐3列网格）
+      const remainPension = Math.max(0, 12000 - otherDed);
+      const taxBefore = calcComprehensiveTax(planC.compTaxable).tax;
+      const taxAfter = calcComprehensiveTax(planC.compTaxable - remainPension).tax;
+      const pensionSave = taxBefore - taxAfter;
+      const netSaveAfter3Percent = pensionSave - remainPension * 0.03;
+
+      if (remainPension > 0 && netSaveAfter3Percent > 0) {
+        items.push({
+          title: `动作二：缴存 ${fmtInt(remainPension)} 个人养老金（立省 ${fmtMoney(pensionSave)}）`,
+          desc: `您当前综合所得边际税率为 <strong>${(planC.compRate * 100).toFixed(0)}%</strong>。若在12月31日前向个人养老金账户缴存 <strong>${fmtInt(remainPension)}</strong>，当年可直接少交个税 <strong>${fmtMoney(pensionSave)}</strong>（即便扣除未来退休提取时 3% 的固定税额 ${fmtMoney(remainPension * 0.03)}，全周期仍净省 <strong>${fmtMoney(netSaveAfter3Percent)}</strong>）。`
+        });
+      } else {
+        items.push({
+          title: `动作二：专项附加扣除与家庭最优分配核查`,
+          desc: `您当前已无需额外追加个人养老金（或综合所得处于3%及以下低税率档位，缴存养老金无税率差收益）。建议重点核查<strong>夫妻双方专项附加扣除分配</strong>：子女教育、房贷利息等项目优先由<strong>边际税率更高的一方按 100% 比例申报</strong>，最大化家庭整体减税额。`
+        });
+      }
+
+      // 建议 3：跨年发放时点与薪奖配比提示
+      const nextBracketGap = getNextComprehensiveBracketGap(planC.compTaxable);
+      items.push({
+        title: `动作三：未来薪奖配比优化（低税率余量：${nextBracketGap}）`,
+        desc: `年终奖个税所属期严格按<strong>“实际发放月份”</strong>界定（如2026年12月发计入2026年度，2027年1月发计入2027年度）。目前全年一次性奖金单独计税政策明确延续至 <strong>2027年12月31日</strong>。在年度总包不变的前提下，使“日常工资边际税率（当前 ${(planC.compRate * 100).toFixed(0)}%）”与“年终奖单独税率（当前 ${(planC.bonusRate * 100).toFixed(0)}%）”保持相近，即可实现全年税负最小化。`
+      });
+
+      container.innerHTML = items.map((item, idx) => `
+        <div class="advice-item">
+          <div class="advice-icon">${idx + 1}</div>
+          <div class="advice-content">
+            <h4>${item.title}</h4>
+            <p>${item.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getNextComprehensiveBracketGap(taxable) {
+      if (taxable < 0) return `距离起征点尚有 ${fmtInt(Math.abs(taxable))} 免税空间`;
+      for (const b of ANNUAL_BRACKETS) {
+        if (taxable <= b.max && b.max !== Infinity) {
+          return `距离跳入下一档税率尚有 ${fmtInt(b.max - taxable)} 额度`;
+        }
+      }
+      return '已处于最高 45% 税率档位';
+    }
+
+    // 页面加载初始化测算（默认加载第一个预设案例）
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshPresetCardsSummary();
+      applyPresetByIndex(0);
+    });
+  </script>
+
+
+</body></html>
