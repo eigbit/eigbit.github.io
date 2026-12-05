@@ -1121,6 +1121,44 @@
     table.blind-table tr.active-zone td {
       color: var(--danger);
     }
+
+    /* 底部访问计数与免责页脚 */
+    .site-footer {
+      max-width: 1240px;
+      margin: 28px auto 0;
+      padding: 0 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-stats {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .footer-stats strong {
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer-dot {
+      color: #cbd5e1;
+    }
   </style>
 </head>
 <body data-page-node-id="ZbCRpdkm3H45a7zKHdusVG">
@@ -1517,6 +1555,18 @@
     </div><!-- /result-col -->
 
   </main>
+
+  <!-- 底部访问统计页脚（不蒜子免注册 PV/UV 计数器） -->
+  <footer class="site-footer">
+    <div class="footer-stats">
+      <span id="busuanzi_container_page_pv">本工具累计访问 <strong id="busuanzi_value_page_pv">-</strong> 次</span>
+      <span class="footer-dot">·</span>
+      <span id="busuanzi_container_site_uv">累计服务访客 <strong id="busuanzi_value_site_uv">-</strong> 人</span>
+      <span class="footer-dot">·</span>
+      <span>🔒 100% 浏览器本地离线计算</span>
+    </div>
+  </footer>
+  <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
   <script data-page-node-id="jDznMUnP8Z2eGwjJyD6BXx" data-pnid-children="ATaebKJx2kmcxiDjCwFrmj">
     // 年度综合所得税率表
