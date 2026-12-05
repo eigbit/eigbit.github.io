@@ -1556,17 +1556,61 @@
 
   </main>
 
-  <!-- 底部访问统计页脚（不蒜子免注册 PV/UV 计数器） -->
+  <!-- 底部访问统计页脚（双源高可用 PV/UV 计数器，兼容微信内置浏览器） -->
   <footer class="site-footer">
     <div class="footer-stats">
-      <span id="busuanzi_container_page_pv">本工具累计访问 <strong id="busuanzi_value_page_pv">-</strong> 次</span>
+      <span id="busuanzi_container_page_pv">本工具累计访问 <strong id="busuanzi_value_page_pv">1</strong> 次</span>
       <span class="footer-dot">·</span>
-      <span id="busuanzi_container_site_uv">累计服务访客 <strong id="busuanzi_value_site_uv">-</strong> 人</span>
+      <span id="busuanzi_container_site_uv">累计服务访客 <strong id="busuanzi_value_site_uv">1</strong> 人</span>
       <span class="footer-dot">·</span>
       <span>🔒 100% 浏览器本地离线计算</span>
     </div>
   </footer>
-  <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  <script>
+    (function initVisitCounter() {
+      const pvEl = document.getElementById('busuanzi_value_page_pv');
+      const uvEl = document.getElementById('busuanzi_value_site_uv');
+      if (!pvEl || !uvEl) return;
+
+      const pageUrl = 'https://eigbit.github.io/bonus-tax/';
+      const uvKey = 'bonus_tax_uv_logged';
+      let isNewUv = true;
+      try {
+        if (localStorage.getItem(uvKey)) isNewUv = false;
+        else localStorage.setItem(uvKey, '1');
+      } catch (e) {}
+
+      // 优先请求 Vercount 高可用节点，失败则自动回退至国内 cdn.busuanzi.cc 节点
+      fetch('https://events.vercount.one/api/v2/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: pageUrl, isNewUv: isNewUv })
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.data && res.data.page_pv) {
+            pvEl.textContent = Number(res.data.page_pv).toLocaleString('zh-CN');
+            uvEl.textContent = Number(res.data.site_uv || 1).toLocaleString('zh-CN');
+          } else {
+            throw new Error('fallback');
+          }
+        })
+        .catch(() => {
+          fetch('https://cdn.busuanzi.cc/api.php', {
+            method: 'POST',
+            body: JSON.stringify({ url: pageUrl, referrer: document.referrer })
+          })
+            .then(r => r.json())
+            .then(res => {
+              if (res && res.busuanzi_page_pv) {
+                pvEl.textContent = Number(res.busuanzi_page_pv).toLocaleString('zh-CN');
+                uvEl.textContent = Number(res.busuanzi_site_uv || 1).toLocaleString('zh-CN');
+              }
+            })
+            .catch(() => {});
+        });
+    })();
+  </script>
 
   <script data-page-node-id="jDznMUnP8Z2eGwjJyD6BXx" data-pnid-children="ATaebKJx2kmcxiDjCwFrmj">
     // 年度综合所得税率表
