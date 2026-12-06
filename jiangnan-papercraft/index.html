@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>江南水乡 · 立体纸雕 | 傍晚的立体书小镇</title>
+<meta name="description" content="一座会在浏览器里实时立起来的江南水乡立体书：白墙黑瓦沿河排开，石拱桥横卧，乌篷船摇橹穿过桥洞，傍晚檐下红灯笼一盏盏亮起。">
+<meta name="keywords" content="江南水乡,立体纸雕,立体书,papercraft,pop-up,three.js,乌篷船,石拱桥,红灯笼">
+<link rel="canonical" href="https://eigbit.github.io/jiangnan-papercraft/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="江南水乡 · 立体纸雕">
+<meta property="og:description" content="白墙黑瓦临水而居，石桥横卧，乌篷慢摇；天色渐暗，檐下的红灯笼一盏盏亮起。">
+<meta property="og:url" content="https://eigbit.github.io/jiangnan-papercraft/">
+<meta property="og:image" content="https://eigbit.github.io/jiangnan-papercraft/cover.jpg">
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #2e2018; --paper: #f4ede0; --paper2: #e9dfcc; --red: #c3302a; --gold: #dcae4c; --night: #15142a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", serif; color: var(--ink); }
+  canvas { display: block; }
+  body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 40%, #2a2744 0%, #15142a 60%, #0d0c1c 100%); z-index: -1; }
+
+  /* the loading and the opening card */
+  #cover { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; transition: opacity .9s ease, visibility .9s; }
+  #cover::before { content: ""; position: absolute; inset: -40px; background: url(cover.jpg) center / cover; filter: blur(14px) brightness(.55) saturate(.9); }
+  #cover.gone { opacity: 0; visibility: hidden; }
+  .card { position: relative; width: min(520px, 86vw); padding: 44px 48px 36px; background: var(--paper); border-radius: 3px; text-align: center;
+          box-shadow: 0 1px 0 #fff8ea inset, 0 18px 50px rgba(10, 8, 24, .55), 6px 6px 0 -1px #d8cbb2, 6px 6px 0 0 rgba(46,32,24,.25); }
+  .card::after { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(46, 32, 24, .22); pointer-events: none; }
+  .seal { display: inline-grid; place-items: center; width: 46px; height: 46px; background: var(--red); color: #fbeee0; font-size: 15px; line-height: 1.05; border-radius: 4px; transform: rotate(-4deg); margin-bottom: 18px; letter-spacing: .05em; }
+  h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: .32em; text-indent: .32em; }
+  .sub { margin: 10px 0 0; font-size: 14px; letter-spacing: .5em; text-indent: .5em; color: #7a6650; }
+  .verse { margin: 22px 0 26px; font-size: 15px; line-height: 2; color: #5a4636; }
+  .fold { width: 54px; height: 36px; margin: 6px auto 4px; position: relative; perspective: 200px; }
+  .fold i { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: linear-gradient(#efe6d4, #d9ccb2); border: 1px solid #b9a888; transform-origin: bottom; animation: flap 1.6s cubic-bezier(.3,1.5,.5,1) infinite; }
+  .fold i:nth-child(2) { left: 14px; right: 14px; height: 22px; background: linear-gradient(#d0463a, #a8332a); border-color: #7a2018; animation-delay: .25s; }
+  @keyframes flap { 0%, 15% { transform: rotateX(88deg); } 55%, 100% { transform: rotateX(0deg); } }
+  .loading { font-size: 13px; letter-spacing: .3em; color: #8a7660; }
+  #start { display: none; margin: 6px auto 0; padding: 12px 38px; font: inherit; font-size: 17px; letter-spacing: .4em; text-indent: .4em; color: #fbeee0; background: var(--red);
+           border: 0; border-radius: 2px; cursor: pointer; box-shadow: 0 2px 0 #7a2018, 0 8px 18px rgba(120, 30, 20, .35); transition: transform .15s; }
+  #start:hover { transform: translateY(-1px); }
+  .ready .fold, .ready .loading { display: none; }
+  .ready #start { display: inline-block; }
+  .hint2 { margin-top: 14px; font-size: 12px; color: #9a8670; letter-spacing: .1em; }
+  .stats { margin-top: 10px; font-size: 12px; color: #9a8670; letter-spacing: .08em; }
+  .stats strong { color: var(--red); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* title in the corner */
+  #title { position: fixed; left: 28px; top: 22px; z-index: 5; color: #f6ecda; text-shadow: 0 1px 8px rgba(0,0,0,.5); pointer-events: none; opacity: 0; transition: opacity 1s; }
+  #title b { display: block; font-size: 20px; letter-spacing: .3em; font-weight: 600; }
+  #title span { font-size: 12px; letter-spacing: .3em; opacity: .8; }
+  #chapter { position: fixed; left: 50%; top: 9%; transform: translateX(-50%); z-index: 5; color: #f8eedc; font-size: 22px; letter-spacing: .6em; text-indent: .6em;
+             text-shadow: 0 2px 12px rgba(0,0,0,.6); pointer-events: none; opacity: 0; transition: opacity .8s; white-space: nowrap; }
+  #chapter.on { opacity: 1; }
+
+  /* the control bar: a strip of card */
+  #bar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 6; width: min(860px, calc(100vw - 32px)); display: flex; align-items: center; gap: 14px;
+         padding: 10px 16px; background: rgba(244, 237, 224, .94); border-radius: 3px; box-shadow: 0 10px 30px rgba(8, 6, 20, .45), 0 1px 0 #fff8ea inset; transition: opacity .5s, transform .5s; }
+  body.idle #bar { opacity: 0; transform: translate(-50%, 12px); }
+  body.idle { cursor: none; }
+  .btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink); cursor: pointer; border-radius: 50%; padding: 0; }
+  .btn:hover { background: rgba(46, 32, 24, .08); }
+  .btn svg { width: 20px; height: 20px; }
+  .btn.play { width: 40px; height: 40px; background: var(--red); color: #fbeee0; }
+  .btn.play:hover { background: #a92820; }
+  .btn.off { opacity: .4; }
+  #time { flex: none; font-variant-numeric: tabular-nums; font-size: 13px; color: #6a5644; width: 92px; text-align: center; letter-spacing: .05em; }
+  #track { position: relative; flex: 1; height: 38px; cursor: pointer; }
+  #track .rail { position: absolute; left: 0; right: 0; top: 22px; height: 4px; background: #d9ccb4; border-radius: 2px; }
+  #track .fill { position: absolute; left: 0; top: 22px; height: 4px; background: var(--red); border-radius: 2px; width: 0; }
+  #track .knob { position: absolute; top: 17px; width: 14px; height: 14px; margin-left: -7px; background: #fbeee0; border: 3px solid var(--red); border-radius: 50%; left: 0; }
+  #track .ch { position: absolute; top: 0; font-size: 11px; color: #8a7660; letter-spacing: .1em; transform: translateX(2px); white-space: nowrap; }
+  #track .ch::before { content: ""; position: absolute; left: -2px; top: 18px; width: 1px; height: 12px; background: #b9a888; }
+  #track .ch:hover { color: var(--red); }
+  #veil { position: fixed; inset: 0; background: #0d0c1c; z-index: 8; opacity: 0; pointer-events: none; transition: opacity .6s; }
+  #veil.on { opacity: 1; }
+  @media (max-width: 640px) { #track .ch { display: none; } #title { display: none; } #time { width: 70px; font-size: 12px; } }
+</style>
+<script>
+  // the film is authored for 16:9 (letterboxed in any window); the capture flag hides the harness's hint
+  (function () { const q = new URLSearchParams(location.search); if (!q.has('aspect')) q.set('aspect', '16:9'); q.set('capture', '');
+    history.replaceState(null, '', location.pathname + '?' + q.toString().replace(/=(&|$)/g, '$1')); })();
+  // the page plays the pre-mixed score and paper sounds in sync with the clock, so the harness's own live paper sounds
+  // stay locked (its unlock listeners never see a key or a click on the canvas)
+  window.addEventListener('keydown', (e) => { e.stopImmediatePropagation(); window.__onKey && window.__onKey(e); }, true);
+  window.addEventListener('pointerdown', (e) => { if (e.target && e.target.tagName === 'CANVAS') e.stopPropagation(); }, true);
+  window.addEventListener('wheel', (e) => { if (e.target && e.target.tagName === 'CANVAS') e.stopPropagation(); }, { capture: true, passive: true });
+</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<div id="cover">
+  <div class="card" id="card">
+    <div class="seal">纸<br>雕</div>
+    <h1>江南水乡</h1>
+    <p class="sub">傍 晚 · 立 体 纸 雕</p>
+    <p class="verse">白墙黑瓦临水而居，石桥横卧，乌篷慢摇<br>天色渐暗，檐下的红灯笼一盏盏亮起</p>
+    <div class="fold"><i></i><i></i></div>
+    <div class="loading" id="loading">正在裁剪纸片……</div>
+    <button id="start">开 始 观 看</button>
+    <div class="hint2" id="hint2">空格 播放/暂停 · ← → 快退/快进 · M 声音 · F 全屏</div>
+    <div class="stats"><span id="busuanzi_container_page_pv">累计观看 <strong id="busuanzi_value_page_pv">1</strong> 次</span> · <span id="busuanzi_container_site_uv">来访 <strong id="busuanzi_value_site_uv">1</strong> 人</span></div>
+  </div>
+</div>
+<div id="title"><b>江南水乡</b><span>立体纸雕 · 傍晚</span></div>
+<div id="chapter"></div>
+<div id="veil"></div>
+<div id="bar">
+  <button class="btn play" id="play" title="播放 / 暂停（空格）"></button>
+  <button class="btn" id="replay" title="从头播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+  <div id="track"><div class="rail"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
+  <div id="time">00:00 / 00:30</div>
+  <button class="btn" id="sound" title="声音（M）"></button>
+  <button class="btn" id="loop" title="循环播放"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+  <button class="btn" id="full" title="全屏（F）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+</div>
+
+<script type="module" src="./scene.js"></script>
+<script>
+(() => {
+  const DUR = 30;
+  const CHAPTERS = [[0, '纸上小镇'], [7, '灯笼初上'], [15, '转入支流'], [22, '穿过桥洞']];
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
+    on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  };
+  const $ = (id) => document.getElementById(id);
+  const audio = new Audio('audio.m4a'); audio.preload = 'auto';
+  let PC = null, playing = false, sound = true, loop = true, base = 0, at = 0, chapterShown = -1, chapterTimer = 0;
+
+  const fmt = (t) => '00:' + String(Math.floor(t)).padStart(2, '0');
+  function ui(t) {
+    const k = Math.min(1, t / DUR) * 100;
+    $('fill').style.width = k + '%'; $('knob').style.left = k + '%';
+    $('time').textContent = fmt(t) + ' / ' + fmt(DUR);
+    $('play').innerHTML = playing ? ICON.pause : ICON.play;
+    $('sound').innerHTML = sound ? ICON.on : ICON.off;
+    $('loop').classList.toggle('off', !loop);
+    let c = 0; for (let i = 0; i < CHAPTERS.length; i++) if (t >= CHAPTERS[i][0]) c = i;
+    if (c !== chapterShown && playing) {
+      chapterShown = c; const el = $('chapter'); el.textContent = CHAPTERS[c][1]; el.classList.add('on');
+      clearTimeout(chapterTimer); chapterTimer = setTimeout(() => el.classList.remove('on'), 2600);
+    }
+  }
+  const clock = () => at + (performance.now() - base) / 1000;   // the wall clock leads; the sound follows it (a buffering track never stalls the film)
+  let lastSync = 0;
+  function syncAudio() {
+    if (!sound || !playing) { audio.pause(); return; }
+    if (Math.abs(audio.currentTime - PC.time) > 0.08) audio.currentTime = PC.time;
+    audio.play().catch(() => {});
+  }
+  function seek(t) {
+    t = Math.max(0, Math.min(DUR, t));
+    PC.restart();
+    PC.step(Math.max(t, 1 / 120), 30);                     // the fixed clock replays the film up to t: cues, rises, light
+    at = PC.time; base = performance.now(); chapterShown = -1;
+    if (sound) audio.currentTime = at;
+    syncAudio(); ui(at);
+  }
+  function play() { if (PC.time >= DUR - 0.05) seek(0); playing = true; at = PC.time; base = performance.now(); syncAudio(); ui(at); poke(); }
+  function pause() { playing = false; at = PC.time; audio.pause(); ui(at); poke(); }
+  function toggleSound() { at = PC.time; base = performance.now(); sound = !sound; syncAudio(); ui(at); }
+  function end() {
+    if (!loop) { pause(); return; }
+    playing = false; audio.pause(); $('veil').classList.add('on');
+    setTimeout(() => { seek(0); $('veil').classList.remove('on'); play(); }, 700);
+  }
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!PC || !playing) return;
+    const T = Math.min(DUR, clock()), d = T - PC.time;
+    if (d > 0.0005) PC.step(Math.min(d, 0.5), 60);
+    if (sound && performance.now() - lastSync > 500) { lastSync = performance.now(); if (audio.paused) audio.play().catch(() => {}); else if (Math.abs(audio.currentTime - PC.time) > 0.2) audio.currentTime = PC.time; }
+    ui(PC.time);
+    if (PC.time >= DUR - 0.01) end();
+  }
+
+  // controls
+  $('play').onclick = () => (playing ? pause() : play());
+  $('replay').onclick = () => { seek(0); play(); };
+  $('sound').onclick = toggleSound;
+  $('loop').onclick = () => { loop = !loop; ui(PC.time); };
+  const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  $('full').onclick = fullscreen;
+  const track = $('track');
+  CHAPTERS.forEach(([t, name]) => { const c = document.createElement('div'); c.className = 'ch'; c.style.left = (t / DUR * 100) + '%'; c.textContent = name;
+    c.onpointerdown = (e) => { e.stopPropagation(); const was = playing; seek(t); if (was) play(); }; track.appendChild(c); });
+  let dragging = false, wasPlaying = false;
+  const tAt = (e) => { const r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width * DUR; };
+  track.addEventListener('pointerdown', (e) => { dragging = true; wasPlaying = playing; playing = false; audio.pause(); track.setPointerCapture(e.pointerId); const t = tAt(e); ui(Math.max(0, Math.min(DUR, t))); });
+  track.addEventListener('pointermove', (e) => { if (dragging) { const t = Math.max(0, Math.min(DUR, tAt(e))); $('fill').style.width = $('knob').style.left = (t / DUR * 100) + '%'; $('time').textContent = fmt(t) + ' / ' + fmt(DUR); } });
+  track.addEventListener('pointerup', (e) => { if (!dragging) return; dragging = false; seek(tAt(e)); if (wasPlaying) play(); });
+  window.__onKey = (e) => {
+    if (!PC || !$('cover').classList.contains('gone')) { if (PC && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); begin(); } return; }
+    if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+    else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') { const was = playing; seek(PC.time + (e.code === 'ArrowRight' ? 5 : -5)); if (was) play(); }
+    else if (e.code === 'KeyM') toggleSound();
+    else if (e.code === 'KeyF') fullscreen();
+    poke();
+  };
+  // the bar hides while the film plays undisturbed
+  let idle = 0; const poke = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => { if (playing && !dragging) document.body.classList.add('idle'); }, 2600); };
+  addEventListener('pointermove', poke);
+
+  function begin() {
+    $('cover').classList.add('gone'); $('title').style.opacity = 1;
+    audio.play().then(() => audio.pause()).catch(() => {});      // unlock audio inside the click
+    seek(0); play();
+  }
+  $('start').onclick = begin;
+  const wait = setInterval(() => {
+    const p = window.__papercraft; if (!p || !p.ready) return;
+    clearInterval(wait); PC = p; PC.restart(); PC.step(1 / 120, 30); ui(0);
+    $('card').classList.add('ready');
+  }, 100);
+  ui(0); requestAnimationFrame(frame);
+})();
+</script>
+<script>
+(function initVisitCounter() {
+  const pvEl = document.getElementById('busuanzi_value_page_pv');
+  const uvEl = document.getElementById('busuanzi_value_site_uv');
+  if (!pvEl || !uvEl) return;
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;   // local previews are not counted
+  const pageUrl = 'https://jiangnan-papercraft.eigbit.github.io/jiangnan-papercraft/';
+  const uvKey = 'jiangnan_papercraft_isolated_uv_logged';
+  let isNewUv = true;
+  try {
+    if (localStorage.getItem(uvKey)) isNewUv = false;
+    else localStorage.setItem(uvKey, '1');
+  } catch (e) {}
+  fetch('https://events.vercount.one/api/v2/log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: pageUrl, isNewUv: isNewUv })
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.data && res.data.page_pv) {
+        pvEl.textContent = Number(res.data.page_pv).toLocaleString('zh-CN');
+        uvEl.textContent = Number(res.data.site_uv || 1).toLocaleString('zh-CN');
+      } else {
+        throw new Error('fallback');
+      }
+    })
+    .catch(() => {
+      fetch('https://cdn.busuanzi.cc/api.php', {
+        method: 'POST',
+        body: JSON.stringify({ url: pageUrl, referrer: document.referrer })
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.busuanzi_page_pv) {
+            pvEl.textContent = Number(res.busuanzi_page_pv).toLocaleString('zh-CN');
+            uvEl.textContent = Number(res.busuanzi_site_uv || 1).toLocaleString('zh-CN');
+          }
+        })
+        .catch(() => {});
+    });
+})();
+</script>
+</body>
+</html>
