@@ -1,0 +1,115 @@
+# eigbit.github.io
+
+基于 GitHub Pages 托管的纯前端交互式工具与可视化教学应用集合。所有子应用均采用零外部框架依赖的原生 `HTML5 + CSS3 + JavaScript / SVG / Canvas` 构建，100% 在浏览器本地运行。
+
+---
+
+## 目录与在线应用列表
+
+| 子项目路径 | 应用名称 | 领域分类 | 在线访问地址 | 核心功能概述 |
+| :--- | :--- | :--- | :--- | :--- |
+| [`/bonus-tax/`](./bonus-tax/) | **年终奖个税智能筹划与拆分测算器** | 财税工具 | [https://eigbit.github.io/bonus-tax/](https://eigbit.github.io/bonus-tax/) | 依据财政部税务总局2023年第30号公告，内置北上深2026最新社平三倍封顶标准，全局对比「单独计税」「并入综合所得」「临界点拆分+混入工资」三大方案，精准避开6大跳档盲区。 |
+| [`/curtain-model/`](./curtain-model/) | **小学数学「拉窗帘模型」交互实验室** | 数学教育 | [https://eigbit.github.io/curtain-model/](https://eigbit.github.io/curtain-model/) | 面向小学高年级几何「等积变形（同底等高）」的可视化教学页面。支持平行轨道顶点拖拽、实时面积验算、四大必考母题（并列正方形、45°对角线、梯形蝴蝶、方格斜率轨）动态拆解与三关互动测评。 |
+| [`/triangle/`](./triangle/) | **三角形三边关系探索器** | 数学教育 | [https://eigbit.github.io/triangle/](https://eigbit.github.io/triangle/) | 面向小学数学的三角形三边不等式（任意两边之和大于第三边）交互式画布探索工具，支持自由拖拽顶点实时校验三边关系。 |
+| [`/index.html`](./index.html) | **站点根路径占位页** | 基础配置 | [https://eigbit.github.io/](https://eigbit.github.io/) | 极简品牌占位页（`noindex, nofollow`），各独立工具通过专属子目录路径对外提供访问。 |
+
+---
+
+## 仓库目录结构
+
+```text
+eigbit.github.io/
+├── index.html              # 根路径极简占位页 (noindex, nofollow)
+├── robots.txt              # 搜索引擎爬虫协议配置
+├── sitemap.xml             # 站点地图（收录对外公开检索的子应用）
+├── README.md               # 仓库整体说明文档
+├── bonus-tax/              # 子应用：年终奖个税智能筹划与拆分测算器
+│   ├── index.html
+│   └── README.md
+├── curtain-model/          # 子应用：小学数学「拉窗帘模型」交互实验室
+│   └── index.html
+└── triangle/               # 子应用：三角形三边关系探索器
+    └── index.html
+```
+
+---
+
+## 工程规范与新增子页面指南
+
+为保持仓库架构整洁、各子应用数据相互隔离，后续新增页面请遵循以下规范：
+
+### 1. 独立子目录路由
+每个新增工具或教学页面均在根目录下创建独立的语义化子文件夹（如 `/<app-name>/index.html`），不修改根目录 `index.html` 的极简占位状态。若新页面需要被搜索引擎收录，同步将其 URL 添加至根目录 `sitemap.xml`。
+
+### 2. 独立 PV / UV 访问统计隔离规范
+本仓库使用双源高可用 POST 接口（Vercount 主节点 + Busuanzi 国内备节点）统计页面访问量（PV）与访客数（UV）。由于服务端默认按 URL 的 Host 汇总 `site_uv`，**为确保各子页面的 PV 与 UV 完全独立、互不串扰**，每个子页面上报统计时必须使用专属虚拟子域名格式：
+
+- **上报 `pageUrl` 格式**：`https://<app-name>.eigbit.github.io/<app-name>/`
+- **本地存储 `uvKey` 格式**：`<app_name>_isolated_uv_logged`
+
+标准统计脚本模板如下：
+
+```javascript
+(function initVisitCounter() {
+  const pvEl = document.getElementById('busuanzi_value_page_pv');
+  const uvEl = document.getElementById('busuanzi_value_site_uv');
+  if (!pvEl || !uvEl) return;
+
+  // 替换 <app-name> 为当前子目录名称，确保 PV 与 UV 均物理隔离
+  const pageUrl = 'https://<app-name>.eigbit.github.io/<app-name>/';
+  const uvKey = '<app_name>_isolated_uv_logged';
+  let isNewUv = true;
+  try {
+    if (localStorage.getItem(uvKey)) isNewUv = false;
+    else localStorage.setItem(uvKey, '1');
+  } catch (e) {}
+
+  fetch('https://events.vercount.one/api/v2/log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: pageUrl, isNewUv: isNewUv })
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.data && res.data.page_pv) {
+        pvEl.textContent = Number(res.data.page_pv).toLocaleString('zh-CN');
+        uvEl.textContent = Number(res.data.site_uv || 1).toLocaleString('zh-CN');
+      } else {
+        throw new Error('fallback');
+      }
+    })
+    .catch(() => {
+      fetch('https://cdn.busuanzi.cc/api.php', {
+        method: 'POST',
+        body: JSON.stringify({ url: pageUrl, referrer: document.referrer })
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.busuanzi_page_pv) {
+            pvEl.textContent = Number(res.busuanzi_page_pv).toLocaleString('zh-CN');
+            uvEl.textContent = Number(res.busuanzi_site_uv || 1).toLocaleString('zh-CN');
+          }
+        })
+        .catch(() => {});
+    });
+})();
+```
+
+---
+
+## 本地开发与预览
+
+仓库内所有应用均为纯静态单页文件，无需构建工具（No Build Step）：
+
+```bash
+# 克隆仓库
+git clone git@github.com:eigbit/eigbit.github.io.git
+cd eigbit.github.io
+
+# 启动本地静态服务器预览（任选其一）
+python3 -m http.server 8080
+# 然后在浏览器访问：
+# http://localhost:8080/bonus-tax/
+# http://localhost:8080/curtain-model/
+# http://localhost:8080/triangle/
+```
