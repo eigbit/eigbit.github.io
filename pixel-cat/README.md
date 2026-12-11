@@ -1,6 +1,8 @@
 # 像素养猫 · 会自己出门逛街的猫
 
-像素风养猫网页游戏，纯原生 HTML5 Canvas + JavaScript，无任何依赖，进度保存在浏览器 localStorage。
+3D 养猫网页游戏：游戏逻辑为原生 JavaScript，画面由 three.js（r187，随包内置于 `vendor/`）实时渲染——程序化建模的猫咪与 22 种家具、柔和阴影、日夜光照、窗光光柱与浮尘、夜间台灯与路灯、Bloom 辉光。进度保存在浏览器 localStorage。
+
+操作：点击猫咪互动 · 拖动旋转视角 · 滚轮/双指缩放 · 双击复位。
 
 在线游玩：https://eigbit.github.io/pixel-cat/
 
@@ -18,6 +20,14 @@
 pixel-cat/
 ├── index.html
 ├── css/style.css
+├── vendor/           # three.js r187 与后期处理插件（MIT）
+├── js3d/
+│   ├── common.js     # 3D 工具：圆角盒、材质、画布贴图
+│   ├── cat3d.js      # 程序化 3D 猫：毛色花纹、骨骼姿态、眨眼与夜光眼
+│   ├── furn3d.js     # 22 种 3D 家具
+│   ├── rooms3d.js    # 室内房间、户外场景、光柱浮尘
+│   ├── scene.js      # 渲染管线、相机、同步、拾取、装修预览
+│   └── portrait.js   # 3D 头像与开场场景
 └── js/
     ├── data.js       # 房间、家具、毛色、工作、出游等静态数据
     ├── sprites.js    # 像素猫精灵、家具与场景绘制

@@ -6,6 +6,7 @@
 <title>像素养猫 · 会自己出门逛街的猫</title>
 <meta name="description" content="像素风养猫网页游戏：解锁房间、摆放家具，猫会跳上家具跑酷、推倒花瓶、自己出门带回纪念品；还有打工、猫展、繁育遗传、夜间监控与社区 TNR。">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
 <div id="app">
@@ -58,7 +59,7 @@
 <div id="intro">
   <div class="intro-box">
     <div class="hero"><canvas id="introCv" width="384" height="168"></canvas></div>
-    <div class="kicker">A COZY PIXEL LIFE SIM</div>
+    <div class="kicker">A COZY 3D CAT LIFE SIM</div>
     <h1>像素养猫</h1>
     <p class="lead">一只会自己走来走去、有脾气、会自己出门逛街的猫。</p>
     <div class="feats">
@@ -80,6 +81,7 @@
 <script src="js/panels.js"></script>
 <script src="js/panels2.js"></script>
 <script src="js/main.js"></script>
+<script type="module" src="js3d/scene.js"></script>
 <script>
 (function initVisitCounter() {
   const pvEl = document.getElementById('busuanzi_value_page_pv');

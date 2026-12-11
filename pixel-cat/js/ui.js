@@ -39,7 +39,7 @@ function sfx(n){
 }
 
 // ===== 场景渲染 =====
-const STRAYS={ park:[{color:'black',pattern:'tuxedo',eyes:'green',x:250,seed:3,act:'sit'},{color:'orange',pattern:'tabby',eyes:'amber',x:120,seed:5,act:'sleep'},{color:'gray',pattern:'solid',eyes:'copper',x:330,seed:8,act:'sit'}],
+const STRAYS={ park:[{color:'black',pattern:'tuxedo',eyes:'green',x:250,seed:3,act:'sit'},{color:'orange',pattern:'tabby',eyes:'amber',x:40,seed:5,act:'sleep'},{color:'gray',pattern:'solid',eyes:'copper',x:330,seed:8,act:'sit'}],
   yard:[{color:'brown',pattern:'tabby',eyes:'green',x:90,seed:4,act:'sleep'}], garden:[] };
 function render(){
   const room=ROOM[S.view]; ctx.imageSmoothingEnabled=false;
