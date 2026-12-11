@@ -2,10 +2,11 @@
 export const meta = { minPlayers: 1, maxPlayers: 1, tickRate: 30, serverTick: true };
 export const parts = ['head','chin','back','paw','tail'];
 export const liveCat = 'huajuan';
-export const cats = [liveCat,'mist','mousse','amber'];
+export const modelCat = 'taro';
+export const cats = [modelCat,liveCat,'mist','mousse','amber'];
 const filmedParts = ['chin','paw'];
-export const partsFor = cat => cat === liveCat ? filmedParts : parts;
-export const coatCount = cat => cat === liveCat ? 1 : 3;
+export const partsFor = cat => (cat === liveCat || cat === modelCat) ? filmedParts : parts;
+export const coatCount = cat => (cat === liveCat || cat === modelCat) ? 1 : 3;
 export const config = { maxBond:100, milestone:5, cooldown:12 };
 export function setup(ctx,players) {
   const id = players[0] || 'guest';

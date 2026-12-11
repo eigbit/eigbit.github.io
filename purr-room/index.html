@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f7f1"><title>猫间 Purr Room · 猫咪会客厅</title>
-  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=defd697b5551">
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=5e5d5ef119a8">
 </head>
 <body>
   <header class="topbar"><div class="navwrap">
@@ -16,6 +16,12 @@
     <div class="lounge">
       <section class="scene" id="scene" aria-label="窗边的猫"><div class="roomlight"></div>
         <div id="catAnchor"><div class="shadow"></div><canvas id="catCanvas" width="600" height="900" aria-label="猫咪互动区域"></canvas></div>
+        <div id="modelStage" hidden><canvas aria-label="栗子的三维模型，可按住下巴或轻碰两只前爪"></canvas>
+          <span data-joint="chin" aria-hidden="true"></span>
+          <span data-joint="paw" data-side="L" aria-hidden="true"></span>
+          <span data-joint="paw" data-side="R" aria-hidden="true"></span>
+          <span id="modelStatus" role="status"></span>
+        </div>
         <div id="liveStage" hidden>
           <div class="livePicture">
             <video id="liveIdle" muted playsinline preload="none" aria-label="花卷坐在沙发上"></video>
@@ -44,6 +50,7 @@
         <div class="partheading"><strong id="partHeading">试着摸摸</strong><span id="discoverCount">0 / 5</span></div><div class="partButtons" id="partButtons"></div>
         <button class="primary change" id="change"><i data-icon="swap"></i>重新挑选猫咪<i class="endIcon" data-icon="arrow"></i></button>
       </div>
+      <details id="modelCredit" hidden><summary>3D 模型来源</summary><p>《Orange Tabby》由 <a href="https://vinish.dev/free-3d-models/cats">vinish.dev</a> 创作，采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 授权。猫间制作了挠下巴、左右前爪互动和眯眼效果。</p></details>
       <details id="filmCredit" hidden><summary>实拍素材来源</summary><p>摄影来自 Mixkit 的 @mustafab。<a href="https://mixkit.co/free-stock-video/petting-a-cute-cat-close-up-1778/">挠下巴</a>和<a href="https://mixkit.co/free-stock-video/pet-owner-playing-with-a-cute-cat-1779/">逗猫棒</a>均按 <a href="https://mixkit.co/license/#videoFree">Mixkit Stock Video Free License</a> 剪辑用于本游戏。</p></details>
       </aside>
     </div>
@@ -56,6 +63,6 @@
     </section>
   </main>
   <dialog id="journal" aria-labelledby="journalTitle"><div class="dialogtop"><span class="eyebrow"><span></span>FIELD NOTES</span><button class="iconButton" id="closeJournal" aria-label="关闭手记"><i data-icon="close"></i></button></div><h2 id="journalTitle">互动手记</h2><p id="journalIntro"></p><div id="journalEntries"></div></dialog>
-  <script type="importmap">{"imports":{"./art.js":"./art.js?v=24f4b47d2a9d","./client.js":"./client.js?v=d817dddc4f72","./filmed.js":"./filmed.js?v=45fe3cb93cbb","./landmarks.js":"./landmarks.js?v=15403eca6084","./logic.js":"./logic.js?v=0e114fd0cb88","./movement.js":"./movement.js?v=c6524d45e6ad","./rig.js":"./rig.js?v=1e28e39ae1a3"}}</script>
-  <script type="module" src="./client.js?v=d817dddc4f72"></script>
+  <script type="importmap">{"imports":{"./art.js":"./art.js?v=d2ac4404b902","./client.js":"./client.js?v=bd3401b6607c","./filmed.js":"./filmed.js?v=45fe3cb93cbb","./landmarks.js":"./landmarks.js?v=15403eca6084","./logic.js":"./logic.js?v=a49e63dd7c27","./movement.js":"./movement.js?v=c6524d45e6ad","./rig.js":"./rig.js?v=1e28e39ae1a3","./tabby-motion.js":"./tabby-motion.js?v=e7b5e7ac97ae","./tabby-room.js":"./tabby-room.js?v=faa9b0b842d6"}}</script>
+  <script type="module" src="./client.js?v=bd3401b6607c"></script>
 </body></html>

@@ -9,15 +9,18 @@ for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.da
 for(const el of document.querySelectorAll('[data-drawing]'))el.innerHTML=drawing(el.dataset.drawing);
 const rig=new CatRig($('#catCanvas'));
 const filmed = new FilmedCat($('#liveStage'));
+let tabby=null,modelPress=null;
 const ctx={tick:0,now:0};
 let state=L.setup(ctx,['guest']),time=0,hostPaused=false,hostMuted=false,hydrated=false,changed=false;
 let loadError='',loaded=false,selectionToken=0,lastFrame=0,lastDraw=-1,fps=0,frames=0,fpsAt=0;
 const saveKey='purr-room-notes-v1';
-const defaults=()=>({sound:true,cat:L.liveCat,coats:{huajuan:0,mist:0,mousse:0,amber:0},notes:{}});
+const defaults=()=>({sound:true,cat:L.liveCat,coats:{taro:0,huajuan:0,mist:0,mousse:0,amber:0},notes:{}});
 let saved=defaults(),writing=Promise.resolve(),message='',mood='放松中',moodUntil=0,activeAudio=null;
 const current=()=>catalogue.find(c=>c.id===state.cat);
 const isFilmed = () => state.cat === L.liveCat;
+const isModel = () => state.cat === L.modelCat;
 const partLabel = (cat,part) => cat === L.liveCat ? (part === 'chin' ? '挠下巴' : '逗它伸爪') : partNames[part];
+const visitKeys = id => id === L.modelCat ? [...L.partsFor(id),'pawL','pawR'] : L.partsFor(id);
 const blankNote=()=>({seen:[],count:0,bond:0,last:'',visits:{}});
 const note=()=>saved.notes[state.cat]||blankNote();
 const send=a=>{if(!L.validateAction(state,state.selfId,a,ctx))return false;state=L.applyAction(state,state.selfId,a,ctx);return true;};
@@ -42,7 +45,7 @@ async function readSave(){
    for(const c of L.cats){
      const coat=raw.coats?.[c];if(Number.isInteger(coat)&&coat>=0&&coat<L.coatCount(c))safe.coats[c]=coat;
      const n=raw.notes?.[c];if(!n||typeof n!=='object')continue;
-     safe.notes[c]={seen:L.partsFor(c).filter(p=>Array.isArray(n.seen)&&n.seen.includes(p)),count:Math.max(0,Number(n.count)||0),bond:Math.min(100,Math.max(0,Number(n.bond)||0)),last:typeof n.last==='string'?n.last.slice(0,80):'',visits:Object.fromEntries(L.partsFor(c).map(p=>[p,Math.max(0,Number(n.visits?.[p])||0)]))};
+     safe.notes[c]={seen:L.partsFor(c).filter(p=>Array.isArray(n.seen)&&n.seen.includes(p)),count:Math.max(0,Number(n.count)||0),bond:Math.min(100,Math.max(0,Number(n.bond)||0)),last:typeof n.last==='string'?n.last.slice(0,80):'',visits:Object.fromEntries(visitKeys(c).map(p=>[p,Math.max(0,Number(n.visits?.[p])||0)]))};
    }
  }
  if(!changed){
@@ -50,7 +53,7 @@ async function readSave(){
  }else{
    for(const id of L.cats){const old=safe.notes[id];if(!old)continue;const now=saved.notes[id];if(!now){saved.notes[id]=old;continue;}
      now.seen=[...new Set([...old.seen,...now.seen])];now.count+=old.count;now.bond=Math.min(100,old.bond+now.bond);
-     for(const p of L.partsFor(id))now.visits[p]=(now.visits[p]||0)+(old.visits[p]||0);
+     for(const p of visitKeys(id))now.visits[p]=(now.visits[p]||0)+(old.visits[p]||0);
    }
    if(state.phase==='playing'){const n=note();state.seen=[...n.seen];state.count=n.count;state.bond=n.bond;state.score=n.seen.length;renderPlay();}
  }
@@ -62,22 +65,36 @@ function renderChoice(){
  $('#scenePlace').textContent=isFilmed()?'沙发上的花卷':'午后窗台';
  scene.setAttribute('aria-label',isFilmed()?'沙发上的实拍猫':'窗边的猫');
  scene.classList.toggle('live',isFilmed());
- $('.coatField').hidden=isFilmed();
+ scene.classList.toggle('model',isModel());
+ $('#modelStage').hidden=!isModel();
+ $('#modelCredit').hidden=!isModel();
+ if(isModel()){$('#catCaption').textContent='橘虎斑 · 骨骼互动';scene.setAttribute('aria-label','窗边的三维橘猫栗子');}
+ $('.coatField').hidden=isFilmed()||isModel();
  $('#filmCredit').hidden=!isFilmed();
- $('.guide').hidden=isFilmed();
+ $('.guide').hidden=isFilmed()||isModel();
  if(state.phase==='select')$('#lead').textContent=isFilmed()?'和沙发上的花卷玩一会儿，也可以挑选窗边的伙伴。':'选一只合眼缘的猫，和它在窗边待一会儿。';
  $('#breeds').innerHTML=catalogue.map(item=>{
   const on=item.id===c.id;return '<button class="breed'+(on?' chosen':'')+'" data-breed="'+item.id+'" aria-pressed="'+on+'">'+thumb(item)+'<span class="breedtext"><strong>'+item.breed+'</strong><small lang="en">'+item.latin+'</small></span><span class="radio" aria-hidden="true">'+(on?'<i>'+icon('check')+'</i>':'')+'</span></button>';
  }).join('');
  $('#coats').innerHTML=c.coats.map(([name,color],i)=>'<button class="coat'+(i===state.coat?' selected':'')+'" data-coat="'+i+'" aria-pressed="'+(i===state.coat)+'"><b style="--swatch:'+color+'"></b>'+name+'</button>').join('');
 }
+async function showModel(){
+ $('#modelStatus').textContent='栗子正在窗边就位…';
+ const {TabbyRoom}=await import('./tabby-room.js');
+ if(!isModel())return false;
+ tabby??=new TabbyRoom($('#modelStage'));
+ const ok=await tabby.show();
+ if(ok)$('#modelStatus').textContent='';
+ return ok;
+}
 async function select(id,coat,remember=true){
  if(!send({type:'select',cat:id,coat}))return;
  const token=++selectionToken;loadError='';loaded=false;$('#start').disabled=true;
  saved.cat=id;saved.coats[id]=coat;if(remember)save();renderChoice();
  if(!isFilmed())filmed.hide();
- try{const ok=isFilmed()?await filmed.show():await rig.setCat(id,coat);if(token!==selectionToken||!ok)return;loaded=true;$('#start').disabled=false;$('#mood').textContent='放松中';}
- catch(error){if(token===selectionToken){loadError=String(error);console.error('Cat texture',loadError);$('#mood').textContent='点选品种重试';$('#start').disabled=true;}}
+ if(!isModel())tabby?.hide();
+ try{const ok=isModel()?await showModel():isFilmed()?await filmed.show():await rig.setCat(id,coat);if(token!==selectionToken||!ok)return;loaded=true;$('#start').disabled=false;$('#mood').textContent='放松中';}
+ catch(error){if(token===selectionToken){loadError=String(error);if(isModel())$('#modelStatus').textContent=/WebGL/i.test(loadError)?'浏览器未能开启 WebGL 2。可换一个支持 3D 的浏览器，或选择其他伙伴。':'模型未能加载，点选栗子可重试。';console.error('Cat texture',loadError);$('#mood').textContent='点选品种重试';$('#start').disabled=true;}}
 }
 function renderPlay(){
  $('#bondText').textContent=state.bond>=85?'亲密伙伴':state.bond>=48?'越来越亲近':state.bond>=12?'渐渐熟悉':'初次见面';
@@ -86,19 +103,26 @@ function renderPlay(){
  $('#partHeading').textContent=isFilmed()?'和花卷玩':'试着摸摸';
  $('#reaction').textContent=message;$('#discoverCount').textContent=state.seen.length+' / '+parts.length+' 已发现';
  $('#partButtons').innerHTML=parts.map(p=>'<button class="partButton'+(state.seen.includes(p)?' seen':'')+'" data-part="'+p+'" aria-label="'+(isFilmed()?'':'轻碰')+partLabel(state.cat,p)+'"><i>'+icon(state.seen.includes(p)?'check':'dot')+'</i>'+partLabel(state.cat,p)+'</button>').join('');
+ if(isModel()){
+   const options=[['chin',0,'挠下巴'],['paw',0,'碰左前爪'],['paw',1,'碰右前爪']];
+   $('#partButtons').innerHTML=options.map(([p,side,label])=>{
+     const seen=p==='paw'?note().visits[side?'pawR':'pawL']>0:state.seen.includes(p);
+     return '<button class="partButton'+(seen?' seen':'')+'" data-part="'+p+'" data-side="'+side+'"><i>'+icon(seen?'check':'dot')+'</i>'+label+'</button>';
+   }).join('');
+ }
  $('#mood').textContent=mood;
 }
 function sceneIntoView(){if(innerWidth<=700)scene.scrollIntoView({behavior:rig.reduce?'instant':'smooth',block:'start'});}
 function start(scroll=true){
  if(!loaded||!send({type:'start'}))return false;
  const n=note();state.seen=[...n.seen];state.bond=n.bond;state.score=n.seen.length;state.count=n.count;
- message=isFilmed()?'点花卷的下巴挠一挠，或点白爪，看它追逗猫棒。':current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
- $('#choose').hidden=true;$('#play').hidden=false;$('#lead').textContent=isFilmed()?'点花卷的下巴或前爪，看它的实拍反应。':'直接点一点猫咪，看看它会怎样回应你。';$('#mood').textContent=mood;
+ message=isModel()?'栗子望向你。按住下巴轻轻移动，或碰一只前爪。':isFilmed()?'点花卷的下巴挠一挠，或点白爪，看它追逗猫棒。':current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
+ $('#choose').hidden=true;$('#play').hidden=false;$('#lead').textContent=isModel()?'按住下巴，向左右轻挠；点一只前爪，看它换重心。':isFilmed()?'点花卷的下巴或前爪，看它的实拍反应。':'直接点一点猫咪，看看它会怎样回应你。';$('#mood').textContent=mood;
  renderPlay();sdk()?.lifecycle?.gameplayStart?.();save();if(scroll)sceneIntoView();return true;
 }
 function change(){
  if(!send({type:'change'}))return;
- sdk()?.lifecycle?.gameplayStop?.();stopSound();if(isFilmed())filmed.rest();else rig.clearReaction();hint.hidden=true;
+ sdk()?.lifecycle?.gameplayStop?.();stopSound();if(isModel()){endModelPress();tabby?.motion?.reset();}else if(isFilmed())filmed.rest();else rig.clearReaction();hint.hidden=true;
  $('#choose').hidden=false;$('#play').hidden=true;$('#lead').textContent='选一只合眼缘的猫，和它在窗边待一会儿。';$('#mood').textContent='放松中';moodUntil=0;
  renderChoice();if(innerWidth<=700)panel.scrollIntoView({behavior:rig.reduce?'instant':'smooth',block:'center'});
 }
@@ -111,7 +135,7 @@ function voice(part){
    if(ac.state==='suspended')void ac.resume().catch(()=>{});
    const dur=part==='paw'?.42:part==='tail'?.55:2.45;
    const n=Math.round(ac.sampleRate*dur),buffer=ac.createBuffer(1,n,ac.sampleRate),out=buffer.getChannelData(0);
-   let phase=0,brown=0;const breedPitch={mist:.94,mousse:1.03,amber:1.13}[state.cat];
+   let phase=0,brown=0;const breedPitch={taro:1.04,mist:.94,mousse:1.03,amber:1.13}[state.cat];
    for(let i=0;i<n;i++){
      const t=i/ac.sampleRate,v=t/dur,env=Math.min(1,t/.06,(dur-t)/.19);
      brown=.83*brown+.17*(Math.random()*2-1);
@@ -151,15 +175,26 @@ async function playFilmed(part,side){
  saved.notes[state.cat]={seen:[...state.seen],count:state.count,bond:state.bond,last:message,visits};
  save();renderPlay();return true;
 }
-function pet(part,side=0,xy=null){
+function pet(part,side=0,xy=null,hold=false,lean=0){
  if(hostPaused||document.hidden||journal.open)return false;
  if(state.phase==='select'&&!start(false))return false;
  if(isFilmed())return playFilmed(part,side);
+ const leg=side===1?'R':'L';
+ if(isModel()&&part==='paw'&&(tabby.motion.paw?.side===leg||tabby.motion.pendingPaw===leg))return false;
  if(!send({type:'pet',part,side}))return false;
  const n=note(),visits={...n.visits},i=(visits[part]||0)%2;
  visits[part]=(visits[part]||0)+1;
- const [label,text]=reactions[part][i];message=current().name+text;mood=label;moodUntil=time+3.25;rig.react(part,side);
+ if(isModel()){
+   if(part==='chin')tabby.motion.scratch(lean,hold);
+   else {tabby.motion.touchPaw(leg);visits['paw'+leg]=(visits['paw'+leg]||0)+1;}
+   mood=part==='chin'?'眯起眼睛':'抬起前爪';
+   message=part==='chin'?'栗子把下巴迎向你的手，眼睛慢慢眯起来。':'栗子往另一侧靠了靠，收起'+(side===1?'右':'左')+'前爪，又轻轻落回窗台。';
+ }else{
+   const [label,text]=reactions[part][i];message=current().name+text;mood=label;rig.react(part,side);
+ }
+ moodUntil=time+3.25;
  saved.notes[state.cat]={seen:[...state.seen],count:state.count,bond:state.bond,last:message,visits};save();renderPlay();voice(part);
+ if(isModel()){hint.hidden=true;return true;}
  if(!xy){
    const a=rig.canvas.getBoundingClientRect(),b=scene.getBoundingClientRect(),[u,v]=rig.position(part,side);xy=[a.left-b.left+u*a.width,a.top-b.top+v*a.height];
  }
@@ -170,20 +205,53 @@ function at(e){
  return {x,y,hit:loaded?rig.hit(x,y):null};
 }
 let down=null;
-scene.addEventListener('pointerdown',e=>{if(isFilmed()||e.button!==0||e.target.closest('button'))return;down=[e.clientX,e.clientY,e.pointerId];});
+scene.addEventListener('pointerdown',e=>{if(isModel()||isFilmed()||e.button!==0||e.target.closest('button'))return;down=[e.clientX,e.clientY,e.pointerId];});
 scene.addEventListener('pointercancel',()=>{down=null;});
 scene.addEventListener('pointerup',e=>{
- if(isFilmed()||!down||down[2]!==e.pointerId||e.target.closest('button'))return;
+ if(isModel()||isFilmed()||!down||down[2]!==e.pointerId||e.target.closest('button'))return;
  const d=down;down=null;if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>16)return;
  const {hit}=at(e);if(!hit)return;const b=scene.getBoundingClientRect();pet(hit.part,hit.side,[e.clientX-b.left,e.clientY-b.top]);
 });
 scene.addEventListener('pointermove',e=>{
+ if(isModel())return;
  if(isFilmed()||e.pointerType==='touch'||e.target.closest('button')){hint.hidden=true;return;}
  const {x,y,hit}=at(e);rig.target=[Math.max(-1,Math.min(1,(x-.5)*2)),Math.max(-1,Math.min(1,(y-.4)*2))];
  scene.style.cursor=hit?'pointer':'';if(!hit){hint.hidden=true;return;}
  const b=scene.getBoundingClientRect();hint.textContent='轻碰'+partNames[hit.part];hint.style.left=Math.min(b.width-37,Math.max(37,e.clientX-b.left))+'px';hint.style.top=Math.max(34,e.clientY-b.top-7)+'px';hint.hidden=false;
 });
 scene.addEventListener('pointerleave',()=>{hint.hidden=true;down=null;rig.target=[0,0];});
+const modelStage=$('#modelStage');
+function endModelPress(){
+ modelPress=null;tabby?.motion?.release();modelStage.classList.remove('active');
+}
+function mouseInModel(e){
+ const bounds=modelStage.getBoundingClientRect();
+ return [e.clientX-bounds.left,e.clientY-bounds.top];
+}
+modelStage.addEventListener('pointerdown',e=>{
+ if(!isModel()||!loaded||modelPress!==null||e.button!==0)return;
+ const [x,y]=mouseInModel(e),hit=tabby.hit(x,y);
+ if(!hit)return;
+ if(!pet(hit.part,hit.side,[x,y],hit.part==='chin',tabby.orient(x)))return;
+ modelPress=e.pointerId;modelStage.setPointerCapture(e.pointerId);modelStage.classList.add('active');
+});
+modelStage.addEventListener('pointermove',e=>{
+ if(!tabby?.motion||!loaded)return;
+ const [x,y]=mouseInModel(e),hit=tabby.hit(x,y),motion=tabby.motion;
+ motion.approach=tabby.orient(x);
+ if(modelPress===e.pointerId&&motion.held){
+   motion.hand=tabby.orient(x);
+   const chin=tabby.points[0],radius=modelStage.clientHeight*.23;
+   if(Math.hypot(x-chin.x,y-chin.y)>radius)endModelPress();
+ }
+ modelStage.style.cursor=hit?'pointer':'';
+ hint.hidden=!hit||e.pointerType==='touch'||modelPress!==null;
+ if(!hint.hidden){hint.textContent=hit.part==='chin'?'按住挠下巴':hit.side?'碰右前爪':'碰左前爪';hint.style.left=x+'px';hint.style.top=Math.max(30,y-12)+'px';}
+});
+for(const kind of ['pointerup','pointercancel','lostpointercapture']){
+ modelStage.addEventListener(kind,e=>{if(modelPress===e.pointerId)endModelPress();});
+}
+modelStage.addEventListener('pointerleave',()=>{if(tabby?.motion)tabby.motion.approach=0;hint.hidden=true;});
 $('#liveTargets').addEventListener('click',e=>{
  const target=e.target.closest('[data-live-part]');
  if(target)pet(target.dataset.livePart);
@@ -191,7 +259,7 @@ $('#liveTargets').addEventListener('click',e=>{
 $('#breeds').addEventListener('click',e=>{const b=e.target.closest('[data-breed]');if(b)select(b.dataset.breed,saved.coats[b.dataset.breed]);});
 $('#coats').addEventListener('click',e=>{const b=e.target.closest('[data-coat]');if(b)select(state.cat,Number(b.dataset.coat));});
 $('#start').addEventListener('click',()=>start());$('#change').addEventListener('click',change);
-$('#partButtons').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)pet(b.dataset.part);});
+$('#partButtons').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)pet(b.dataset.part,Number(b.dataset.side)||0);});
 $('#sound').addEventListener('click',()=>{saved.sound=!saved.sound;updateSound();if(!saved.sound)stopSound();else if(state.phase==='playing'&&!isFilmed())voice('chin');save();});
 function showJournal(){
  const total=Object.values(saved.notes).reduce((v,n)=>v+n.seen.length,0);
@@ -216,7 +284,7 @@ $('#expand').addEventListener('click',async()=>{
 });document.addEventListener('fullscreenchange',expandLabel);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){scene.classList.remove('big');expandLabel();}});
 const platform=sdk()?.platform;
-function syncFilmedPause(){filmed.suspend(hostPaused||document.hidden||journal.open);}
+function syncFilmedPause(){filmed.suspend(hostPaused||document.hidden||journal.open);if(hostPaused||document.hidden||journal.open)endModelPress();}
 function pause(flag){hostPaused=!!flag;syncFilmedPause();if(hostPaused){stopSound();hint.hidden=true;}lastFrame=performance.now();}
 platform?.onAudioChange?.(on=>{hostMuted=!on;if(hostMuted)stopSound();updateSound();});
 platform?.onPauseChange?.(pause);hostMuted=platform?.isAudioEnabled?.()===false;hostPaused=platform?.isPaused?.()===true;
@@ -226,7 +294,8 @@ function frame(now){
  const dt=lastFrame?Math.min(.1,(now-lastFrame)/1000):0;lastFrame=now;
  if(!hostPaused&&!document.hidden&&!journal.open){
    time+=dt;ctx.tick=Math.floor(time*L.meta.tickRate);ctx.now=time*1000;L.applyAction(state,null,{type:'tick'},ctx);
-   if(!isFilmed()&&time-lastDraw>=(rig.software?1/20:1/40)){rig.draw(time);lastDraw=time;}
+   if(isModel()&&loaded)tabby.draw(dt);
+   if(!isModel()&&!isFilmed()&&time-lastDraw>=(rig.software?1/20:1/40)){rig.draw(time);lastDraw=time;}
    if(moodUntil&&time>moodUntil){moodUntil=0;$('#mood').textContent='放松中';}
  }
  frames++;if(now-fpsAt>=1000){fps=Math.round(frames*1000/(now-fpsAt));frames=0;fpsAt=now;}
@@ -243,7 +312,7 @@ function selfTests(){
  for(let i=0;i<15;i++){clock.tick+=20;go({type:'pet',part:'head'});}
  checks.relaxedProgress={pass:s.bond===100&&s.seen.length===5&&!L.isGameOver(s).over};
  go({type:'change'});checks.reselection={pass:s.phase==='select'&&s.cat==='mousse'};
- if(loaded&&!isFilmed()){
+ if(loaded&&!isModel()&&!isFilmed()){
    const hits=['head','chin','back','paw','tail'].map(part=>[part,rig.hit(...rig.position(part))?.part]);
    checks.silhouette={pass:!rig.hit(.01,.01)&&hits.every(([wanted,actual])=>wanted===actual),detail:JSON.stringify(hits)};
  }

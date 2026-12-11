@@ -1,0 +1,6 @@
+"Orange Tabby" by vinish.dev (https://vinish.dev/free-3d-models/cats)
+Model and thumbnail licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Original model: https://vinish-models.pages.dev/cats/orange-tabby.glb
+The GLB is supplied as authored. Purr Room adds real-time skeletal posing,
+paw planting, eyelid shading, lighting and interaction. Thumbnail reframed.
