@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>像素养猫 · 会自己出门逛街的猫</title>
+<meta name="description" content="像素风养猫网页游戏：解锁房间、摆放家具，猫会跳上家具跑酷、推倒花瓶、自己出门带回纪念品；还有打工、猫展、繁育遗传、夜间监控与社区 TNR。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="stat" title="金币">🪙<b id="hCoins">0</b></div>
+    <div class="stat" title="体力（撸猫/陪玩消耗，自动恢复）">⚡<b id="hEnergy">0</b><i class="bar"><i id="hEnergyBar"></i></i></div>
+    <div class="stat" title="声望">⭐<b id="hRep">0</b></div>
+    <div class="stat" title="游戏时间">🌸<b id="hClock">1天 07:00</b></div>
+    <div class="stat" title="猫口 / 上限">🐱<b id="hCats">0/1</b></div>
+    <button class="stat btn" id="hSpeed" title="游戏速度">▶️ 1x</button>
+  </header>
+  <nav id="rooms"></nav>
+  <main id="stage">
+    <div id="screen">
+      <canvas id="cv" width="384" height="216"></canvas>
+      <div id="tools">
+        <button data-tool="tasks" title="任务与成就">🎯</button>
+        <button data-tool="home" title="回客厅">🏠</button>
+        <button data-tool="map" title="房屋地图">🗺️</button>
+        <button data-tool="cam" title="夜间监控">📷</button>
+        <button data-tool="sound" id="btnSound" title="声音">🔊</button>
+      </div>
+      <div id="roomTitle"></div>
+      <div id="banner" class="hide"></div>
+      <div id="catPop" class="hide"></div>
+      <div id="decoBar" class="hide"></div>
+    </div>
+    <aside id="side">
+      <div class="side-h">🐾 我的猫</div>
+      <div id="catList"></div>
+      <div class="side-h">📰 动态</div>
+      <div id="log"></div>
+    </aside>
+  </main>
+  <footer id="menu">
+    <button data-panel="cats">🐱<span>猫咪</span><kbd>1</kbd></button>
+    <button data-panel="jobs">💼<span>打工</span><kbd>2</kbd></button>
+    <button data-panel="show">🏆<span>猫展</span><kbd>3</kbd></button>
+    <button data-panel="adopt">🏠<span>领养</span><kbd>4</kbd></button>
+    <button data-panel="trip">🎒<span>出游</span><kbd>5</kbd></button>
+    <button data-panel="deco">🛠️<span>装修</span><kbd>6</kbd></button>
+    <button data-panel="more">📖<span>更多</span><kbd>7</kbd></button>
+  </footer>
+</div>
+<div id="modal" class="hide"><div class="panel"><div class="ph"><h2 id="mTitle"></h2><button id="mClose">✕</button></div><div id="mTabs"></div><div class="pb" id="mBody"></div></div></div>
+<div id="toasts"></div>
+<div id="intro">
+  <div class="intro-box">
+    <canvas id="introCv" width="160" height="70"></canvas>
+    <h1>像素养猫</h1>
+    <p>一只会自己走来走去、有脾气、会自己出门逛街的猫。</p>
+    <ul>
+      <li>🏠 解锁 12 个房间，自由摆放家具，猫会跳上去睡觉、跑酷、推倒花瓶</li>
+      <li>🐱 每只猫有独立的年龄、心情、压力、健康与性格</li>
+      <li>🌳 猫会自己出门，带回旅行纪念品；也能派它去打工赚金币</li>
+      <li>🏆 猫展比赛 · 💕 繁育遗传 · 📷 夜间监控回放 · ❤️ 社区 TNR</li>
+    </ul>
+    <button id="btnStart" class="big">开始养猫</button>
+    <p class="tip">点击猫咪互动 · 数字键 1-7 打开菜单 · 空格切换速度 · 进度自动保存在本机</p>
+    <p class="tip stats"><span id="busuanzi_container_page_pv">累计游玩 <strong id="busuanzi_value_page_pv">1</strong> 次</span> · <span id="busuanzi_container_site_uv">铲屎官 <strong id="busuanzi_value_site_uv">1</strong> 位</span></p>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/panels2.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function initVisitCounter() {
+  const pvEl = document.getElementById('busuanzi_value_page_pv');
+  const uvEl = document.getElementById('busuanzi_value_site_uv');
+  if (!pvEl || !uvEl) return;
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:') return;   // local previews are not counted
+  const pageUrl = 'https://pixel-cat.eigbit.github.io/pixel-cat/';
+  const uvKey = 'pixel_cat_isolated_uv_logged';
+  let isNewUv = true;
+  try {
+    if (localStorage.getItem(uvKey)) isNewUv = false;
+    else localStorage.setItem(uvKey, '1');
+  } catch (e) {}
+  fetch('https://events.vercount.one/api/v2/log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: pageUrl, isNewUv: isNewUv })
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.data && res.data.page_pv) {
+        pvEl.textContent = Number(res.data.page_pv).toLocaleString('zh-CN');
+        uvEl.textContent = Number(res.data.site_uv || 1).toLocaleString('zh-CN');
+      } else {
+        throw new Error('fallback');
+      }
+    })
+    .catch(() => {
+      fetch('https://cdn.busuanzi.cc/api.php', {
+        method: 'POST',
+        body: JSON.stringify({ url: pageUrl, referrer: document.referrer })
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.busuanzi_page_pv) {
+            pvEl.textContent = Number(res.busuanzi_page_pv).toLocaleString('zh-CN');
+            uvEl.textContent = Number(res.busuanzi_site_uv || 1).toLocaleString('zh-CN');
+          }
+        })
+        .catch(() => {});
+    });
+})();
+</script>
+</body>
+</html>
