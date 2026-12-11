@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f7f1"><title>猫间 Purr Room · 猫咪会客厅</title>
-  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=5e5d5ef119a8">
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=66f89f99dddf">
 </head>
 <body>
   <header class="topbar"><div class="navwrap">
@@ -16,10 +16,7 @@
     <div class="lounge">
       <section class="scene" id="scene" aria-label="窗边的猫"><div class="roomlight"></div>
         <div id="catAnchor"><div class="shadow"></div><canvas id="catCanvas" width="600" height="900" aria-label="猫咪互动区域"></canvas></div>
-        <div id="modelStage" hidden><canvas aria-label="栗子的三维模型，可按住下巴或轻碰两只前爪"></canvas>
-          <span data-joint="chin" aria-hidden="true"></span>
-          <span data-joint="paw" data-side="L" aria-hidden="true"></span>
-          <span data-joint="paw" data-side="R" aria-hidden="true"></span>
+        <div id="modelStage" hidden><canvas aria-label="栗子的全身互动模型，可直接点猫，也可用部位按钮互动"></canvas>
           <span id="modelStatus" role="status"></span>
         </div>
         <div id="liveStage" hidden>
@@ -63,6 +60,6 @@
     </section>
   </main>
   <dialog id="journal" aria-labelledby="journalTitle"><div class="dialogtop"><span class="eyebrow"><span></span>FIELD NOTES</span><button class="iconButton" id="closeJournal" aria-label="关闭手记"><i data-icon="close"></i></button></div><h2 id="journalTitle">互动手记</h2><p id="journalIntro"></p><div id="journalEntries"></div></dialog>
-  <script type="importmap">{"imports":{"./art.js":"./art.js?v=b02d3f98da86","./client.js":"./client.js?v=f56764e86a1a","./filmed.js":"./filmed.js?v=45fe3cb93cbb","./landmarks.js":"./landmarks.js?v=15403eca6084","./logic.js":"./logic.js?v=a49e63dd7c27","./movement.js":"./movement.js?v=c6524d45e6ad","./rig.js":"./rig.js?v=1e28e39ae1a3","./tabby-motion.js":"./tabby-motion.js?v=7628ff3ba769","./tabby-room.js":"./tabby-room.js?v=78a799018fcf"}}</script>
-  <script type="module" src="./client.js?v=f56764e86a1a"></script>
+  <script type="importmap">{"imports":{"./art.js":"./art.js?v=b02d3f98da86","./client.js":"./client.js?v=a10da5ab94d0","./filmed.js":"./filmed.js?v=45fe3cb93cbb","./landmarks.js":"./landmarks.js?v=15403eca6084","./logic.js":"./logic.js?v=6c42c6787f1b","./movement.js":"./movement.js?v=c6524d45e6ad","./rig.js":"./rig.js?v=1e28e39ae1a3","./tabby-motion.js":"./tabby-motion.js?v=5fea60c07590","./tabby-parts.js":"./tabby-parts.js?v=0d5f7cffeea3","./tabby-picker.js":"./tabby-picker.js?v=f4b41eaf8e51","./tabby-response.js":"./tabby-response.js?v=7d60dc8a637a","./tabby-room.js":"./tabby-room.js?v=1d8c310501d5","./vendor/cat-engine.js":"./vendor/cat-engine.js?v=e6c1ae772dea"}}</script>
+  <script type="module" src="./client.js?v=a10da5ab94d0"></script>
 </body></html>

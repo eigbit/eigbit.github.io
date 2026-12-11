@@ -1,11 +1,11 @@
-// The lounge has no time limit. Discovering five reactions completes a cat's journal page.
+import { modelParts } from './tabby-parts.js';
 export const meta = { minPlayers: 1, maxPlayers: 1, tickRate: 30, serverTick: true };
 export const parts = ['head','chin','back','paw','tail'];
 export const liveCat = 'huajuan';
 export const modelCat = 'taro';
 export const cats = [modelCat,liveCat,'mist','mousse','amber'];
 const filmedParts = ['chin','paw'];
-export const partsFor = cat => (cat === liveCat || cat === modelCat) ? filmedParts : parts;
+export const partsFor = cat => cat === modelCat ? modelParts : cat === liveCat ? filmedParts : parts;
 export const coatCount = cat => (cat === liveCat || cat === modelCat) ? 1 : 3;
 export const config = { maxBond:100, milestone:5, cooldown:12 };
 export function setup(ctx,players) {
@@ -17,7 +17,9 @@ export function validateAction(s,id,a,ctx) {
   if (a.type==='select') return s.phase==='select' && cats.includes(a.cat) && Number.isInteger(a.coat) && a.coat>=0 && a.coat<coatCount(a.cat);
   if (a.type==='start') return s.phase==='select';
   if (a.type==='change') return s.phase==='playing';
-  return a.type==='pet' && s.phase==='playing' && partsFor(s.cat).includes(a.part) && ctx.tick-s.lastPet>=config.cooldown;
+  if(a.type!=='pet'||s.phase!=='playing'||!partsFor(s.cat).includes(a.part))return false;
+  const newContact=s.cat===modelCat && (a.part!==s.lastPart || (a.side===1?1:0)!==s.side);
+  return newContact || ctx.tick-s.lastPet>=config.cooldown;
 }
 export function applyAction(s,id,a,ctx) {
   if (id==null) { if(a.type==='tick') s.tick=ctx.tick; return s; }

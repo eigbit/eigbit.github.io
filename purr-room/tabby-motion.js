@@ -1,3 +1,4 @@
+import { BodyResponse } from './tabby-response.js';
 import { Vector3, Quaternion, MathUtils } from './vendor/cat-engine.js';
 
 const v = () => new Vector3();
@@ -23,18 +24,19 @@ function setWorldRotation(bone, world) {
   bone.updateWorldMatrix(false, false);
 }
 
-class Foreleg {
-  constructor(bones, side) {
+class Leg {
+  constructor(bones, side, pair) {
+    this.hind = pair === 'Hind';
     this.sign = side === 'L' ? 1 : -1;
     [this.upper, this.lower, this.wrist, this.paw] =
-      ['Upper', 'Lower', 'Pastern', 'Paw'].map(name => bones['Front_' + name + '_' + side]);
+      ['Upper', 'Lower', 'Pastern', 'Paw'].map(name => bones[pair + '_' + name + '_' + side]);
     this.plant = this.paw.getWorldPosition(v());
     // The two forelegs have different bind poses. Keep each elbow in its own bend plane.
     const shoulder=this.upper.getWorldPosition(v());
     const axis=this.wrist.getWorldPosition(v()).sub(shoulder).normalize();
     this.pole=this.lower.getWorldPosition(v()).sub(shoulder);
     this.pole.addScaledVector(axis,-this.pole.dot(axis)).normalize();
-    this.contact=v().fromArray(this.paw.userData.contactOffset);
+    this.contact=v().fromArray(this.paw.userData.contactOffset || [0,0,0]);
     this.upperLength = this.lower.position.length();
     this.lowerLength = this.wrist.position.length();
     this.wristRotation = this.wrist.getWorldQuaternion(q());
@@ -44,7 +46,7 @@ class Foreleg {
   solve(lift, curl, gentle) {
     const up = lift * gentle, bend = curl * gentle;
     // Targets are in room space. A paw at rest stays planted as the chest moves above it.
-    const target = this.plant.clone().add(new Vector3(this.sign * .007 * up, .057 * up, -.021 * up));
+    const target = this.plant.clone().add(new Vector3(this.sign * .007 * up, (this.hind ? .034 : .057) * up, (this.hind ? .013 : -.021) * up));
     const wristRotation = this.wristRotation.clone().multiply(q().setFromAxisAngle(new Vector3(1, 0, 0), .62 * bend));
     const wristTarget = target.clone().sub(this.paw.position.clone().applyQuaternion(wristRotation));
     const shoulder = this.upper.getWorldPosition(v());
@@ -72,7 +74,10 @@ export class TabbyMotion {
     model.traverse(node => { if (node.isBone) this.b[node.name] = node; });
     model.updateMatrixWorld(true);
     this.rest = Object.values(this.b).map(b => [b, b.position.clone(), b.quaternion.clone()]);
-    this.legs = { L:new Foreleg(this.b,'L'), R:new Foreleg(this.b,'R') };
+    const pair = name => ({L:new Leg(this.b,'L',name),R:new Leg(this.b,'R',name)});
+    this.legs = pair('Front');
+    this.hindLegs = pair('Hind');
+    this.body = new BodyResponse();
     this.chinPoint = v().fromArray(this.b.Jaw.userData.contactOffset);
     this.eyeClose = {value:0};
     this.clock = 0;
@@ -83,12 +88,14 @@ export class TabbyMotion {
 
   reset() {
     this.paw = this.pendingPaw = null;
+    this.body.reset();
     this.chin = this.turn = this.attention = 0;
     this.hand = this.approach = 0;
     this.held = false;
     this.until = -1;
   }
   scratch(side, hold) {
+    this.body.touch=null;
     this.hand = MathUtils.clamp(side,-1,1);
     this.held = hold;
     this.pendingPaw = null;
@@ -96,11 +103,19 @@ export class TabbyMotion {
     this.until = available + (hold ? .46 : 1.28);
   }
   release() { this.held = false; }
-  touchPaw(side) {
+  willLift(side, part) {
+    return [this.paw,this.pendingPaw].some(limb=>limb?.side===side && limb.part===part);
+  }
+  touchBody(part,side) {
+    this.release();this.until=-1;this.pendingPaw=null;
+    this.body.start(part,side,this.clock);
+  }
+  touchPaw(side,part='paw') {
+    this.body.touch=null;
     this.release();
     this.until = -1;
-    if (!this.paw) this.paw = {side,start:this.clock};
-    else if (this.paw.side !== side) this.pendingPaw = side;
+    if (!this.paw) this.paw = {side,part,start:this.clock};
+    else if (!this.willLift(side,part)) this.pendingPaw = {side,part};
   }
   anchor(part, side, out = v()) {
     if (part === 'chin') return this.b.Jaw.localToWorld(out.copy(this.chinPoint));
@@ -112,7 +127,7 @@ export class TabbyMotion {
     const t=this.clock, b=this.b, gentle=this.reduced ? .64 : 1;
     for (const [bone,pos,rotation] of this.rest) { bone.position.copy(pos);bone.quaternion.copy(rotation); }
     if (this.paw && t-this.paw.start >= 1.22) {
-      this.paw = this.pendingPaw ? {side:this.pendingPaw,start:t} : null;
+      this.paw = this.pendingPaw ? {...this.pendingPaw,start:t} : null;
       this.pendingPaw = null;
     }
     const age = this.paw ? t-this.paw.start : -3;
@@ -126,8 +141,22 @@ export class TabbyMotion {
     this.turn=follow(this.turn,this.hand*this.chin,5.8,dt);
     this.attention=follow(this.attention,this.approach,4.0,dt);
     const pet=this.chin*gentle, tilt=this.turn*gentle;
+    const contact=this.body.update(t,dt);
     const breath=Math.sin(t*2.35 + .18*Math.sin(t*.59));
     const sway=gentle*Math.sin(t*.71);
+    b.Hips.position.x += (contact.shift-(this.paw?.part==='hind'?sign*.007*weight:0))*gentle;
+    b.Spine.position.y += contact.arch*gentle;
+    b.Spine.rotation.x -= contact.arch*5*gentle;
+    b.Spine.rotation.y += contact.bend*gentle;
+    b.Chest.rotation.x += contact.arch*8*gentle;
+    b.Chest.position.y += contact.chest*gentle;
+    b.Neck1.position.z += contact.neck*gentle;
+    b.Neck1.rotateOnAxis(facePitch[0],contact.pitch*.27*gentle);
+    b.Neck2.rotateOnAxis(facePitch[1],contact.pitch*.33*gentle);
+    b.Head.rotateOnAxis(facePitch[2],contact.pitch*.40*gentle);
+    b.Neck2.rotation.y += contact.yaw*.36*gentle;
+    b.Head.rotation.y += contact.yaw*.64*gentle;
+    b.Head.rotateOnAxis(faceRoll,contact.roll*gentle);
     b.Spine.rotation.z += sign*weight*.044*gentle;
     b.Chest.position.x -= sign*.0125*weight*gentle;
     b.Chest.position.y += (.0009*breath-.0024*weight)*gentle;
@@ -140,15 +169,21 @@ export class TabbyMotion {
     b.Head.rotateOnAxis(faceRoll,-tilt*.12+sign*.025*watching*gentle+.018*pet*Math.sin(t*3.3));
     for (const side of ['L','R']) {
       const s = side==='L' ? 1 : -1;
-      b['Ear_'+side].rotation.z += s*(.075*pet+.035*watching)*gentle;
+      b['Ear_'+side].rotation.z += s*(.075*pet+.035*watching+contact['ear'+side])*gentle;
       b['Ear_'+side].rotation.y += .038*Math.sin(t*.88+s)*gentle;
-      this.legs[side].solve(this.paw?.side===side ? lift : 0, this.paw?.side===side ? curl : 0, gentle);
+      const active=this.paw?.side===side && this.paw.part;
+      this.legs[side].solve(active==='paw'?lift:0,active==='paw'?curl:0,gentle);
+      this.hindLegs[side].solve(active==='hind'?lift:0,active==='hind'?curl:0,gentle);
     }
-    for(let i=1;i<=6;i++) b['Tail'+i].rotation.y += (.022+i*.009)*Math.sin(t*1.15-i*.49)*gentle;
+    for(let i=1;i<=6;i++){
+      const tail=b['Tail'+i];
+      tail.rotation.y += (.022+i*.009)*Math.sin(t*1.15-i*.49)*gentle;
+      tail.rotation.z += this.body.tail[i-1]*gentle;
+    }
     // Build a partial squint under contact and occasional independent slow blinks.
     let blink=windowAt(t-this.blinkAt,0,.12,.16,.37);
     if (t>this.blinkAt+.40) this.blinkAt=t+[4.1,3.2,5.6,3.7][this.blinkIndex++%4];
-    this.eyeClose.value=Math.min(.98, .72*pet + blink*(1-.72*pet));
+    this.eyeClose.value=Math.min(.98, Math.max(.72*pet, contact.blink*gentle, blink));
     this.model.updateMatrixWorld(true);
   }
 }

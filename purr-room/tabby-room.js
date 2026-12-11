@@ -3,6 +3,7 @@ import {
   Vector3, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace,
   ACESFilmicToneMapping, PCFShadowMap, ShadowMaterial, GLTFLoader
 } from './vendor/cat-engine.js';
+import { TabbyPicker } from './tabby-picker.js';
 import { TabbyMotion } from './tabby-motion.js';
 import { assetUrl } from './art.js';
 
@@ -24,7 +25,8 @@ function addShadows(scene) {
 export class TabbyRoom {
   constructor(stage) {
     this.stage=stage;
-    this.markers=[...stage.querySelectorAll('[data-joint]')];
+    this.chinScreen={x:0,y:0};
+    this.chinWorld=new Vector3();
     this.canvas=stage.querySelector('canvas');
     this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -67,6 +69,7 @@ export class TabbyRoom {
     this.camera=new OrthographicCamera(-1,1,1,-1,.01,3);
     this.camera.position.set(.57,.32,.80);this.camera.lookAt(.002,.196,.005);
     this.camera.updateMatrixWorld();
+    this.picker=new TabbyPicker(gltf.scene,this.camera);
     this.sizeObserver=new ResizeObserver(()=>{if(!this.stage.hidden)this.resize();});
     this.sizeObserver.observe(this.stage);
   }
@@ -84,29 +87,16 @@ export class TabbyRoom {
     if(!this.motion||this.stage.hidden)return;
     this.motion.update(dt);
     for(const [mesh,index] of this.eyelids)mesh.morphTargetInfluences[index]=this.motion.eyeClose.value;
-    this.stage.classList.toggle('reacting',!!this.motion.paw||this.motion.chin>.18);
-    this.points=this.markers.map(mark=>{
-      const part=mark.dataset.joint,side=mark.dataset.side||'L';
-      const p=this.motion.anchor(part,side).project(this.camera);
-      const x=(1+p.x)*.5*this.stage.clientWidth,y=(1-p.y)*.5*this.stage.clientHeight;
-      mark.style.left=x+'px';mark.style.top=y+'px';
-      return {part,side:side==='L'?0:1,x,y};
-    });
+    const chin=this.motion.anchor('chin','L',this.chinWorld).project(this.camera);
+    this.chinScreen.x=(1+chin.x)*.5*this.stage.clientWidth;
+    this.chinScreen.y=(1-chin.y)*.5*this.stage.clientHeight;
     this.renderer.render(this.scene,this.camera);
   }
   hit(x,y) {
-    const radius=Math.max(16,Math.min(35,this.stage.clientHeight*.066));
-    let nearest=null,best=1;
-    for(const p of this.points||[]){
-      const dx=x-p.x,dy=y-p.y,r=p.part==='chin'?radius*1.16:radius;
-      const d=(dx*dx+dy*dy)/(r*r);
-      if(d<best){nearest=p;best=d;}
-    }
-    return nearest;
+    return this.picker?.hit(this.renderer,this.scene,this.camera,x,y,this.stage.clientWidth,this.stage.clientHeight) ?? null;
   }
   orient(x) {
-    const chin=this.points?.find(p=>p.part==='chin');
-    if(!chin)return 0;
+    const chin=this.chinScreen;
     return Math.max(-1,Math.min(1,(x-chin.x)/(this.stage.clientHeight*.12)));
   }
 }

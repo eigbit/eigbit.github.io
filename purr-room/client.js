@@ -1,3 +1,4 @@
+import { tabbyParts, limbPart, touchLabel } from './tabby-parts.js';
 import * as L from './logic.js';
 import {assetUrl,catalogue,geometry,partNames,reactions,icon,drawing} from './art.js';
 import {CatRig} from './rig.js';
@@ -19,8 +20,8 @@ let saved=defaults(),writing=Promise.resolve(),message='',mood='放松中',moodU
 const current=()=>catalogue.find(c=>c.id===state.cat);
 const isFilmed = () => state.cat === L.liveCat;
 const isModel = () => state.cat === L.modelCat;
-const partLabel = (cat,part) => cat === L.liveCat ? (part === 'chin' ? '挠下巴' : '逗它伸爪') : partNames[part];
-const visitKeys = id => id === L.modelCat ? [...L.partsFor(id),'pawL','pawR'] : L.partsFor(id);
+const partLabel = (cat,part) => cat === L.modelCat ? tabbyParts[part][0] : cat === L.liveCat ? (part === 'chin' ? '挠下巴' : '逗它伸爪') : partNames[part];
+const visitKeys = id => id === L.modelCat ? [...L.partsFor(id),'pawL','pawR','hindL','hindR'] : L.partsFor(id);
 const blankNote=()=>({seen:[],count:0,bond:0,last:'',visits:{}});
 const note=()=>saved.notes[state.cat]||blankNote();
 const send=a=>{if(!L.validateAction(state,state.selfId,a,ctx))return false;state=L.applyAction(state,state.selfId,a,ctx);return true;};
@@ -102,22 +103,24 @@ function renderPlay(){
  const parts=L.partsFor(state.cat);
  $('#partHeading').textContent=isFilmed()?'和花卷玩':'试着摸摸';
  $('#reaction').textContent=message;$('#discoverCount').textContent=state.seen.length+' / '+parts.length+' 已发现';
- $('#partButtons').innerHTML=parts.map(p=>'<button class="partButton'+(state.seen.includes(p)?' seen':'')+'" data-part="'+p+'" aria-label="'+(isFilmed()?'':'轻碰')+partLabel(state.cat,p)+'"><i>'+icon(state.seen.includes(p)?'check':'dot')+'</i>'+partLabel(state.cat,p)+'</button>').join('');
- if(isModel()){
-   const options=[['chin',0,'挠下巴'],['paw',0,'碰左前爪'],['paw',1,'碰右前爪']];
-   $('#partButtons').innerHTML=options.map(([p,side,label])=>{
-     const seen=p==='paw'?note().visits[side?'pawR':'pawL']>0:state.seen.includes(p);
-     return '<button class="partButton'+(seen?' seen':'')+'" data-part="'+p+'" data-side="'+side+'"><i>'+icon(seen?'check':'dot')+'</i>'+label+'</button>';
-   }).join('');
- }
+ const buttons=$('#partButtons');
+ const focused=buttons.contains(document.activeElement)?document.activeElement.closest('[data-part]')?.dataset:null;
+ const options=parts.flatMap(part=>isModel() && limbPart(part)?[[part,0],[part,1]]:[[part,0]]);
+ buttons.innerHTML=options.map(([part,side])=>{
+   const limb=isModel()&&limbPart(part);
+   const seen=limb?note().visits[part+(side?'R':'L')]>0:state.seen.includes(part);
+   const label=isModel()&&(limb||part==='chin')?touchLabel(part,side):partLabel(state.cat,part);
+   return '<button class="partButton'+(seen?' seen':'')+'" data-part="'+part+'" data-side="'+side+'"><i>'+icon(seen?'check':'dot')+'</i>'+label+'</button>';
+ }).join('');
+ if(focused)buttons.querySelector('[data-part="'+focused.part+'"][data-side="'+focused.side+'"]')?.focus({preventScroll:true});
  $('#mood').textContent=mood;
 }
 function sceneIntoView(){if(innerWidth<=700)scene.scrollIntoView({behavior:rig.reduce?'instant':'smooth',block:'start'});}
 function start(scroll=true){
  if(!loaded||!send({type:'start'}))return false;
  const n=note();state.seen=[...n.seen];state.bond=n.bond;state.score=n.seen.length;state.count=n.count;
- message=isModel()?'栗子望向你。按住下巴轻轻移动，或碰一只前爪。':isFilmed()?'点花卷的下巴挠一挠，或点白爪，看它追逗猫棒。':current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
- $('#choose').hidden=true;$('#play').hidden=false;$('#lead').textContent=isModel()?'按住下巴，向左右轻挠；点一只前爪，看它换重心。':isFilmed()?'点花卷的下巴或前爪，看它的实拍反应。':'直接点一点猫咪，看看它会怎样回应你。';$('#mood').textContent=mood;
+ message=isModel()?'栗子望向你。试试轻碰它的一只耳朵。':isFilmed()?'点花卷的下巴挠一挠，或点白爪，看它追逗猫棒。':current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
+ $('#choose').hidden=true;$('#play').hidden=false;$('#lead').textContent=isModel()?'从鼻尖到尾巴，点哪里就摸哪里。按住下巴左右移动，还能给栗子挠痒。':isFilmed()?'点花卷的下巴或前爪，看它的实拍反应。':'直接点一点猫咪，看看它会怎样回应你。';$('#mood').textContent=mood;
  renderPlay();sdk()?.lifecycle?.gameplayStart?.();save();if(scroll)sceneIntoView();return true;
 }
 function change(){
@@ -180,20 +183,24 @@ function pet(part,side=0,xy=null,hold=false,lean=0){
  if(state.phase==='select'&&!start(false))return false;
  if(isFilmed())return playFilmed(part,side);
  const leg=side===1?'R':'L';
- if(isModel()&&part==='paw'&&(tabby.motion.paw?.side===leg||tabby.motion.pendingPaw===leg))return false;
+ if(isModel()&&limbPart(part)&&tabby.motion.willLift(leg,part))return false;
  if(!send({type:'pet',part,side}))return false;
  const n=note(),visits={...n.visits},i=(visits[part]||0)%2;
  visits[part]=(visits[part]||0)+1;
  if(isModel()){
    if(part==='chin')tabby.motion.scratch(lean,hold);
-   else {tabby.motion.touchPaw(leg);visits['paw'+leg]=(visits['paw'+leg]||0)+1;}
-   mood=part==='chin'?'眯起眼睛':'抬起前爪';
-   message=part==='chin'?'栗子把下巴迎向你的手，眼睛慢慢眯起来。':'栗子往另一侧靠了靠，收起'+(side===1?'右':'左')+'前爪，又轻轻落回窗台。';
+   else if(limbPart(part)){
+     tabby.motion.touchPaw(leg,part);
+     visits[part+leg]=(visits[part+leg]||0)+1;
+   }else tabby.motion.touchBody(part,side);
+   mood=tabbyParts[part][1];
+   message='栗子'+tabbyParts[part][2];
+   if(limbPart(part))message='栗子把重心移到另一侧，收起'+(side?'右':'左')+(part==='paw'?'前爪':'后爪')+'，又轻轻落回窗台。';
  }else{
    const [label,text]=reactions[part][i];message=current().name+text;mood=label;rig.react(part,side);
  }
  moodUntil=time+3.25;
- saved.notes[state.cat]={seen:[...state.seen],count:state.count,bond:state.bond,last:message,visits};save();renderPlay();voice(part);
+ saved.notes[state.cat]={seen:[...state.seen],count:state.count,bond:state.bond,last:message,visits};save();renderPlay();voice(part==='hind'?'paw':part);
  if(isModel()){hint.hidden=true;return true;}
  if(!xy){
    const a=rig.canvas.getBoundingClientRect(),b=scene.getBoundingClientRect(),[u,v]=rig.position(part,side);xy=[a.left-b.left+u*a.width,a.top-b.top+v*a.height];
@@ -235,23 +242,32 @@ modelStage.addEventListener('pointerdown',e=>{
  if(!pet(hit.part,hit.side,[x,y],hit.part==='chin',tabby.orient(x)))return;
  modelPress=e.pointerId;modelStage.setPointerCapture(e.pointerId);modelStage.classList.add('active');
 });
+let hoverFrame=0;
 modelStage.addEventListener('pointermove',e=>{
  if(!tabby?.motion||!loaded)return;
- const [x,y]=mouseInModel(e),hit=tabby.hit(x,y),motion=tabby.motion;
+ const [x,y]=mouseInModel(e),motion=tabby.motion;
  motion.approach=tabby.orient(x);
  if(modelPress===e.pointerId&&motion.held){
    motion.hand=tabby.orient(x);
-   const chin=tabby.points[0],radius=modelStage.clientHeight*.23;
+   const chin=tabby.chinScreen,radius=modelStage.clientHeight*.23;
    if(Math.hypot(x-chin.x,y-chin.y)>radius)endModelPress();
  }
- modelStage.style.cursor=hit?'pointer':'';
- hint.hidden=!hit||e.pointerType==='touch'||modelPress!==null;
- if(!hint.hidden){hint.textContent=hit.part==='chin'?'按住挠下巴':hit.side?'碰右前爪':'碰左前爪';hint.style.left=x+'px';hint.style.top=Math.max(30,y-12)+'px';}
+ if(hoverFrame)cancelAnimationFrame(hoverFrame);
+ if(e.pointerType==='touch'||modelPress!==null){hint.hidden=true;return;}
+ hoverFrame=requestAnimationFrame(()=>{
+   hoverFrame=0;
+   if(!isModel()||modelPress!==null||journal.open)return;
+   const hit=tabby.hit(x,y);
+   modelStage.style.cursor=hit?'pointer':'';
+   hint.hidden=!hit;
+   if(hit){hint.textContent=hit.part==='chin'?'按住挠下巴':touchLabel(hit.part,hit.side);hint.style.left=x+'px';hint.style.top=Math.max(30,y-12)+'px';}
+ });
+
 });
 for(const kind of ['pointerup','pointercancel','lostpointercapture']){
  modelStage.addEventListener(kind,e=>{if(modelPress===e.pointerId)endModelPress();});
 }
-modelStage.addEventListener('pointerleave',()=>{if(tabby?.motion)tabby.motion.approach=0;hint.hidden=true;});
+modelStage.addEventListener('pointerleave',()=>{cancelAnimationFrame(hoverFrame);hoverFrame=0;modelStage.style.cursor='';if(tabby?.motion)tabby.motion.approach=0;hint.hidden=true;});
 $('#liveTargets').addEventListener('click',e=>{
  const target=e.target.closest('[data-live-part]');
  if(target)pet(target.dataset.livePart);
