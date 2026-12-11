@@ -32,7 +32,7 @@ function pMore(body){
     $('#tnrGo').onclick=()=>{ if(!S.tnr){ if(S.tnrDay===dayOf(S.time)) return toast('今天已经行动过了','bad'); S.tnr={n:rint(3,6),expire:S.time+240}; S.tnrDay=dayOf(S.time);} startTNR(); };
   } else {
     body.append(h('<div class="card"><h4>📖 玩法说明</h4><div class="d" style="line-height:1.8">• 点击猫咪：撸猫、喂食、陪玩、喂药。撸太多会被挠，高冷的猫更没耐心。<br>• 食盆 + 猫粮：猫饿了会自己去吃；猫砂盆脏了要点击清理，否则猫会乱尿（点污渍清理）。<br>• 猫会自己睡觉、跳上家具、跑酷、看鱼、磨爪，太久不理它会自己找乐子——比如推倒花瓶。<br>• 解锁户外房间后，猫会自己溜出门，回来带纪念品；也可在「出游」主动安排远行。<br>• 打工赚金币，猫展赢奖金和声望，声望解锁高级工作、房间与赛事。<br>• 压力过高容易感冒，感冒会在同房间传染。猫粮、猫砂、药都在「更多→商店」。<br>• 凌晨 0–6 点监控会自动记录，白天可在 📷 回看猫半夜做了什么。<br>• 快捷键：1–7 打开菜单，空格切换速度，Esc 关闭。</div></div>'));
-    body.append(h('<div class="row" style="margin-top:8px"><button class="pbtn" id="svExp">📤 导出存档</button><button class="pbtn" id="svImp">📥 导入存档</button><button class="pbtn" id="svReset" style="background:#ffd9d2">🗑 重新开始</button></div>'));
+    body.append(h('<div class="row" style="margin-top:8px"><button class="pbtn" id="svExp">📤 导出存档</button><button class="pbtn" id="svImp">📥 导入存档</button><button class="pbtn danger" id="svReset">🗑 重新开始</button></div>'));
     $('#svExp').onclick=()=>{ save(); const t=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); prompt('复制下面的存档码保存：',t); };
     $('#svImp').onclick=()=>{ const t=prompt('粘贴存档码：'); if(!t) return; try{ const s=JSON.parse(decodeURIComponent(escape(atob(t.trim())))); if(s.v!==1) throw 0; S=Object.assign(newState(),s); save(); location.reload(); }catch(e){ toast('存档码无效','bad'); } };
     $('#svReset').onclick=()=>{ if(confirm('确定清空进度重新开始？所有猫都会消失！')){ localStorage.removeItem(SAVE_KEY); window._noSave=true; location.reload(); } };

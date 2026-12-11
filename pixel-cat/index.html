@@ -10,12 +10,15 @@
 <body>
 <div id="app">
   <header id="hud">
-    <div class="stat" title="金币">🪙<b id="hCoins">0</b></div>
-    <div class="stat" title="体力（撸猫/陪玩消耗，自动恢复）">⚡<b id="hEnergy">0</b><i class="bar"><i id="hEnergyBar"></i></i></div>
-    <div class="stat" title="声望">⭐<b id="hRep">0</b></div>
-    <div class="stat" title="游戏时间">🌸<b id="hClock">1天 07:00</b></div>
-    <div class="stat" title="猫口 / 上限">🐱<b id="hCats">0/1</b></div>
-    <button class="stat btn" id="hSpeed" title="游戏速度">▶️ 1x</button>
+    <div class="brand"><span class="logo"></span><span class="bt">像素养猫<em>PIXEL CAT</em></span></div>
+    <div class="hud-bar">
+      <div class="stat" title="金币"><i class="ic">🪙</i><span><small>COINS</small><b id="hCoins">0</b></span></div>
+      <div class="stat" title="体力（撸猫/陪玩消耗，自动恢复）"><i class="ic">⚡</i><span><small>ENERGY</small><b id="hEnergy">0</b></span><i class="bar"><i id="hEnergyBar"></i></i></div>
+      <div class="stat" title="声望"><i class="ic">⭐</i><span><small>FAME</small><b id="hRep">0</b></span></div>
+      <div class="stat" title="猫口 / 上限"><i class="ic">🐱</i><span><small>CATS</small><b id="hCats">0/1</b></span></div>
+      <div class="stat clock" title="游戏时间"><i class="ic" id="hSky">☀️</i><span><small>TIME</small><b id="hClock">1天 07:00</b></span></div>
+    </div>
+    <button class="speed" id="hSpeed" title="游戏速度（空格）">▶️ 1x</button>
   </header>
   <nav id="rooms"></nav>
   <main id="stage">
@@ -34,9 +37,9 @@
       <div id="decoBar" class="hide"></div>
     </div>
     <aside id="side">
-      <div class="side-h">🐾 我的猫</div>
+      <div class="side-h"><span>我的猫</span><small id="sideCount"></small></div>
       <div id="catList"></div>
-      <div class="side-h">📰 动态</div>
+      <div class="side-h"><span>动态</span><small>LIVE</small></div>
       <div id="log"></div>
     </aside>
   </main>
@@ -54,15 +57,16 @@
 <div id="toasts"></div>
 <div id="intro">
   <div class="intro-box">
-    <canvas id="introCv" width="160" height="70"></canvas>
+    <div class="hero"><canvas id="introCv" width="384" height="168"></canvas></div>
+    <div class="kicker">A COZY PIXEL LIFE SIM</div>
     <h1>像素养猫</h1>
-    <p>一只会自己走来走去、有脾气、会自己出门逛街的猫。</p>
-    <ul>
-      <li>🏠 解锁 12 个房间，自由摆放家具，猫会跳上去睡觉、跑酷、推倒花瓶</li>
-      <li>🐱 每只猫有独立的年龄、心情、压力、健康与性格</li>
-      <li>🌳 猫会自己出门，带回旅行纪念品；也能派它去打工赚金币</li>
-      <li>🏆 猫展比赛 · 💕 繁育遗传 · 📷 夜间监控回放 · ❤️ 社区 TNR</li>
-    </ul>
+    <p class="lead">一只会自己走来走去、有脾气、会自己出门逛街的猫。</p>
+    <div class="feats">
+      <div><b>🏠</b><span>12 个房间<br><small>自由摆放家具</small></span></div>
+      <div><b>🐱</b><span>有脾气的猫<br><small>独立心情与性格</small></span></div>
+      <div><b>🌳</b><span>自己出门<br><small>带回旅行纪念品</small></span></div>
+      <div><b>💕</b><span>繁育 · 猫展<br><small>监控 · TNR</small></span></div>
+    </div>
     <button id="btnStart" class="big">开始养猫</button>
     <p class="tip">点击猫咪互动 · 数字键 1-7 打开菜单 · 空格切换速度 · 进度自动保存在本机</p>
     <p class="tip stats"><span id="busuanzi_container_page_pv">累计游玩 <strong id="busuanzi_value_page_pv">1</strong> 次</span> · <span id="busuanzi_container_site_uv">铲屎官 <strong id="busuanzi_value_site_uv">1</strong> 位</span></p>

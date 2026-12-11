@@ -83,6 +83,10 @@ function drawSky(ctx,x,y,w,h,t){
 function drawIndoor(ctx,room,t){
   for(let x=0;x<W;x+=16) R(ctx,(x/16)%2?room.wall:room.wall2,x,0,16,FLOOR);
   if(room.slope){ ctx.fillStyle='#3d2b1f'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(120,0); ctx.lineTo(0,70); ctx.fill(); ctx.beginPath(); ctx.moveTo(W,0); ctx.lineTo(W-120,0); ctx.lineTo(W,70); ctx.fill(); }
+  // 顶角线与护墙板
+  R(ctx,'rgba(0,0,0,.18)',0,0,W,6); R(ctx,'rgba(255,240,220,.18)',0,6,W,2); R(ctx,'rgba(0,0,0,.1)',0,8,W,2);
+  R(ctx,'rgba(0,0,0,.1)',0,FLOOR-46,W,42); R(ctx,'rgba(255,240,220,.16)',0,FLOOR-48,W,2); R(ctx,'rgba(0,0,0,.18)',0,FLOOR-46,W,1);
+  for(let x=8;x<W;x+=48){ R(ctx,'rgba(0,0,0,.08)',x,FLOOR-40,38,1); R(ctx,'rgba(255,240,220,.08)',x,FLOOR-11,38,1); R(ctx,'rgba(0,0,0,.08)',x,FLOOR-40,1,30); R(ctx,'rgba(255,240,220,.07)',x+37,FLOOR-40,1,30); }
   // 窗户
   const wx=150,wy=34,ww=room.glass?150:84,wh=room.glass?100:70; const wx2=room.glass?117:wx;
   R(ctx,'#e9e2d0',wx2-4,wy-4,ww+8,wh+8); drawSky(ctx,wx2,wy,ww,wh,t);
@@ -93,6 +97,7 @@ function drawIndoor(ctx,room,t){
   R(ctx,'#3d2b1f',0,FLOOR-4,W,4);
   R(ctx,room.floor2,0,FLOOR,W,H-FLOOR);
   for(let y=FLOOR;y<H;y+=8){ for(let x=((y/8)%2)*24-24;x<W;x+=48){ R(ctx,room.floor,x,y,47,7); R(ctx,room.floor2,x,y+7,48,1); } }
+  { const fg=ctx.createLinearGradient(0,FLOOR,0,H); fg.addColorStop(0,'rgba(0,0,0,.22)'); fg.addColorStop(.25,'rgba(0,0,0,0)'); fg.addColorStop(1,'rgba(0,0,0,.18)'); ctx.fillStyle=fg; ctx.fillRect(0,FLOOR,W,H-FLOOR); }
   if(room.tile){ for(let x=0;x<W;x+=24) R(ctx,'rgba(0,0,0,.08)',x,FLOOR,1,H-FLOOR); }
   // 墙上挂画
   R(ctx,'#3d2b1f',260+(room.id.length*7)%60,40,30,24); R(ctx,['#e8923a','#5fbf5a','#4a9be8','#e74c8c'][room.id.length%4],263+(room.id.length*7)%60,43,24,18);

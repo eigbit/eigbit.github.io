@@ -46,12 +46,16 @@ function render(){
   if(room.indoor) drawIndoor(ctx,room,S.time); else drawOutdoor(ctx,room,S.time);
   const fs=[...furnIn(S.view)].sort((a,b)=>(a.id==='rug'?-1:0)-(b.id==='rug'?-1:0));
   let hover=null;
+  if(room.indoor) for(const f of fs){ if(f.id==='rug'||f.id==='window') continue; const w=FURN[f.id].w; ctx.fillStyle='rgba(20,10,5,.22)'; ctx.beginPath(); ctx.ellipse(f.x+w/2,FLOOR+1,w/2+2,3,0,0,Math.PI*2); ctx.fill(); }
   for(const f of fs){ drawFurn(ctx,f,S.time,{food:S.inv.food>0,dirty:S.dirty[f.u]||0,broken:S.broken[f.u],scratched:S.scratched[f.u]});
     if(decoMode && mouse.x>=f.x&&mouse.x<=f.x+FURN[f.id].w&&mouse.y>FLOOR-110&&mouse.y<FLOOR+6) hover=f; }
   S.mess.forEach(m=>{ if(m.room===S.view){ R(ctx,'#d9c34a',m.x-9,FLOOR+3,18,3); R(ctx,'#e8d35a',m.x-6,FLOOR+2,12,2);} });
   if(!room.indoor){ for(const s of (STRAYS[room.scene]||[])){ const hr=hourOf(S.time); if(hr<6) continue; drawCat(ctx,s,s.x,FLOOR+4,s.act,-1,2); }
     drawButterflies(ctx,S.time,room.scene==='park'?2:3,room.id.length*40); }
+  if(room.indoor) drawSunbeam(room);
   const cats=S.cats.filter(c=>c.room===S.view).sort((a,b)=>a.h-b.h);
+  for(const c of cats){ const s=catScale(c); const sy=FLOOR+(c.h>0?0:3)-(c.frame==='jump'?0:c.h); const w=(c.frame==='sit'?11:c.frame==='sleep'?14:15)*s;
+    ctx.fillStyle='rgba(20,10,5,'+(c.frame==='jump'?.12:.25)+')'; ctx.beginPath(); ctx.ellipse(c.x,sy,w/2,Math.max(1.5,s*1.1),0,0,Math.PI*2); ctx.fill(); }
   for(const c of cats){
     const y=FLOOR+(c.h>0?0:3)-c.h-(c.hOff||0);
     c._bb=drawCat(ctx,c,c.x,y,c.frame,c.face,catScale(c));
@@ -59,6 +63,7 @@ function render(){
   }
   const lamps=furnIn(S.view).filter(f=>f.id==='lamp').map(f=>f.x+7);
   if(room.indoor) drawNight(ctx,S.time,lamps); else { const d=darkness(hourOf(S.time)); if(d>0){ ctx.fillStyle='rgba(15,18,50,'+d*0.8+')'; ctx.fillRect(0,0,W,H);} }
+  { const vg=ctx.createRadialGradient(W/2,H/2,H*0.45,W/2,H/2,W*0.62); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(10,5,15,.32)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H); }
   // 夜里猫眼发光
   const dk=darkness(hourOf(S.time));
   for(const c of cats){ const bb=c._bb; if(!bb) continue;
@@ -78,6 +83,20 @@ function render(){
   if(S.view!==lastView){ lastView=S.view; updateRoomTitle(); }
 }
 let lastView=null;
+function drawSunbeam(room){
+  const hr=hourOf(S.time); if(hr<7||hr>=18.5) return;
+  const k=hr<9?(hr-7)/2:hr>16.5?(18.5-hr)/2:1; const warm=hr>16||hr<8.5;
+  const wx=room.glass?117:150, ww=room.glass?150:84, wy=34, wh=room.glass?100:70;
+  const sk=hr<12?60:-60+(hr-12)*0; const dx=(12.5-hr)*-9;
+  const g=ctx.createLinearGradient(0,wy,0,H); const col=warm?'255,190,120':'255,240,200';
+  g.addColorStop(0,'rgba('+col+','+(0.16*k)+')'); g.addColorStop(1,'rgba('+col+',0)');
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.fillStyle=g; ctx.beginPath();
+  ctx.moveTo(wx,wy); ctx.lineTo(wx+ww,wy); ctx.lineTo(wx+ww+dx+40,H); ctx.lineTo(wx+dx-10,H); ctx.closePath(); ctx.fill();
+  const t=performance.now()/1000;
+  for(let i=0;i<16;i++){ const p=(t*0.04+hash2(i,3,9))%1; const y=wy+p*(FLOOR-wy); const fx=wx+hash2(i,4,9)*ww+(dx+25)*p+Math.sin(t*0.7+i)*4;
+    const a=(0.35+0.35*Math.sin(t*2+i*1.7))*k; ctx.fillStyle='rgba(255,245,215,'+a.toFixed(3)+')'; ctx.fillRect(Math.round(fx),Math.round(y),1,1); }
+  ctx.restore();
+}
 function updateRoomTitle(){ const r=ROOM[S.view]; $('#roomTitle').textContent=(r.indoor?'🏠 ':'🌳 ')+r.name; }
 
 // ===== 坐标与点击 =====
@@ -141,7 +160,7 @@ function renderPop(){
 function renderHUD(){
   $('#hCoins').textContent=Math.floor(S.coins); $('#hEnergy').textContent=Math.floor(S.energy); $('#hEnergyBar').style.width=S.energy+'%';
   $('#hRep').textContent=S.rep; $('#hClock').textContent=dayOf(S.time)+'天 '+clock(S.time); $('#hCats').textContent=S.cats.length+'/'+capacity();
-  $('#hSpeed').textContent=S.speed===0?'⏸ 暂停':'▶️ '+S.speed+'x'; $('#btnSound').textContent=S.sound?'🔊':'🔇';
+  $('#hSpeed').textContent=S.speed===0?'❚❚ PAUSE':'▶ '+S.speed+'X'; const hr=hourOf(S.time); $('#hSky').textContent=hr<5||hr>=20?'🌙':hr<7?'🌅':hr<17?'☀️':'🌇'; const sc=$('#sideCount'); if(sc) sc.textContent=S.cats.length+' / '+capacity(); $('#btnSound').textContent=S.sound?'🔊':'🔇';
   const bn=$('#banner');
   if(S.tnr){ bn.classList.remove('hide'); bn.textContent='📢 社区 TNR 行动进行中！点击参加（剩 '+Math.max(0,Math.ceil((S.tnr.expire-S.time)/60))+' 小时）'; bn.onclick=()=>startTNR(); }
   else if(!S.cats.length){ bn.classList.remove('hide'); bn.textContent='👉 先去「🏠领养」带一只猫回家吧（第一只免费）'; bn.onclick=()=>openPanel('adopt'); }

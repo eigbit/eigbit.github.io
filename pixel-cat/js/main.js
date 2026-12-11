@@ -37,9 +37,18 @@ window.addEventListener('resize',()=>{ if(popCat) renderPop(); });
 // 开场画面
 (function intro(){
   const c=$('#introCv').getContext('2d'); c.imageSmoothingEnabled=false;
+  const room={...ROOM.living}; const furn=[{id:'window',x:300,u:'a'},{id:'sofa',x:40,u:'b'},{id:'tree',x:250,u:'c'},{id:'lamp',x:16,u:'d'},{id:'plant',x:350,u:'e'},{id:'rug',x:120,u:'f'},{id:'bowl',x:200,u:'g'}];
   const demo=[{color:'white',pattern:'mitt',eyes:'blue',seed:1},{color:'orange',pattern:'tabby',eyes:'amber',seed:2},{color:'black',pattern:'tuxedo',eyes:'green',seed:3}];
-  let t=0; (function a(){ t++; c.clearRect(0,0,160,70); R(c,'#c9876b',0,0,160,56); R(c,'#9b6b43',0,56,160,14); R(c,'#3d2b1f',0,54,160,2);
-    demo.forEach((d,i)=>{ d.blink=(t+i*20)%90<4; const fr=i===1?((Math.floor(t/12)%2)?'walk1':'walk2'):i===2?'sleep':'sit'; const x=i===1?20+((t*0.6)%120):30+i*50; drawCat(c,d,x,60,fr,1,1.6); });
+  const T=17.3*60; let t=0;
+  (function a(){ t++; c.save(); c.translate(0,-42);
+    drawIndoor(c,room,T+t*0.02);
+    for(const f of furn){ if(f.id!=='rug'&&f.id!=='window'){ c.fillStyle='rgba(20,10,5,.22)'; c.beginPath(); c.ellipse(f.x+FURN[f.id].w/2,FLOOR+1,FURN[f.id].w/2+2,3,0,0,7); c.fill(); } drawFurn(c,f,t*0.05,{food:true}); }
+    const wx=140+Math.sin(t/160)*90, fr=(Math.floor(t/9)%2)?'walk1':'walk2', face=Math.cos(t/160)>=0?1:-1;
+    const pos=[[90,FLOOR-34+3,'sleep',1],[wx,FLOOR+3,fr,face],[263,FLOOR-94+1,'sit',-1]];
+    demo.forEach((d,i)=>{ d.blink=(t+i*37)%140<5; const [x,y,f,fc]=pos[i]; c.fillStyle='rgba(20,10,5,.25)'; c.beginPath(); c.ellipse(x,y,f==='sit'?11:14,2,0,0,7); c.fill(); drawCat(c,d,x,y,f,fc,2); if(f==='sleep'&&t%120<80){ c.font='10px sans-serif'; c.fillText('💤',x+10,y-22-(t%120)/12); } });
+    drawNight(c,T+t*0.02,[23]);
+    c.restore();
+    const vg=c.createRadialGradient(192,84,60,192,84,240); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(10,5,15,.45)'); c.fillStyle=vg; c.fillRect(0,0,384,168);
     if($('#intro').style.display!=='none') requestAnimationFrame(a); })();
   if(hadSave){ $('#btnStart').textContent='继续养猫（'+S.cats.length+' 只猫在等你）'; }
   $('#btnStart').onclick=()=>{ ac(); $('#intro').style.display='none'; started=true; lastT=performance.now();

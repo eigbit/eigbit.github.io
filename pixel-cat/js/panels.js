@@ -35,7 +35,7 @@ function pCats(body){
   if(!S.cats.length){ body.append(h('<p class="hint">还没有猫。去「领养」带一只回家吧。</p>')); return; }
   const g=document.createElement('div'); g.className='grid';
   for(const c of S.cats){
-    const card=h('<div class="card'+(panelCat===c.id?'" style="outline:3px solid #e8923a':'')+'"><h4>'+c.name+' '+(c.sex==='m'?'♂':'♀')+' <span class="tag">'+stage(c)+' '+Math.floor(c.age)+'天</span></h4>'+
+    const card=h('<div class="card'+(panelCat===c.id?'" style="border-color:rgba(245,184,96,.7);box-shadow:0 0 0 3px rgba(245,184,96,.12)':'')+'"><h4>'+c.name+' '+(c.sex==='m'?'♂':'♀')+' <span class="tag">'+stage(c)+' '+Math.floor(c.age)+'天</span></h4>'+
       '<div class="d">'+catDesc(c)+' · 第'+c.gen+'代</div><div><span class="tag p">'+TRAITS[c.trait].name+'</span><span class="tag">'+TRAITS[c.trait].desc+'</span>'+(rarity(c)>=10?'<span class="tag r">稀有</span>':'')+(c.sick?'<span class="tag b">🤧'+c.sick.name+'</span>':'')+(c.preg?'<span class="tag p">🤰怀孕</span>':'')+'</div>'+
       '<div class="d">'+catStatus(c)+'</div>'+catMeters(c)+
       '<div class="row d">✨魅力 <b>'+Math.floor(c.charm)+'</b> 🤸灵巧 <b>'+Math.floor(c.agility)+'</b> 🧠聪明 <b>'+Math.floor(c.smart)+'</b> 💞亲密 <b>'+Math.floor(c.bond)+'</b></div>'+
@@ -100,7 +100,7 @@ function showGame(body,c,t){
     S.stats.shows++; taskProg('show'); c.charm=clamp(c.charm+1); c.stress=clamp(c.stress+4);
     let reward=''; if(rank<=3){ const p=t.prize[rank-1]; S.coins+=p; S.rep+=t.repW[rank-1]; reward='获得 🪙'+p+' 和 ⭐'+t.repW[rank-1]; if(rank===1){ S.stats.champ++; sfx('event'); c.mood=clamp(c.mood+15);} } else { c.mood=clamp(c.mood-3); }
     notify('🏆 '+c.name+' 在'+t.name+'获得第 '+rank+' 名！'+reward,rank<=3?'good':'info',true); checkAch();
-    body.innerHTML='<h3>'+(rank===1?'🥇 冠军！':rank===2?'🥈 亚军':rank===3?'🥉 季军':'第 '+rank+' 名，下次加油')+'</h3><p class="hint">'+reward+'</p><table class="cam"><tr><th>名次</th><th>选手</th><th>得分</th></tr>'+all.map((x,i)=>'<tr style="'+(x.me?'font-weight:700;background:#ffe7a8':'')+'"><td>'+(i+1)+'</td><td>'+x.n+'</td><td>'+x.s+'</td></tr>').join('')+'</table><p class="hint">表演分 '+perf+' · '+log.join(' / ')+'</p><button class="pbtn pri" id="sgBack">返回</button>';
+    body.innerHTML='<h3>'+(rank===1?'🥇 冠军！':rank===2?'🥈 亚军':rank===3?'🥉 季军':'第 '+rank+' 名，下次加油')+'</h3><p class="hint">'+reward+'</p><table class="cam"><tr><th>名次</th><th>选手</th><th>得分</th></tr>'+all.map((x,i)=>'<tr class="'+(x.me?'me':'')+'"><td>'+(i+1)+'</td><td>'+x.n+'</td><td>'+x.s+'</td></tr>').join('')+'</table><p class="hint">表演分 '+perf+' · '+log.join(' / ')+'</p><button class="pbtn pri" id="sgBack">返回</button>';
     $('#sgBack').onclick=refresh; }
 }
 
