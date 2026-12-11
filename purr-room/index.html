@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f1"><title>猫间 Purr Room · 猫咪会客厅</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><div class="navwrap">
+    <a class="brand" href="#main" aria-label="猫间首页"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 44 44"><path d="M10 22c-1-6-1-10 0-14l10 7c3-1 6-1 9 0l6-7c2 5 2 10 1 15 2 7-4 13-13 13-9 0-15-5-13-14Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 23q2 3 5 0m6 0q2 3 5-1m-10 5q2 3 4 0M5 25l7 1m-6 4 6-2m22-2 6-2m-6 5 6 1"/></g></svg></span><span class="brandname">猫间</span><span class="brandlatin">Purr Room</span></a>
+    <nav aria-label="主导航"><button class="navitem active" id="loungeNav"><i data-icon="home"></i>猫咪客厅</button><button class="navitem" id="journalNav"><i data-icon="book"></i>互动手记</button></nav>
+    <button class="soundbutton" id="sound" aria-pressed="true"><i data-icon="volume"></i><span id="soundLabel">声音开启</span></button>
+  </div></header>
+  <main id="main" class="page">
+    <div class="intro"><div class="eyebrow"><span></span>THE CAT LOUNGE</div><h1>猫咪会客厅<span class="titlepaw" aria-hidden="true"><i data-icon="pawfill"></i></span></h1><p id="lead">选一只合眼缘的猫，和它在窗边待一会儿。</p></div>
+    <div class="lounge">
+      <section class="scene" id="scene" aria-label="窗边的猫"><div class="roomlight"></div>
+        <div id="catAnchor"><div class="shadow"></div><canvas id="catCanvas" width="600" height="900" aria-label="猫咪互动区域"></canvas></div>
+        <div class="sceneShade"></div>
+        <div class="sceneTop"><span class="scenelabel"><i data-icon="sun"></i>午后窗台</span><button id="expand" class="glassButton" aria-label="放大猫咪画面" title="放大猫咪画面"><i data-icon="expand"></i></button></div>
+        <div class="sceneBottom"><div><div class="catName"><span id="catName">雾雾</span><em id="catEnglish">Misty</em></div><div id="catCaption">英国短毛猫 · 蓝灰色</div></div><span class="mood"><b></b><span id="mood">放松中</span></span></div>
+        <div class="hintBubble" id="hoverHint" hidden></div><div id="touchFx" aria-hidden="true"></div>
+      </section>
+      <aside class="panel" id="panel"><div id="choose">
+        <div class="panelTitle"><span class="miniIcon"><i data-icon="sliders"></i></span><h2>挑选猫咪</h2></div>
+        <fieldset><legend>猫咪品种</legend><div id="breeds" class="breeds"></div></fieldset>
+        <fieldset class="coatField"><legend>选择毛色</legend><div id="coats" class="coats"></div></fieldset>
+        <button class="primary" id="start"><i data-icon="paw"></i>开始撸猫<i class="endIcon" data-icon="arrow"></i></button>
+      </div>
+      <div id="play" hidden>
+        <div class="panelTitle"><span class="miniIcon"><i data-icon="heart"></i></span><h2>陪伴时光</h2></div>
+        <div class="bondlabel"><span>亲密度</span><strong id="bondText">初次见面</strong></div><div class="bondtrack"><b id="bondFill"></b></div>
+        <div class="reactionbox"><div><i data-icon="paw"></i><small>猫咪的反应</small></div><p id="reaction" aria-live="polite"></p></div>
+        <div class="partheading"><strong>试着摸摸</strong><span id="discoverCount">0 / 5</span></div><div class="partButtons" id="partButtons"></div>
+        <button class="primary change" id="change"><i data-icon="swap"></i>重新挑选猫咪<i class="endIcon" data-icon="arrow"></i></button>
+      </div></aside>
+    </div>
+    <section class="guide" aria-labelledby="guideTitle"><div class="guideHeader"><h2 id="guideTitle"><i data-icon="openbook"></i>撸猫小指南</h2><span>PETTING GUIDE</span></div>
+      <div class="guidegrid">
+        <div class="guideEntry"><span class="drawIcon green" data-drawing="head"></span><div><h3>摸摸额头</h3><p>轻点两耳之间，看它歪头蹭蹭。</p></div></div>
+        <div class="guideEntry"><span class="drawIcon tan" data-drawing="chin"></span><div><h3>挠挠下巴</h3><p>在鼻尖下方轻挠，听它打起呼噜。</p></div></div>
+        <div class="guideEntry"><span class="drawIcon rose" data-drawing="paw"></span><div><h3>碰碰爪子</h3><p>碰一下软爪，看它悄悄往回收。</p></div></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="journal" aria-labelledby="journalTitle"><div class="dialogtop"><span class="eyebrow"><span></span>FIELD NOTES</span><button class="iconButton" id="closeJournal" aria-label="关闭手记"><i data-icon="close"></i></button></div><h2 id="journalTitle">互动手记</h2><p id="journalIntro"></p><div id="journalEntries"></div></dialog>
+  <script src="logic.js" type="module"></script><script src="client.js" type="module"></script>
+</body></html>
