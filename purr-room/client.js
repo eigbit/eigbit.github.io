@@ -1,3 +1,4 @@
+import { restStatus } from './tabby-rest.js';
 import { tabbyParts, limbPart, touchLabel } from './tabby-parts.js';
 import * as L from './logic.js';
 import {assetUrl,catalogue,geometry,partNames,reactions,icon,drawing} from './art.js';
@@ -10,7 +11,7 @@ for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.da
 for(const el of document.querySelectorAll('[data-drawing]'))el.innerHTML=drawing(el.dataset.drawing);
 const rig=new CatRig($('#catCanvas'));
 const filmed = new FilmedCat($('#liveStage'));
-let tabby=null,modelPress=null;
+let tabby=null,modelPress=null,lastPosture='standing';
 const ctx={tick:0,now:0};
 let state=L.setup(ctx,['guest']),time=0,hostPaused=false,hostMuted=false,hydrated=false,changed=false;
 let loadError='',loaded=false,selectionToken=0,lastFrame=0,lastDraw=-1,fps=0,frames=0,fpsAt=0;
@@ -119,7 +120,8 @@ function sceneIntoView(){if(innerWidth<=700)scene.scrollIntoView({behavior:rig.r
 function start(scroll=true){
  if(!loaded||!send({type:'start'}))return false;
  const n=note();state.seen=[...n.seen];state.bond=n.bond;state.score=n.seen.length;state.count=n.count;
- message=isModel()?'栗子望向你。试试轻碰它的一只耳朵。':isFilmed()?'点花卷的下巴挠一挠，或点白爪，看它追逗猫棒。':current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
+ lastPosture='standing';
+ message=isModel()?'栗子望向你。摸摸它，也可以陪它安静待一会儿，看它卧下打盹。':isFilmed()?'点花卷的下巴挠一挠，或点白爪，看它追逗猫棒。':current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
  $('#choose').hidden=true;$('#play').hidden=false;$('#lead').textContent=isModel()?'从鼻尖到尾巴，点哪里就摸哪里。按住下巴左右移动，还能给栗子挠痒。':isFilmed()?'点花卷的下巴或前爪，看它的实拍反应。':'直接点一点猫咪，看看它会怎样回应你。';$('#mood').textContent=mood;
  renderPlay();sdk()?.lifecycle?.gameplayStart?.();save();if(scroll)sceneIntoView();return true;
 }
@@ -188,6 +190,8 @@ function pet(part,side=0,xy=null,hold=false,lean=0){
  const n=note(),visits={...n.visits},i=(visits[part]||0)%2;
  visits[part]=(visits[part]||0)+1;
  if(isModel()){
+   const cycle=tabby.motion.restCycle;
+   const sleepy=cycle.phase==='sleeping'||cycle.phase==='drowsy';
    if(part==='chin')tabby.motion.scratch(lean,hold);
    else if(limbPart(part)){
      tabby.motion.touchPaw(leg,part);
@@ -196,6 +200,8 @@ function pet(part,side=0,xy=null,hold=false,lean=0){
    mood=tabbyParts[part][1];
    message='栗子'+tabbyParts[part][2];
    if(limbPart(part))message='栗子把重心移到另一侧，收起'+(side?'右':'左')+(part==='paw'?'前爪':'后爪')+'，又轻轻落回窗台。';
+   if(cycle.down>.7 && limbPart(part))message='栗子趴着把'+(side?'右':'左')+(part==='paw'?'前爪':'后爪')+'轻轻收了一下，又放回原处。';
+   if(sleepy){mood='刚睡醒';message='栗子慢慢睁开眼，抬起脑袋。'+message;}
  }else{
    const [label,text]=reactions[part][i];message=current().name+text;mood=label;rig.react(part,side);
  }
@@ -310,9 +316,26 @@ function frame(now){
  const dt=lastFrame?Math.min(.1,(now-lastFrame)/1000):0;lastFrame=now;
  if(!hostPaused&&!document.hidden&&!journal.open){
    time+=dt;ctx.tick=Math.floor(time*L.meta.tickRate);ctx.now=time*1000;L.applyAction(state,null,{type:'tick'},ctx);
-   if(isModel()&&loaded)tabby.draw(dt);
+   if(isModel()&&loaded){
+     const playing=state.phase==='playing';
+     tabby.draw(dt,playing);
+     const posture=tabby.motion.restCycle.phase;
+     if(playing && posture!==lastPosture){
+       lastPosture=posture;
+       if(!moodUntil || time>=moodUntil){
+         [mood,message]=restStatus[posture];
+         $('#mood').textContent=mood;$('#reaction').textContent=message;
+       }
+     }
+   }
    if(!isModel()&&!isFilmed()&&time-lastDraw>=(rig.software?1/20:1/40)){rig.draw(time);lastDraw=time;}
-   if(moodUntil&&time>moodUntil){moodUntil=0;$('#mood').textContent='放松中';}
+   if(moodUntil&&time>moodUntil){
+     moodUntil=0;mood='放松中';
+     if(isModel()&&lastPosture!=='standing'){
+       [mood,message]=restStatus[lastPosture];$('#reaction').textContent=message;
+     }
+     $('#mood').textContent=mood;
+   }
  }
  frames++;if(now-fpsAt>=1000){fps=Math.round(frames*1000/(now-fpsAt));frames=0;fpsAt=now;}
  requestAnimationFrame(frame);

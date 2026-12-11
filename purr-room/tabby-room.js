@@ -83,9 +83,9 @@ export class TabbyRoom {
   hide() {
     this.stage.hidden=true;this.motion?.reset();
   }
-  draw(dt) {
+  draw(dt,autonomous=false) {
     if(!this.motion||this.stage.hidden)return;
-    this.motion.update(dt);
+    this.motion.update(dt,autonomous);
     for(const [mesh,index] of this.eyelids)mesh.morphTargetInfluences[index]=this.motion.eyeClose.value;
     const chin=this.motion.anchor('chin','L',this.chinWorld).project(this.camera);
     this.chinScreen.x=(1+chin.x)*.5*this.stage.clientWidth;
