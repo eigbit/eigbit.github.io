@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f7f1"><title>猫间 Purr Room · 猫咪会客厅</title>
-  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=defd697b5551">
 </head>
 <body>
   <header class="topbar"><div class="navwrap">
@@ -16,24 +16,36 @@
     <div class="lounge">
       <section class="scene" id="scene" aria-label="窗边的猫"><div class="roomlight"></div>
         <div id="catAnchor"><div class="shadow"></div><canvas id="catCanvas" width="600" height="900" aria-label="猫咪互动区域"></canvas></div>
+        <div id="liveStage" hidden>
+          <div class="livePicture">
+            <video id="liveIdle" muted playsinline preload="none" aria-label="花卷坐在沙发上"></video>
+            <video id="liveAction" muted playsinline preload="none" hidden aria-label="花卷的互动反应"></video>
+            <div id="liveTargets">
+              <button class="liveTarget chinTarget" data-live-part="chin" aria-label="挠花卷的下巴" title="挠下巴"></button>
+              <button class="liveTarget pawTarget" data-live-part="paw" aria-label="逗花卷伸爪" title="逗它伸爪"></button>
+            </div>
+          </div>
+        </div>
         <div class="sceneShade"></div>
-        <div class="sceneTop"><span class="scenelabel"><i data-icon="sun"></i>午后窗台</span><button id="expand" class="glassButton" aria-label="放大猫咪画面" title="放大猫咪画面"><i data-icon="expand"></i></button></div>
-        <div class="sceneBottom"><div><div class="catName"><span id="catName">雾雾</span><em id="catEnglish">Misty</em></div><div id="catCaption">英国短毛猫 · 蓝灰色</div></div><span class="mood"><b></b><span id="mood">放松中</span></span></div>
+        <div class="sceneTop"><span class="scenelabel"><i data-icon="sun"></i><span id="scenePlace">午后窗台</span></span><button id="expand" class="glassButton" aria-label="放大猫咪画面" title="放大猫咪画面"><i data-icon="expand"></i></button></div>
+        <div class="sceneBottom"><div><div class="catName"><span id="catName">花卷</span><em id="catEnglish">Huajuan</em></div><div id="catCaption">狸花加白 · 实拍</div></div><span class="mood"><b></b><span id="mood">放松中</span></span></div>
         <div class="hintBubble" id="hoverHint" hidden></div><div id="touchFx" aria-hidden="true"></div>
       </section>
       <aside class="panel" id="panel"><div id="choose">
         <div class="panelTitle"><span class="miniIcon"><i data-icon="sliders"></i></span><h2>挑选猫咪</h2></div>
-        <fieldset><legend>猫咪品种</legend><div id="breeds" class="breeds"></div></fieldset>
+        <fieldset><legend>选择伙伴</legend><div id="breeds" class="breeds"></div></fieldset>
         <fieldset class="coatField"><legend>选择毛色</legend><div id="coats" class="coats"></div></fieldset>
-        <button class="primary" id="start"><i data-icon="paw"></i>开始撸猫<i class="endIcon" data-icon="arrow"></i></button>
+        <button class="primary" id="start" disabled><i data-icon="paw"></i>开始撸猫<i class="endIcon" data-icon="arrow"></i></button>
       </div>
       <div id="play" hidden>
         <div class="panelTitle"><span class="miniIcon"><i data-icon="heart"></i></span><h2>陪伴时光</h2></div>
         <div class="bondlabel"><span>亲密度</span><strong id="bondText">初次见面</strong></div><div class="bondtrack"><b id="bondFill"></b></div>
         <div class="reactionbox"><div><i data-icon="paw"></i><small>猫咪的反应</small></div><p id="reaction" aria-live="polite"></p></div>
-        <div class="partheading"><strong>试着摸摸</strong><span id="discoverCount">0 / 5</span></div><div class="partButtons" id="partButtons"></div>
+        <div class="partheading"><strong id="partHeading">试着摸摸</strong><span id="discoverCount">0 / 5</span></div><div class="partButtons" id="partButtons"></div>
         <button class="primary change" id="change"><i data-icon="swap"></i>重新挑选猫咪<i class="endIcon" data-icon="arrow"></i></button>
-      </div></aside>
+      </div>
+      <details id="filmCredit" hidden><summary>实拍素材来源</summary><p>摄影来自 Mixkit 的 @mustafab。<a href="https://mixkit.co/free-stock-video/petting-a-cute-cat-close-up-1778/">挠下巴</a>和<a href="https://mixkit.co/free-stock-video/pet-owner-playing-with-a-cute-cat-1779/">逗猫棒</a>均按 <a href="https://mixkit.co/license/#videoFree">Mixkit Stock Video Free License</a> 剪辑用于本游戏。</p></details>
+      </aside>
     </div>
     <section class="guide" aria-labelledby="guideTitle"><div class="guideHeader"><h2 id="guideTitle"><i data-icon="openbook"></i>撸猫小指南</h2><span>PETTING GUIDE</span></div>
       <div class="guidegrid">
@@ -44,5 +56,6 @@
     </section>
   </main>
   <dialog id="journal" aria-labelledby="journalTitle"><div class="dialogtop"><span class="eyebrow"><span></span>FIELD NOTES</span><button class="iconButton" id="closeJournal" aria-label="关闭手记"><i data-icon="close"></i></button></div><h2 id="journalTitle">互动手记</h2><p id="journalIntro"></p><div id="journalEntries"></div></dialog>
-  <script src="logic.js" type="module"></script><script src="client.js" type="module"></script>
+  <script type="importmap">{"imports":{"./art.js":"./art.js?v=24f4b47d2a9d","./client.js":"./client.js?v=d817dddc4f72","./filmed.js":"./filmed.js?v=45fe3cb93cbb","./landmarks.js":"./landmarks.js?v=15403eca6084","./logic.js":"./logic.js?v=0e114fd0cb88","./movement.js":"./movement.js?v=c6524d45e6ad","./rig.js":"./rig.js?v=1e28e39ae1a3"}}</script>
+  <script type="module" src="./client.js?v=d817dddc4f72"></script>
 </body></html>

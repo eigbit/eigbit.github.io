@@ -1,18 +1,22 @@
 // The lounge has no time limit. Discovering five reactions completes a cat's journal page.
 export const meta = { minPlayers: 1, maxPlayers: 1, tickRate: 30, serverTick: true };
 export const parts = ['head','chin','back','paw','tail'];
-export const cats = ['mist','mousse','amber'];
+export const liveCat = 'huajuan';
+export const cats = [liveCat,'mist','mousse','amber'];
+const filmedParts = ['chin','paw'];
+export const partsFor = cat => cat === liveCat ? filmedParts : parts;
+export const coatCount = cat => cat === liveCat ? 1 : 3;
 export const config = { maxBond:100, milestone:5, cooldown:12 };
 export function setup(ctx,players) {
   const id = players[0] || 'guest';
-  return { selfId:id,players:{[id]:{id,x:.5,z:.5,connected:true}},phase:'select',result:null,cat:'mist',coat:0,seen:[],score:0,bond:0,count:0,tick:ctx.tick||0,lastPet:-1000,lastPart:null,side:0 };
+  return { selfId:id,players:{[id]:{id,x:.5,z:.5,connected:true}},phase:'select',result:null,cat:liveCat,coat:0,seen:[],score:0,bond:0,count:0,tick:ctx.tick||0,lastPet:-1000,lastPart:null,side:0 };
 }
 export function validateAction(s,id,a,ctx) {
   if (!a || !s.players[id]) return false;
-  if (a.type==='select') return s.phase==='select' && cats.includes(a.cat) && Number.isInteger(a.coat) && a.coat>=0 && a.coat<3;
+  if (a.type==='select') return s.phase==='select' && cats.includes(a.cat) && Number.isInteger(a.coat) && a.coat>=0 && a.coat<coatCount(a.cat);
   if (a.type==='start') return s.phase==='select';
   if (a.type==='change') return s.phase==='playing';
-  return a.type==='pet' && s.phase==='playing' && parts.includes(a.part) && ctx.tick-s.lastPet>=config.cooldown;
+  return a.type==='pet' && s.phase==='playing' && partsFor(s.cat).includes(a.part) && ctx.tick-s.lastPet>=config.cooldown;
 }
 export function applyAction(s,id,a,ctx) {
   if (id==null) { if(a.type==='tick') s.tick=ctx.tick; return s; }
@@ -34,5 +38,5 @@ export function isGameOver(){return {over:false,winners:[]};}
 export function viewFor(s){return {...s,rules:config};}
 export function summarize(s){return {phase:s.phase,score:s.score,bond:s.bond,interactions:s.count,discovered:s.seen.length,tick:s.tick};}
 export function referenceRoute(){
-  return [{fromTick:1,toTick:1,action:{type:'start'}},...parts.map((part,i)=>({fromTick:20+20*i,toTick:20+20*i,action:{type:'pet',part}}))];
+  return [{fromTick:0,toTick:0,action:{type:'select',cat:'mist',coat:0}},{fromTick:1,toTick:1,action:{type:'start'}},...parts.map((part,i)=>({fromTick:20+20*i,toTick:20+20*i,action:{type:'pet',part}}))];
 }

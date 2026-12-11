@@ -1,5 +1,6 @@
 export const assetUrl = file => 'assets/'+file;
 export const catalogue = [
+ {id:'huajuan',name:'花卷',english:'Huajuan',breed:'花卷 · 实拍猫',latin:'Live-action tabby',coats:[['狸花加白','#a79a83']]},
  {id:'mist',name:'雾雾',english:'Misty',breed:'英国短毛猫',latin:'British Shorthair',coats:[['蓝灰色','#899199'],['丁香色','#ae9994'],['奶油色','#e2c596']]},
  {id:'mousse',name:'奶盖',english:'Mochi',breed:'布偶猫',latin:'Ragdoll',coats:[['海豹色','#77604c'],['蓝双色','#8e989e'],['淡紫色','#b7a5a2']]},
  {id:'amber',name:'橘子',english:'Clementine',breed:'中华田园猫',latin:'Chinese Domestic',coats:[['橘虎斑','#cc8a49'],['银虎斑','#aaa9a1'],['棕虎斑','#907358']]}

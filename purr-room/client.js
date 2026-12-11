@@ -1,19 +1,23 @@
 import * as L from './logic.js';
 import {assetUrl,catalogue,geometry,partNames,reactions,icon,drawing} from './art.js';
 import {CatRig} from './rig.js';
+import {FilmedCat} from './filmed.js';
 const $=s=>document.querySelector(s);
 const sdk=()=>window.OpenDesignGameSDK;
 const scene=$('#scene'),panel=$('#panel'),hint=$('#hoverHint'),journal=$('#journal');
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon);
 for(const el of document.querySelectorAll('[data-drawing]'))el.innerHTML=drawing(el.dataset.drawing);
 const rig=new CatRig($('#catCanvas'));
+const filmed = new FilmedCat($('#liveStage'));
 const ctx={tick:0,now:0};
 let state=L.setup(ctx,['guest']),time=0,hostPaused=false,hostMuted=false,hydrated=false,changed=false;
 let loadError='',loaded=false,selectionToken=0,lastFrame=0,lastDraw=-1,fps=0,frames=0,fpsAt=0;
 const saveKey='purr-room-notes-v1';
-const defaults=()=>({sound:true,cat:'mist',coats:{mist:0,mousse:0,amber:0},notes:{}});
+const defaults=()=>({sound:true,cat:L.liveCat,coats:{huajuan:0,mist:0,mousse:0,amber:0},notes:{}});
 let saved=defaults(),writing=Promise.resolve(),message='',mood='放松中',moodUntil=0,activeAudio=null;
 const current=()=>catalogue.find(c=>c.id===state.cat);
+const isFilmed = () => state.cat === L.liveCat;
+const partLabel = (cat,part) => cat === L.liveCat ? (part === 'chin' ? '挠下巴' : '逗它伸爪') : partNames[part];
 const blankNote=()=>({seen:[],count:0,bond:0,last:'',visits:{}});
 const note=()=>saved.notes[state.cat]||blankNote();
 const send=a=>{if(!L.validateAction(state,state.selfId,a,ctx))return false;state=L.applyAction(state,state.selfId,a,ctx);return true;};
@@ -36,18 +40,17 @@ async function readSave(){
    if(typeof raw.sound==='boolean')safe.sound=raw.sound;
    if(L.cats.includes(raw.cat))safe.cat=raw.cat;
    for(const c of L.cats){
-     const coat=raw.coats?.[c];if([0,1,2].includes(coat))safe.coats[c]=coat;
+     const coat=raw.coats?.[c];if(Number.isInteger(coat)&&coat>=0&&coat<L.coatCount(c))safe.coats[c]=coat;
      const n=raw.notes?.[c];if(!n||typeof n!=='object')continue;
-     safe.notes[c]={seen:L.parts.filter(p=>Array.isArray(n.seen)&&n.seen.includes(p)),count:Math.max(0,Number(n.count)||0),bond:Math.min(100,Math.max(0,Number(n.bond)||0)),last:typeof n.last==='string'?n.last.slice(0,80):'',visits:Object.fromEntries(L.parts.map(p=>[p,Math.max(0,Number(n.visits?.[p])||0)]))};
+     safe.notes[c]={seen:L.partsFor(c).filter(p=>Array.isArray(n.seen)&&n.seen.includes(p)),count:Math.max(0,Number(n.count)||0),bond:Math.min(100,Math.max(0,Number(n.bond)||0)),last:typeof n.last==='string'?n.last.slice(0,80):'',visits:Object.fromEntries(L.partsFor(c).map(p=>[p,Math.max(0,Number(n.visits?.[p])||0)]))};
    }
  }
  if(!changed){
    saved=safe;updateSound();
-   if(state.phase==='select'&&(safe.cat!==state.cat||safe.coats[safe.cat]!==state.coat))select(safe.cat,safe.coats[safe.cat],false);
  }else{
    for(const id of L.cats){const old=safe.notes[id];if(!old)continue;const now=saved.notes[id];if(!now){saved.notes[id]=old;continue;}
      now.seen=[...new Set([...old.seen,...now.seen])];now.count+=old.count;now.bond=Math.min(100,old.bond+now.bond);
-     for(const p of L.parts)now.visits[p]=(now.visits[p]||0)+(old.visits[p]||0);
+     for(const p of L.partsFor(id))now.visits[p]=(now.visits[p]||0)+(old.visits[p]||0);
    }
    if(state.phase==='playing'){const n=note();state.seen=[...n.seen];state.count=n.count;state.bond=n.bond;state.score=n.seen.length;renderPlay();}
  }
@@ -55,7 +58,14 @@ async function readSave(){
 }
 function renderChoice(){
  const c=current();
- $('#catName').textContent=c.name;$('#catEnglish').textContent=c.english;$('#catCaption').textContent=c.breed+' · '+c.coats[state.coat][0];
+ $('#catName').textContent=c.name;$('#catEnglish').textContent=c.english;$('#catCaption').textContent=isFilmed()?'狸花加白 · 实拍':c.breed+' · '+c.coats[state.coat][0];
+ $('#scenePlace').textContent=isFilmed()?'沙发上的花卷':'午后窗台';
+ scene.setAttribute('aria-label',isFilmed()?'沙发上的实拍猫':'窗边的猫');
+ scene.classList.toggle('live',isFilmed());
+ $('.coatField').hidden=isFilmed();
+ $('#filmCredit').hidden=!isFilmed();
+ $('.guide').hidden=isFilmed();
+ if(state.phase==='select')$('#lead').textContent=isFilmed()?'和沙发上的花卷玩一会儿，也可以挑选窗边的伙伴。':'选一只合眼缘的猫，和它在窗边待一会儿。';
  $('#breeds').innerHTML=catalogue.map(item=>{
   const on=item.id===c.id;return '<button class="breed'+(on?' chosen':'')+'" data-breed="'+item.id+'" aria-pressed="'+on+'">'+thumb(item)+'<span class="breedtext"><strong>'+item.breed+'</strong><small lang="en">'+item.latin+'</small></span><span class="radio" aria-hidden="true">'+(on?'<i>'+icon('check')+'</i>':'')+'</span></button>';
  }).join('');
@@ -65,27 +75,30 @@ async function select(id,coat,remember=true){
  if(!send({type:'select',cat:id,coat}))return;
  const token=++selectionToken;loadError='';loaded=false;$('#start').disabled=true;
  saved.cat=id;saved.coats[id]=coat;if(remember)save();renderChoice();
- try{const ok=await rig.setCat(id,coat);if(token!==selectionToken||!ok)return;loaded=true;$('#start').disabled=false;$('#mood').textContent='放松中';}
+ if(!isFilmed())filmed.hide();
+ try{const ok=isFilmed()?await filmed.show():await rig.setCat(id,coat);if(token!==selectionToken||!ok)return;loaded=true;$('#start').disabled=false;$('#mood').textContent='放松中';}
  catch(error){if(token===selectionToken){loadError=String(error);console.error('Cat texture',loadError);$('#mood').textContent='点选品种重试';$('#start').disabled=true;}}
 }
 function renderPlay(){
  $('#bondText').textContent=state.bond>=85?'亲密伙伴':state.bond>=48?'越来越亲近':state.bond>=12?'渐渐熟悉':'初次见面';
  $('#bondFill').style.width=state.bond+'%';
- $('#reaction').textContent=message;$('#discoverCount').textContent=state.seen.length+' / 5 已发现';
- $('#partButtons').innerHTML=L.parts.map(p=>'<button class="partButton'+(state.seen.includes(p)?' seen':'')+'" data-part="'+p+'" aria-label="轻碰'+partNames[p]+'"><i>'+icon(state.seen.includes(p)?'check':'dot')+'</i>'+partNames[p]+'</button>').join('');
+ const parts=L.partsFor(state.cat);
+ $('#partHeading').textContent=isFilmed()?'和花卷玩':'试着摸摸';
+ $('#reaction').textContent=message;$('#discoverCount').textContent=state.seen.length+' / '+parts.length+' 已发现';
+ $('#partButtons').innerHTML=parts.map(p=>'<button class="partButton'+(state.seen.includes(p)?' seen':'')+'" data-part="'+p+'" aria-label="'+(isFilmed()?'':'轻碰')+partLabel(state.cat,p)+'"><i>'+icon(state.seen.includes(p)?'check':'dot')+'</i>'+partLabel(state.cat,p)+'</button>').join('');
  $('#mood').textContent=mood;
 }
 function sceneIntoView(){if(innerWidth<=700)scene.scrollIntoView({behavior:rig.reduce?'instant':'smooth',block:'start'});}
 function start(scroll=true){
  if(!loaded||!send({type:'start'}))return false;
  const n=note();state.seen=[...n.seen];state.bond=n.bond;state.score=n.seen.length;state.count=n.count;
- message=current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
- $('#choose').hidden=true;$('#play').hidden=false;$('#lead').textContent='直接点一点猫咪，看看它会怎样回应你。';$('#mood').textContent=mood;
+ message=isFilmed()?'点花卷的下巴挠一挠，或点白爪，看它追逗猫棒。':current().name+(n.count?'又在窗边坐好了，正抬眼望着你。':'看了你一眼。试着轻轻摸摸它的额头。');mood='放松中';moodUntil=0;
+ $('#choose').hidden=true;$('#play').hidden=false;$('#lead').textContent=isFilmed()?'点花卷的下巴或前爪，看它的实拍反应。':'直接点一点猫咪，看看它会怎样回应你。';$('#mood').textContent=mood;
  renderPlay();sdk()?.lifecycle?.gameplayStart?.();save();if(scroll)sceneIntoView();return true;
 }
 function change(){
  if(!send({type:'change'}))return;
- sdk()?.lifecycle?.gameplayStop?.();stopSound();rig.clearReaction();hint.hidden=true;
+ sdk()?.lifecycle?.gameplayStop?.();stopSound();if(isFilmed())filmed.rest();else rig.clearReaction();hint.hidden=true;
  $('#choose').hidden=false;$('#play').hidden=true;$('#lead').textContent='选一只合眼缘的猫，和它在窗边待一会儿。';$('#mood').textContent='放松中';moodUntil=0;
  renderChoice();if(innerWidth<=700)panel.scrollIntoView({behavior:rig.reduce?'instant':'smooth',block:'center'});
 }
@@ -124,9 +137,24 @@ function feedback(x,y){
    el.style.left=x+'px';el.style.top=y+'px';$('#touchFx').append(el);el.addEventListener('animationend',()=>el.remove(),{once:true});setTimeout(()=>el.remove(),1300);
  }
 }
+filmed.onError = () => {
+ message='这段视频暂时没有播出来，再点一次可以重试。';
+ if(state.phase==='playing' && isFilmed())renderPlay();
+};
+async function playFilmed(part,side){
+ const action={type:'pet',part,side};
+ if(!L.validateAction(state,state.selfId,action,ctx) || !await filmed.react(part))return false;
+ if(!send(action))return false;
+ const n=note(),visits={...n.visits,[part]:(n.visits[part]||0)+1};
+ message=part==='chin'?'花卷顺着手指抬起下巴，舒服地眯了眯眼。':'花卷盯住逗猫棒，一只前爪撑着沙发，另一只伸出去拍了几下。';
+ mood=part==='chin'?'眯起眼睛':'玩得起劲';moodUntil=time+4;
+ saved.notes[state.cat]={seen:[...state.seen],count:state.count,bond:state.bond,last:message,visits};
+ save();renderPlay();return true;
+}
 function pet(part,side=0,xy=null){
  if(hostPaused||document.hidden||journal.open)return false;
  if(state.phase==='select'&&!start(false))return false;
+ if(isFilmed())return playFilmed(part,side);
  if(!send({type:'pet',part,side}))return false;
  const n=note(),visits={...n.visits},i=(visits[part]||0)%2;
  visits[part]=(visits[part]||0)+1;
@@ -142,38 +170,43 @@ function at(e){
  return {x,y,hit:loaded?rig.hit(x,y):null};
 }
 let down=null;
-scene.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;down=[e.clientX,e.clientY,e.pointerId];});
+scene.addEventListener('pointerdown',e=>{if(isFilmed()||e.button!==0||e.target.closest('button'))return;down=[e.clientX,e.clientY,e.pointerId];});
 scene.addEventListener('pointercancel',()=>{down=null;});
 scene.addEventListener('pointerup',e=>{
- if(!down||down[2]!==e.pointerId||e.target.closest('button'))return;
+ if(isFilmed()||!down||down[2]!==e.pointerId||e.target.closest('button'))return;
  const d=down;down=null;if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>16)return;
  const {hit}=at(e);if(!hit)return;const b=scene.getBoundingClientRect();pet(hit.part,hit.side,[e.clientX-b.left,e.clientY-b.top]);
 });
 scene.addEventListener('pointermove',e=>{
- if(e.pointerType==='touch'||e.target.closest('button')){hint.hidden=true;return;}
+ if(isFilmed()||e.pointerType==='touch'||e.target.closest('button')){hint.hidden=true;return;}
  const {x,y,hit}=at(e);rig.target=[Math.max(-1,Math.min(1,(x-.5)*2)),Math.max(-1,Math.min(1,(y-.4)*2))];
  scene.style.cursor=hit?'pointer':'';if(!hit){hint.hidden=true;return;}
  const b=scene.getBoundingClientRect();hint.textContent='轻碰'+partNames[hit.part];hint.style.left=Math.min(b.width-37,Math.max(37,e.clientX-b.left))+'px';hint.style.top=Math.max(34,e.clientY-b.top-7)+'px';hint.hidden=false;
 });
 scene.addEventListener('pointerleave',()=>{hint.hidden=true;down=null;rig.target=[0,0];});
+$('#liveTargets').addEventListener('click',e=>{
+ const target=e.target.closest('[data-live-part]');
+ if(target)pet(target.dataset.livePart);
+});
 $('#breeds').addEventListener('click',e=>{const b=e.target.closest('[data-breed]');if(b)select(b.dataset.breed,saved.coats[b.dataset.breed]);});
 $('#coats').addEventListener('click',e=>{const b=e.target.closest('[data-coat]');if(b)select(state.cat,Number(b.dataset.coat));});
 $('#start').addEventListener('click',()=>start());$('#change').addEventListener('click',change);
 $('#partButtons').addEventListener('click',e=>{const b=e.target.closest('[data-part]');if(b)pet(b.dataset.part);});
-$('#sound').addEventListener('click',()=>{saved.sound=!saved.sound;updateSound();if(!saved.sound)stopSound();else if(state.phase==='playing')voice('chin');save();});
+$('#sound').addEventListener('click',()=>{saved.sound=!saved.sound;updateSound();if(!saved.sound)stopSound();else if(state.phase==='playing'&&!isFilmed())voice('chin');save();});
 function showJournal(){
  const total=Object.values(saved.notes).reduce((v,n)=>v+n.seen.length,0);
- $('#journalIntro').textContent=total?'已记下 '+total+' / 15 种反应。下次回来，手记还会留在这里。':'轻碰猫咪的不同部位，它们的反应会记在这里。';
+ $('#journalIntro').textContent=total?'已记下 '+total+' / '+L.cats.reduce((sum,id)=>sum+L.partsFor(id).length,0)+' 种反应。下次回来，手记还会留在这里。':'轻碰猫咪的不同部位，它们的反应会记在这里。';
  const entries=$('#journalEntries');entries.replaceChildren();
  for(const c of catalogue){const row=document.createElement('div');row.className='journalRow';row.innerHTML=thumb(c);
    const body=document.createElement('div'),bold=document.createElement('strong'),small=document.createElement('small'),count=document.createElement('em');
-   const n=saved.notes[c.id]||blankNote();bold.textContent=c.name+' · '+c.breed;count.textContent=n.seen.length+' / 5';
-   small.textContent=n.seen.length?n.seen.map(p=>partNames[p]).join(' · ')+'　｜　互动 '+n.count+' 次':'还未留下记录';
+   const n=saved.notes[c.id]||blankNote();bold.textContent=c.name+' · '+c.breed;count.textContent=n.seen.length+' / '+L.partsFor(c.id).length;
+   small.textContent=n.seen.length?n.seen.map(p=>partLabel(c.id,p)).join(' · ')+'　｜　互动 '+n.count+' 次':'还未留下记录';
    body.append(count,bold,small);row.append(body);entries.append(row);
  }
- stopSound();hint.hidden=true;journal.showModal();
+ stopSound();hint.hidden=true;journal.showModal();syncFilmedPause();
 }
 $('#journalNav').addEventListener('click',showJournal);$('#closeJournal').addEventListener('click',()=>journal.close());
+journal.addEventListener('close',syncFilmedPause);
 journal.addEventListener('click',e=>{if(e.target!==journal)return;const b=journal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)journal.close();});
 $('#loungeNav').addEventListener('click',()=>window.scrollTo({top:0,behavior:rig.reduce?'instant':'smooth'}));
 function expandLabel(){const active=document.fullscreenElement===scene||scene.classList.contains('big');$('#expand i').innerHTML=icon(active?'collapse':'expand');$('#expand').setAttribute('aria-label',active?'还原猫咪画面':'放大猫咪画面');$('#expand').title=$('#expand').getAttribute('aria-label');}
@@ -183,15 +216,17 @@ $('#expand').addEventListener('click',async()=>{
 });document.addEventListener('fullscreenchange',expandLabel);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){scene.classList.remove('big');expandLabel();}});
 const platform=sdk()?.platform;
-function pause(flag){hostPaused=!!flag;if(hostPaused){stopSound();hint.hidden=true;}lastFrame=performance.now();}
+function syncFilmedPause(){filmed.suspend(hostPaused||document.hidden||journal.open);}
+function pause(flag){hostPaused=!!flag;syncFilmedPause();if(hostPaused){stopSound();hint.hidden=true;}lastFrame=performance.now();}
 platform?.onAudioChange?.(on=>{hostMuted=!on;if(hostMuted)stopSound();updateSound();});
 platform?.onPauseChange?.(pause);hostMuted=platform?.isAudioEnabled?.()===false;hostPaused=platform?.isPaused?.()===true;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound();lastFrame=performance.now();});
+syncFilmedPause();
+document.addEventListener('visibilitychange',()=>{syncFilmedPause();if(document.hidden)stopSound();lastFrame=performance.now();});
 function frame(now){
  const dt=lastFrame?Math.min(.1,(now-lastFrame)/1000):0;lastFrame=now;
  if(!hostPaused&&!document.hidden&&!journal.open){
    time+=dt;ctx.tick=Math.floor(time*L.meta.tickRate);ctx.now=time*1000;L.applyAction(state,null,{type:'tick'},ctx);
-   if(time-lastDraw>=(rig.software?1/20:1/40)){rig.draw(time);lastDraw=time;}
+   if(!isFilmed()&&time-lastDraw>=(rig.software?1/20:1/40)){rig.draw(time);lastDraw=time;}
    if(moodUntil&&time>moodUntil){moodUntil=0;$('#mood').textContent='放松中';}
  }
  frames++;if(now-fpsAt>=1000){fps=Math.round(frames*1000/(now-fpsAt));frames=0;fpsAt=now;}
@@ -208,7 +243,7 @@ function selfTests(){
  for(let i=0;i<15;i++){clock.tick+=20;go({type:'pet',part:'head'});}
  checks.relaxedProgress={pass:s.bond===100&&s.seen.length===5&&!L.isGameOver(s).over};
  go({type:'change'});checks.reselection={pass:s.phase==='select'&&s.cat==='mousse'};
- if(loaded){
+ if(loaded&&!isFilmed()){
    const hits=['head','chin','back','paw','tail'].map(part=>[part,rig.hit(...rig.position(part))?.part]);
    checks.silhouette={pass:!rig.hit(.01,.01)&&hits.every(([wanted,actual])=>wanted===actual),detail:JSON.stringify(hits)};
  }
@@ -218,7 +253,12 @@ window.__omGame={getState:()=>({...state,phase:loaded?state.phase:'loading',read
  if(a.type==='start')return start(false);if(a.type==='change')return change();if(a.type==='select')return select(a.cat,a.coat);if(a.type==='pet')return pet(a.part,a.side);
 },runSelfTests:selfTests};
 async function boot(){
- updateSound();await select(state.cat,state.coat,false);
- sdk()?.lifecycle?.firstFrameReady?.();sdk()?.lifecycle?.ready?.();if(new URLSearchParams(location.search).has('autostart'))start(false);
+ updateSound();
+ await readSave();
+ const params=new URLSearchParams(location.search),requested=params.get('cat');
+ const id=L.cats.includes(requested)?requested:saved.cat;
+ await select(id,saved.coats[id],false);
+ sdk()?.lifecycle?.firstFrameReady?.();sdk()?.lifecycle?.ready?.();
+ if(params.has('autostart'))start(false);
 }
-void boot();void readSave();requestAnimationFrame(frame);
+void boot();requestAnimationFrame(frame);
