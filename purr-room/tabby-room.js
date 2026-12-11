@@ -21,25 +21,6 @@ function addShadows(scene) {
   scene.add(patch);
 }
 
-function shadeLids(material, uniform) {
-  const mat=material.clone();
-  mat.onBeforeCompile = shader => {
-    shader.uniforms.lidClosure=uniform;
-    shader.vertexShader='uniform float lidClosure; varying vec2 lidCoords;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n lidCoords=vec2((abs(position.x)-0.0203)/0.0108,(position.y-0.2519)/0.0216);\n transformed.y=0.2627+(position.y-0.2627)*(0.84-0.52*lidClosure);\n transformed.z-=0.0008+0.0016*lidClosure;');
-    shader.fragmentShader='uniform float lidClosure; varying vec2 lidCoords;\n'+shader.fragmentShader.replace('#include <color_fragment>',
-      `#include <color_fragment>
-       float arc=0.09*lidCoords.x*lidCoords.x;
-       float edge=1.12-0.99*lidClosure-arc*lidClosure;
-       float upper=smoothstep(edge-.028,edge+.024,lidCoords.y);
-       float lower=(1.-smoothstep(.11*lidClosure-.03,.11*lidClosure+.02,lidCoords.y))*lidClosure;
-       float seam=exp(-38.*abs(lidCoords.y-edge));
-       vec3 lid=mix(vec3(.34,.145,.044),vec3(.085,.043,.025),seam);
-       diffuseColor.rgb=mix(diffuseColor.rgb,lid,max(upper,lower));`);
-  };
-  return mat;
-}
-
 export class TabbyRoom {
   constructor(stage) {
     this.stage=stage;
@@ -57,21 +38,25 @@ export class TabbyRoom {
   }
   async load() {
     // Decode the GLB before allocating the GPU resources, allowing network retries.
-    const gltf=await new GLTFLoader().loadAsync(assetUrl('taro.glb'));
+    const gltf=await new GLTFLoader().loadAsync(assetUrl('chestnut-tabby.glb'));
     const renderer=new WebGLRenderer({canvas:this.canvas,alpha:true,antialias:true,powerPreference:'low-power'});
     this.renderer=renderer;
     renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
-    renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
+    renderer.outputColorSpace=SRGBColorSpace;renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.00;
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFShadowMap;
     this.scene=new Scene();this.scene.add(gltf.scene);
     this.motion=new TabbyMotion(gltf.scene,this.reduced);
+    this.eyelids=[];
     gltf.scene.traverse(obj=>{
       if(!obj.isMesh)return;
       obj.frustumCulled=false;obj.castShadow=true;
-      if(obj.material.name==='Eye_Gold')obj.material=shadeLids(obj.material,this.motion.eyeClose);
+      const lid=obj.morphTargetDictionary?.SoftBlink;
+      if(lid!==undefined)this.eyelids.push([obj,lid]);
+      if(obj.material.normalMap)obj.material.normalScale.setScalar(.54);
+      obj.material.metalness=0;
     });
-    this.scene.add(new HemisphereLight(0xfff1d6,0xb4a48b,1.65));
-    const sun=new DirectionalLight(0xffe8c4,2.1);
+    this.scene.add(new HemisphereLight(0xfffbef,0xcac0b4,1.85));
+    const sun=new DirectionalLight(0xffeede,1.70);
     sun.position.set(-.48,.85,.34);
     sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
     Object.assign(sun.shadow.camera,{left:-.44,right:.44,top:.44,bottom:-.44,near:.05,far:2});
@@ -80,7 +65,7 @@ export class TabbyRoom {
     const fill=new DirectionalLight(0xf2f6ff,.66);fill.position.set(.55,.34,.56);this.scene.add(fill);
     addShadows(this.scene);
     this.camera=new OrthographicCamera(-1,1,1,-1,.01,3);
-    this.camera.position.set(.36,.298,.82);this.camera.lookAt(0,.153,.018);
+    this.camera.position.set(.57,.32,.80);this.camera.lookAt(.002,.196,.005);
     this.camera.updateMatrixWorld();
     this.sizeObserver=new ResizeObserver(()=>{if(!this.stage.hidden)this.resize();});
     this.sizeObserver.observe(this.stage);
@@ -88,7 +73,7 @@ export class TabbyRoom {
   resize() {
     const w=this.stage.clientWidth,h=this.stage.clientHeight;
     if(!w||!h||!this.renderer)return;
-    const height=Math.max(.425,.35*h/w);
+    const height=Math.max(.495,.44*h/w);
     Object.assign(this.camera,{left:-height*w/h/2,right:height*w/h/2,top:height/2,bottom:-height/2});
     this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);
   }
@@ -98,6 +83,7 @@ export class TabbyRoom {
   draw(dt) {
     if(!this.motion||this.stage.hidden)return;
     this.motion.update(dt);
+    for(const [mesh,index] of this.eyelids)mesh.morphTargetInfluences[index]=this.motion.eyeClose.value;
     this.stage.classList.toggle('reacting',!!this.motion.paw||this.motion.chin>.18);
     this.points=this.markers.map(mark=>{
       const part=mark.dataset.joint,side=mark.dataset.side||'L';

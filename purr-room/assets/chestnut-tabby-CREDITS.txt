@@ -1,0 +1,13 @@
+Chestnut (栗子), Purr Room
+Surface and textures: "Tabby Cat" by Grab3D. CC0 1.0 Universal.
+https://grab3d.com/models/animals/cat/
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Skeleton hierarchy adapted from "Orange Tabby" by vinish.dev, CC BY 4.0.
+https://vinish.dev/free-3d-models/cats
+https://creativecommons.org/licenses/by/4.0/
+
+Purr Room simplified and reoriented the new mesh, fitted the joints,
+painted procedural skin weights, and added a textured eyelid morph and
+tapered whiskers. The thumbnail shows this model. The adapted rig and
+combined GLB are available under CC BY 4.0.

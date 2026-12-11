@@ -1,7 +1,7 @@
 const inlineAssets = typeof __INLINE_ASSETS__ === 'undefined' ? null : __INLINE_ASSETS__;
 export const assetUrl = file => inlineAssets?.[file] ?? 'assets/'+file;
 export const catalogue = [
- {id:'taro',name:'栗子',english:'Chestnut',breed:'栗子 · 3D 橘猫',latin:'Orange Tabby',coats:[['橘虎斑','#bf8347']]},
+ {id:'taro',name:'栗子',english:'Chestnut',breed:'栗子 · 3D 虎斑猫',latin:'Brown Tabby',coats:[['棕虎斑加白','#89725c']]},
  {id:'huajuan',name:'花卷',english:'Huajuan',breed:'花卷 · 实拍猫',latin:'Live-action tabby',coats:[['狸花加白','#a79a83']]},
  {id:'mist',name:'雾雾',english:'Misty',breed:'英国短毛猫',latin:'British Shorthair',coats:[['蓝灰色','#899199'],['丁香色','#ae9994'],['奶油色','#e2c596']]},
  {id:'mousse',name:'奶盖',english:'Mochi',breed:'布偶猫',latin:'Ragdoll',coats:[['海豹色','#77604c'],['蓝双色','#8e989e'],['淡紫色','#b7a5a2']]},

@@ -24,7 +24,7 @@ const visitKeys = id => id === L.modelCat ? [...L.partsFor(id),'pawL','pawR'] : 
 const blankNote=()=>({seen:[],count:0,bond:0,last:'',visits:{}});
 const note=()=>saved.notes[state.cat]||blankNote();
 const send=a=>{if(!L.validateAction(state,state.selfId,a,ctx))return false;state=L.applyAction(state,state.selfId,a,ctx);return true;};
-const thumb=c=>'<span class="thumb '+c.id+'"><img alt="" src="'+assetUrl(c.id+'.webp')+'"></span>';
+const thumb=c=>'<span class="thumb '+c.id+'"><img alt="" src="'+assetUrl(c.id===L.modelCat?'chestnut-tabby.webp':c.id+'.webp')+'"></span>';
 function updateSound(){
  const on=saved.sound&&!hostMuted;$('#sound').setAttribute('aria-pressed',String(on));$('#sound i').innerHTML=icon(on?'volume':'mute');$('#soundLabel').textContent=on?'声音开启':'声音关闭';
  $('#sound').setAttribute('aria-label',on?'关闭猫咪声音':'开启猫咪声音');
@@ -68,7 +68,7 @@ function renderChoice(){
  scene.classList.toggle('model',isModel());
  $('#modelStage').hidden=!isModel();
  $('#modelCredit').hidden=!isModel();
- if(isModel()){$('#catCaption').textContent='橘虎斑 · 骨骼互动';scene.setAttribute('aria-label','窗边的三维橘猫栗子');}
+ if(isModel()){$('#catCaption').textContent='棕虎斑加白 · 骨骼互动';scene.setAttribute('aria-label','窗边的虎斑猫栗子');}
  $('.coatField').hidden=isFilmed()||isModel();
  $('#filmCredit').hidden=!isFilmed();
  $('.guide').hidden=isFilmed()||isModel();
