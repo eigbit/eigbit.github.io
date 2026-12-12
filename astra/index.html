@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>GPT-6.3 Astra 3D 案例 · Astra 提示词库</title>
+  <meta name="description" content="探索 GPT-6.3 Astra 创作的 3D 世界，浏览 24 个案例与中英文提示词，体验原作。">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="width header-in">
+      <a class="brand" href="./index.html" id="home"><img width="34" height="36" src="mark.svg" alt=""><b>Astra</b><span id="brandText">提示词库</span></a>
+      <div class="head-actions">
+        <button id="searchToggle" class="mobile-search icon-btn" aria-expanded="false" aria-controls="searchBar"></button>
+        <div class="search" id="searchBar">
+          <span id="searchIcon"></span><input id="query" type="search" autocomplete="off" spellcheck="false">
+          <button id="clear" class="icon-btn" hidden></button><kbd id="slash">/</kbd>
+        </div>
+        <div class="languages">
+          <button id="langBtn" aria-expanded="false" aria-controls="picker"></button>
+          <div class="picker" id="picker" hidden>
+            <button lang="zh-CN" data-lang="0">简体中文</button>
+            <button lang="en" data-lang="1">English</button>
+          </div>
+        </div>
+        <span class="line"></span>
+        <button id="saved" aria-pressed="false"></button>
+      </div>
+    </div>
+  </header>
+  <main class="width">
+    <h1 id="heading" class="sr">GPT-6.3 Astra 3D 案例</h1>
+    <section class="feature" id="feature" aria-labelledby="featureName">
+      <img id="heroImg" alt="" fetchpriority="high">
+      <div class="hero-info">
+        <div class="feature-label"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M10 2Q11 11 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M20 0Q20 4 24 4Q20 4 20 8Q20 4 16 4Q20 4 20 0"/></svg><span id="featureLabel"></span></div>
+        <h2 id="featureName" aria-live="polite"></h2>
+        <p id="featureLine"></p>
+        <button id="featureOpen"></button>
+      </div>
+      <div class="feature-nav">
+        <button id="featurePrev"></button><button id="featureNext"></button>
+      </div>
+    </section>
+    <div class="toolbar">
+      <nav id="categories"></nav>
+      <div id="layouts">
+        <button id="shuffle"></button><span class="line"></span>
+        <button data-mode="grid" class="icon-btn"></button>
+        <button data-mode="rows" class="icon-btn"></button>
+      </div>
+    </div>
+    <div class="sr" role="status" id="count"></div>
+    <section class="gallery" id="gallery" aria-labelledby="heading"></section>
+    <section id="blank" hidden>
+      <span id="blankIcon"></span><h2></h2><p></p><button id="reset" class="dark"></button>
+    </section>
+  </main>
+  <footer class="width">
+    <div><p id="credits"></p><span id="date"></span></div><button id="top"></button>
+  </footer>
+  <dialog id="detail" aria-labelledby="caseTitle">
+    <div class="dialog-top">
+      <div class="turns"><button id="prev" class="icon-btn"></button><span id="position"></span><button id="next" class="icon-btn"></button></div>
+      <button class="icon-btn" id="close" autofocus></button>
+    </div>
+    <div class="detail-main" id="pane">
+      <div class="visual">
+        <video playsinline muted loop controls preload="none" id="clip"></video>
+        <div class="case-meta"><span id="author"></span><div id="links"></div></div>
+      </div>
+      <div class="copy-zone">
+        <div class="name-line"><h2 id="caseTitle"></h2><button id="saveDetail" class="icon-btn"></button></div>
+        <p id="caseIntro"></p>
+        <div class="prompt-line">
+          <h3 id="promptName"></h3>
+          <div class="switch"><button data-prompt="0" lang="zh">中文</button><button data-prompt="1" lang="en">EN</button></div>
+        </div>
+        <div id="prompt" tabindex="0"></div>
+        <div id="source-note"></div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <a class="light" id="try" target="_blank" rel="noreferrer"></a>
+      <button class="dark" id="copy"></button>
+    </div>
+    <div class="notice" role="status" id="dialogToast"></div>
+  </dialog>
+  <div class="notice" role="status" id="toast"></div>
+  <noscript>请启用 JavaScript 浏览案例与提示词。</noscript>
+  <script src="cases.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
