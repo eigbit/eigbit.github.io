@@ -34,6 +34,8 @@ function mediaPath(file){
   }
   return assetCache.get(file);
 }
+const deployed=document.documentElement.hasAttribute('data-pages');
+const caseURL = c => deployed ? '/astra/'+c.id+'/' : '#'+c.id;
 const list=$('gallery'), dialog=$('detail'), query=$('query');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let lang=get('language')===1?1:0, mode=get('mode')==='rows'?'rows':'grid', kind='all', onlySaved=false;
@@ -57,6 +59,7 @@ function showFeature(delta=0){
   $('heroImg').src=mediaPath(c.image);
   $('feature').dataset.hero=c.id;
   $('featureLabel').textContent=t('GPT-6.3 Astra 精选','GPT-6.3 Astra picks');
+  $('heroImg').alt=c.title[lang];
   $('featureName').textContent=c.title[lang];
   $('featureLine').textContent=c.intro[lang];
   $('featureOpen').innerHTML=t('查看提示词','View prompt')+icon('next');
@@ -87,7 +90,7 @@ function header(){
   document.documentElement.lang=lang?'en':'zh-CN';
   $('brandText').textContent=t('提示词库','Prompts');
   $('heading').textContent=t('GPT-6.3 Astra 3D 案例','GPT-6.3 Astra 3D Gallery');
-  document.title=$('heading').textContent+' · Astra '+$('brandText').textContent;
+  document.title=deployed?t('GPT-6.3 Astra 3D 提示词库｜24 个游戏、场景与动画案例','GPT-6.3 Astra 3D Gallery | 24 bilingual prompts'):$('heading').textContent+' · Astra '+$('brandText').textContent;
   $('date').textContent=t('更新于 2026 年 12 月 12 日','Updated Dec 12, 2026');
   $('langBtn').innerHTML=icon('lang')+t('中文','EN')+icon('down');
   $('langBtn').setAttribute('aria-label',t('切换语言','Language'));
@@ -124,7 +127,7 @@ function card(c,i){
     </div>
     <div class="description">
       <div class="title-bar">
-        <h3><button class="open" aria-label="${t('查看提示词','View prompt')} · ${name}">${name}</button></h3>
+        <h3><a class="open" href="${caseURL(c)}" aria-label="${t('查看提示词','View prompt')} · ${name}">${name}</a></h3>
         <div class="quick">
           <button class="icon-btn duplicate" aria-label="${copyText} · ${name}" data-tip="${copyText}">${icon('copy')}</button>
           <button class="icon-btn fav" aria-label="${favText} · ${name}" data-tip="${favText}" aria-pressed="${saved}">${icon('bookmark')}</button>
@@ -154,6 +157,7 @@ function refresh(){
     el.innerHTML='<span class="wide-cat">'+base+'</span><span class="compact-cat">'+short+'</span>'+(isCurrent?' '+n:'');
   });
   $('count').textContent=onlySaved?t('已收藏 '+n+' 个案例',n+' saved'):t('共 '+n+' 个案例',n+(n===1?' project':' projects'));
+  list.classList.remove('static-gallery');
   list.classList.toggle('rows',mode==='rows');
   list.innerHTML=results.map(card).join('');
   $('blank').hidden=n!==0;
@@ -247,6 +251,10 @@ function renderDetail(){
   const c=active, official=!!c.quote, n=navigable.indexOf(c);
   $('position').textContent=(n+1)+' / '+navigable.length;
   $('prev').disabled=$('next').disabled=navigable.length<2;
+  if(deployed){
+    document.title=c.title[lang]+t('｜GPT-6.3 Astra 中英文提示词',' | GPT-6.3 Astra prompts');
+    document.querySelector('link[rel="canonical"]').href=caseURL(c);
+  }
   $('caseTitle').textContent=c.title[lang];
   $('caseIntro').textContent=c.intro[lang];
   $('author').textContent=c.author;
@@ -271,29 +279,34 @@ function openDetail(c,writeHash=true){
   navigable=results.includes(c)?results.slice():CASES.slice();
   promptLang=lang;active=c;
   if(!dialog.open)dialog.showModal();
-  if(writeHash)history.pushState({detail:true},'','#'+c.id);
+  if(writeHash)history.pushState({detail:true},'',caseURL(c));
   renderDetail();
 }
 function step(d){
   if(!dialog.open||navigable.length<2)return;
   active=navigable[(navigable.indexOf(active)+d+navigable.length)%navigable.length];
-  history.replaceState(history.state,'','#'+active.id);
+  history.replaceState(history.state,'',caseURL(active));
   renderDetail();
 }
 function finishDetail(){
   if(!dialog.open)return;
   const video=$('clip');video.pause();video.removeAttribute('src');video.load();
   dialog.close();hideNotices();
+  if(deployed){
+    document.title=t('GPT-6.3 Astra 3D 提示词库｜24 个游戏、场景与动画案例','GPT-6.3 Astra 3D Gallery | 24 bilingual prompts');
+    document.querySelector('link[rel="canonical"]').href='/astra/';
+  }
   if(onlySaved)refresh();
   if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
   active=null;
 }
 function closeDetail(){
   if(history.state?.detail){history.back();return}
-  history.replaceState(null,'',location.href.split('#')[0]);finishDetail();
+  history.replaceState(null,'',deployed?'/astra/':location.href.split('#')[0]);finishDetail();
 }
 function readHash(){
-  const item=CASES.find(c=>c.id===location.hash.slice(1));
+  const id=location.hash.slice(1)||(deployed?location.pathname.split('/')[2]:'');
+  const item=CASES.find(c=>c.id===id);
   if(item)openDetail(item,false);else finishDetail();
 }
 function reset(){
@@ -337,7 +350,11 @@ $('layouts').onclick=e=>{
 };
 list.onclick=e=>{
   const work=e.target.closest('.work');
-  if(!work||e.target.closest('a'))return;
+  if(!work||e.target.closest('.visit'))return;
+  if(e.target.closest('.open')){
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+  }
   const c=CASES.find(item=>item.id===work.dataset.id);
   if(e.target.closest('.fav'))toggleSave(c,e.target.closest('.fav'));
   else if(e.target.closest('.duplicate'))copyPrompt(c,lang);
@@ -354,7 +371,7 @@ dialog.onclick=e=>{
   const box=dialog.getBoundingClientRect();
   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeDetail();
 };
-window.addEventListener('hashchange',readHash);
+window.addEventListener(deployed?'popstate':'hashchange',readHash);
 document.addEventListener('keydown',e=>{
   if(e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
   if(dialog.open){
