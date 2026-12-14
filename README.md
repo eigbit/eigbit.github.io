@@ -12,6 +12,7 @@
 | [`/bonus-tax/`](./bonus-tax/) | **年终奖个税智能筹划与拆分测算器** | 财税工具 | [https://eigbit.github.io/bonus-tax/](https://eigbit.github.io/bonus-tax/) | 依据财政部税务总局2023年第30号公告，内置北上深2026最新社平三倍封顶标准，全局对比「单独计税」「并入综合所得」「临界点拆分+混入工资」三大方案，精准避开6大跳档盲区。 |
 | [`/curtain-model/`](./curtain-model/) | **小学数学「拉窗帘模型」交互实验室** | 数学教育 | [https://eigbit.github.io/curtain-model/](https://eigbit.github.io/curtain-model/) | 面向小学高年级几何「等积变形（同底等高）」的可视化教学页面。支持平行轨道顶点拖拽、实时面积验算、四大必考母题（并列正方形、45°对角线、梯形蝴蝶、方格斜率轨）动态拆解与三关互动测评。 |
 | [`/jiangnan-papercraft/`](./jiangnan-papercraft/) | **江南水乡 · 立体纸雕** | 创意可视化 | [https://eigbit.github.io/jiangnan-papercraft/](https://eigbit.github.io/jiangnan-papercraft/) | 浏览器实时渲染的 30 秒立体书短片：白墙黑瓦沿河排开、乌篷船穿过石拱桥洞、傍晚红灯笼依次亮起；支持播放控制、进度拖动、章节跳转与配乐。基于 three.js 与 papercraft 立体书套件。 |
+| [`/games/`](./games/) | **口袋游戏厅** | 游戏首页 | [进入游戏厅](https://eigbit.github.io/games/) | 四款 3D 小游戏的共同入口，支持实机预览、随机开玩和查看当前浏览器的存档进度。 |
 | [`/penguin-off-duty/`](./penguin-off-duty/) | **企鹅下班了！** | 互动小游戏 | [开始游戏](https://eigbit.github.io/penguin-off-duty/) | 拖动蓄力，让小企鹅在冰面上滑行、收集金鱼并回家。共 12 关，含反弹、装扮和最佳成绩。 |
 | [`/paws-off/`](./paws-off/) | **猫猫别推了！** | 互动小游戏 | [开始游戏](https://eigbit.github.io/paws-off/) | 拍毛线球，把玩具推下桌，保护拿铁和花盆。含 16 关、6 只猫咪、瞄准预览、撤回和五爪玩具箱。 |
 | [`/3am-bakery/`](./3am-bakery/) | **凌晨三点的面包店** | 互动小游戏 | [开始游戏](https://eigbit.github.io/3am-bakery/) | 借烤面包机弹射，在黄油上滑行，躲开擀面杖，钻进笑脸纸袋。共 12 关，收集 36 枚金麦穗，解锁 4 款装扮和连跳挑战。 |
@@ -40,6 +41,13 @@ eigbit.github.io/
 │   ├── index.html
 │   ├── scene.js
 │   └── ...
+├── games/                  # 口袋游戏厅
+│   ├── index.html
+│   ├── style.css
+│   ├── hall.js
+│   ├── icon.png
+│   ├── cover.jpg
+│   └── assets/
 ├── penguin-off-duty/       # 子应用：企鹅下班了！
 │   ├── index.html
 │   └── cover.jpg
@@ -144,6 +152,7 @@ python3 -m http.server 8080
 # http://localhost:8080/bonus-tax/
 # http://localhost:8080/curtain-model/
 # http://localhost:8080/jiangnan-papercraft/
+# http://localhost:8080/games/
 # http://localhost:8080/penguin-off-duty/
 # http://localhost:8080/paws-off/
 # http://localhost:8080/3am-bakery/

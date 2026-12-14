@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 198 66" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<title>eigbit</title>
+<path d="M8 24l34-7v32L5 55l9-18zM190 24l-34-7v32l37 6-9-18z" fill="#fc6b57" stroke="#203c6b" stroke-width="4"/>
+<path d="M27 42l16 7V33M171 42l-16 7V33" fill="#c13a44" stroke="#203c6b" stroke-width="4"/>
+<path d="M26 18Q25 9 36 8Q98-1 162 8Q173 9 172 18l-2 23Q169 47 160 46Q99 39 38 46Q29 47 28 41Z" fill="#ed4740" stroke="#203c6b" stroke-width="4"/>
+<path d="M29 16Q29 10 37 10Q96 2 161 10Q169 11 169 17l-2 17Q166 40 160 39Q100 32 38 39Q32 39 31 34Z" fill="#ff6855"/>
+<path d="M34 14l11-1M160 13l3 .4" stroke="#ffb785" stroke-width="3.7"/>
+<g stroke="#fffdf1" stroke-width="5.1">
+<path d="M52 27l14-2q-2-9-11-5c-9 6-2 20 10 12M74 19l1 13M73.7 12.5h.1"/>
+<path d="M96 17v13c.5 10-5 12-13 10M96 22a7.5 7.5 0 1 0 0 1"/>
+<path d="M105 10v21M105 23a7.4 7.4 0 1 0 .1-.5M128 18l-1 14M128.5 11.6h.1M142 14l-1.4 14q-.2 6 6 5.6M136 20l13 1"/>
+</g>
+</svg>

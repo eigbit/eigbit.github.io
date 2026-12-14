@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#69cffa">
+  <title>口袋游戏厅 · eigbit 的 3D 小游戏</title>
+  <meta name="description" content="来口袋游戏厅，陪小企鹅滑回家、帮猫猫拍玩具、帮小吐司找到纸袋，或是种满一颗小小星球。四款轻松的 3D 小游戏，手机和电脑打开就能玩。">
+  <link rel="canonical" href="https://eigbit.github.io/games/">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="eigbit">
+  <meta property="og:title" content="口袋游戏厅 · eigbit">
+  <meta property="og:description" content="企鹅下班了！　猫猫别推了！　凌晨三点的面包店　我的小小星球">
+  <meta property="og:url" content="https://eigbit.github.io/games/">
+  <meta property="og:image" content="https://eigbit.github.io/games/cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="小满、蛋挞、小吐司和小小星球的云端游戏厅">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="hall.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M5 4.3C5 2 7.3.9 9.3 2l12 7.4a3 3 0 0 1 0 5.2L9.3 22C7.3 23.2 5 22 5 19.7Z"/>
+    </symbol>
+    <symbol id="video" viewBox="0 0 24 24">
+      <g stroke="currentColor" stroke-linejoin="round" stroke-width="2.5" fill="none">
+        <rect x="2" y="5" width="13.2" height="14" rx="3.7"/>
+        <path d="m15.2 10 5.4-3a1 1 0 0 1 1.5 1v8a1 1 0 0 1-1.5 1l-5.4-3Z"/>
+      </g>
+    </symbol>
+    <symbol id="save" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M4 3h12l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2Z"/>
+        <path d="M7 3v6h8V3M7 21v-7h10v7"/>
+      </g>
+    </symbol>
+    <symbol id="shine" viewBox="0 0 24 30">
+      <path d="M11 2q1-4 2 0c1.7 8 2.5 9 9 11.6q3 1.3 0 2.7C15.5 19 15 20 13 28q-1 4-2 0C9.4 20 8 19 2 16.3q-3-1.3 0-2.7C8.4 11 9 10 11 2Z" fill="currentColor"/>
+    </symbol>
+  </svg>
+  <header class="sky">
+    <div class="panorama" aria-hidden="true">
+      <img class="drift wisp1" src="assets/bubble.webp" alt="">
+      <img class="drift wisp2" src="assets/bubble.webp" alt="">
+      <img class="drift wisp3" src="assets/bubble.webp" alt="">
+      <img class="drift wisp4" src="assets/bubble.webp" alt="">
+      <svg class="loops" viewBox="0 0 1440 400" preserveAspectRatio="none" fill="none">
+        <path d="M-5 220Q44 190 31 139T19 72Q41 24 104 62 M1215 241Q1340 305 1404 209C1431 161 1393 132 1378 152C1357 188 1446 196 1469 115" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-dasharray="8 11"/>
+      </svg>
+      <img class="earth" src="assets/planet-hero.webp" alt="">
+      <img class="bread" src="assets/toast-hero.webp" alt="">
+      <img class="kitten" src="assets/paws-hero.webp" fetchpriority="high" alt="">
+      <img class="cloud left" src="assets/clouds.webp" alt="">
+      <img class="cloud right" src="assets/clouds.webp" alt="">
+      <div class="mist"></div>
+      <div class="landing"></div>
+      <img class="bird" src="assets/floe-hero.webp" fetchpriority="high" alt="">
+      <img class="toy s1" src="assets/star.webp" alt="">
+      <img class="toy s2" src="assets/star.webp" alt="">
+      <img class="toy s3" src="assets/star.webp" alt="">
+      <img class="toy s4" src="assets/star.webp" alt="">
+      <svg class="spark b1"><use href="#shine"/></svg><svg class="spark b2"><use href="#shine"/></svg>
+      <svg class="spark b3"><use href="#shine"/></svg><svg class="spark b4"><use href="#shine"/></svg>
+      <svg class="spark b5"><use href="#shine"/></svg><svg class="spark b6"><use href="#shine"/></svg>
+      <svg class="spark b7"><use href="#shine"/></svg><svg class="spark b8"><use href="#shine"/></svg>
+    </div>
+    <div class="marquee">
+      <h1>
+        <img class="pennant" src="assets/eigbit.svg" alt="eigbit" width="198" height="66">
+        <img class="sign" src="assets/sign.svg" alt="口袋游戏厅" width="582" height="163" fetchpriority="high">
+      </h1>
+      <button class="shuffle" type="button" hidden>
+        <img src="assets/dice.webp" alt="" width="48" height="48">
+        随机玩一个
+      </button>
+      <span class="sr-only" role="status" id="choice"></span>
+    </div>
+  </header>
+  <main class="rack" aria-label="挑一款游戏">
+    <article class="game floe" data-game="floe" data-guide="往想去的反方向拖动，松手让小满滑出去。捡起金鱼，滑进小木屋前的金圈就到家啦。">
+      <a class="launch" href="https://eigbit.github.io/penguin-off-duty/">
+        <div class="cover"><img src="assets/floe.webp" width="920" height="736" alt="">
+          <span class="save" hidden><svg aria-hidden="true"><use href="#save"/></svg><span></span></span>
+        </div>
+        <h2>企鹅下班了！</h2>
+        <p>滑过冰湾，捡着金鱼回家</p>
+        <span class="start"><svg aria-hidden="true"><use href="#play"/></svg><span>开始游戏</span></span>
+      </a>
+      <a class="preview" href="assets/floe.mp4" aria-label="预览《企鹅下班了！》"><svg aria-hidden="true"><use href="#video"/></svg>预览</a>
+    </article>
+    <article class="game paws" data-game="paws" data-guide="点一下玩具，蛋挞就会朝它拍出毛线球。让玩具掉下桌，给花盆和拿铁留条活路。">
+      <a class="launch" href="https://eigbit.github.io/paws-off/">
+        <div class="cover"><img src="assets/paws.webp" width="920" height="736" alt="">
+          <span class="save" hidden><svg aria-hidden="true"><use href="#save"/></svg><span></span></span>
+        </div>
+        <h2>猫猫别推了！</h2>
+        <p>拍飞小黄鸭，别碰倒拿铁</p>
+        <span class="start"><svg aria-hidden="true"><use href="#play"/></svg><span>开始游戏</span></span>
+      </a>
+      <a class="preview" href="assets/paws.mp4" aria-label="预览《猫猫别推了！》"><svg aria-hidden="true"><use href="#video"/></svg>预览</a>
+    </article>
+    <article class="game toast" data-game="toast" data-guide="方向键移动，空格跳跃。手机上用左手拖摇杆，右手点跳跃。踩面包机弹起，沿黄油滑行，绕过师傅，钻进面包袋。">
+      <a class="launch" href="https://eigbit.github.io/3am-bakery/">
+        <div class="cover"><img src="assets/toast.webp" width="920" height="736" alt="">
+          <span class="save" hidden><svg aria-hidden="true"><use href="#save"/></svg><span></span></span>
+        </div>
+        <h2>凌晨三点的面包店</h2>
+        <p>躲开师傅，蹦进面包袋</p>
+        <span class="start"><svg aria-hidden="true"><use href="#play"/></svg><span>开始游戏</span></span>
+      </a>
+      <a class="preview" href="assets/toast.mp4" aria-label="预览《凌晨三点的面包店》"><svg aria-hidden="true"><use href="#video"/></svg>预览</a>
+    </article>
+    <article class="game planet" data-game="planet" data-guide="拖动星球就能转个面。选好树木、房子或小动物，再点一块草地放下。没有输赢，慢慢造一座喜欢的家园。">
+      <a class="launch" href="https://eigbit.github.io/my-little-planet/">
+        <div class="cover"><img src="assets/planet.webp" width="920" height="736" alt="">
+          <span class="save" hidden><svg aria-hidden="true"><use href="#save"/></svg><span></span></span>
+        </div>
+        <h2>我的小小星球</h2>
+        <p>种树盖房，和小动物作伴</p>
+        <span class="start"><svg aria-hidden="true"><use href="#play"/></svg><span>开始游戏</span></span>
+      </a>
+      <a class="preview" href="assets/planet.mp4" aria-label="预览《我的小小星球》"><svg aria-hidden="true"><use href="#video"/></svg>预览</a>
+    </article>
+  </main>
+  <footer><svg aria-hidden="true"><use href="#save"/></svg><span id="notice">游戏进度保存在当前浏览器</span></footer>
+  <dialog id="cinema" aria-labelledby="film-title" aria-describedby="guide">
+    <div class="film">
+      <header>
+        <h2 id="film-title"></h2>
+        <button type="button" class="close" aria-label="关闭预览" autofocus>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+        </button>
+      </header>
+      <div class="screen">
+        <video controls playsinline muted loop preload="none" aria-label="实机演示"></video>
+        <p class="failed" hidden>预览暂时无法播放，可以直接进入游戏。</p>
+      </div>
+      <div class="below">
+        <p id="guide"></p>
+        <a class="start"><svg aria-hidden="true"><use href="#play"/></svg><span>开始游戏</span></a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
