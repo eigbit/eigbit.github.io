@@ -88,7 +88,78 @@
   shuffle.addEventListener('click',draw)
   document.querySelector('.rack').addEventListener('click',reset)
   document.addEventListener('keydown', event => { if (event.key === 'Escape') reset() })
+  const filmAudio = dialog.querySelector('#filmAudio')
+  const apple = /iPad|iPod|iPhone/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  let userMuted = false, fallbackMuted = false, generation = 0, previous = null
+  function mediaSession(want) {
+    if (!apple) return
+    try {
+      const a = navigator.audioSession
+      if (!a) return
+      if (want && (a.type === 'auto' || a.type === 'ambient')) {
+        previous = a.type
+        a.type = 'playback'
+      } else if (!want && previous !== null) {
+        if (a.type === 'playback') a.type = previous
+        previous = null
+      }
+    } catch {}
+  }
+  function filmLabel() {
+    const start = player.paused && !player.currentTime && !player.muted
+    const label = player.muted ? '打开声音' : start ? '有声播放' : '静音'
+    filmAudio.querySelector('span').textContent = label
+    filmAudio.setAttribute('aria-label',label === '静音' ? '预览静音' : label)
+    filmAudio.classList.toggle('enable',player.muted || start)
+  }
+  function startFilm(muted) {
+    const id = ++generation
+    fallbackMuted = false
+    player.muted = muted
+    mediaSession(!muted)
+    // Call play inside the tap, before awaiting metadata. Some in-app WebViews
+    // still require a second tap for sound; keep the picture available meanwhile.
+    const denied = error => {
+      if (generation !== id || !dialog.open || document.hidden || error?.name === 'AbortError') return
+      mediaSession(false)
+      if (!muted && !player.error) {
+        fallbackMuted = true
+        player.muted = true
+        player.play()?.catch(filmLabel)
+      }
+      filmLabel()
+    }
+    try { player.play()?.catch(denied) } catch (e) { denied(e) }
+    filmLabel()
+  }
+  filmAudio.addEventListener('click',() => {
+    if (player.muted || (player.paused && !player.currentTime)) {
+      userMuted = false
+      startFilm(false)
+    } else {
+      generation++
+      userMuted = true
+      player.muted = true
+      mediaSession(false)
+      filmLabel()
+    }
+  })
+  player.addEventListener('volumechange',() => {
+    if (!dialog.open) return
+    if (!player.muted) fallbackMuted = false
+    if (!fallbackMuted) userMuted = player.muted
+    mediaSession(!player.muted && !player.paused)
+    filmLabel()
+  })
+  for (const type of ['play','playing','pause','ended']) {
+    player.addEventListener(type,() => {
+      mediaSession(dialog.open && !document.hidden && !player.muted && !player.paused)
+      filmLabel()
+    })
+  }
   function stop() {
+    generation++
+    mediaSession(false)
     player.pause()
     if (player.hasAttribute('src')) {
       player.removeAttribute('src')
@@ -108,12 +179,15 @@
     launch.querySelector('span').textContent = card.querySelector('.start span').textContent
     fallback.hidden = true
     player.setAttribute('aria-label',name + '实机预览')
-    player.muted = true
+    fallbackMuted = false
+    player.muted = userMuted
     player.loop = !reduce.matches
     player.src = link.href
     player.preload = 'metadata'
     dialog.showModal()
-    if (!reduce.matches) player.play().catch(() => {})
+    filmAudio.hidden = false
+    if (reduce.matches) filmLabel()
+    else startFilm(userMuted)
   }
   if (typeof dialog.showModal === 'function') {
     for (const link of document.querySelectorAll('.preview')) {
@@ -126,7 +200,11 @@
     dialog.addEventListener('click',e => { if (outside && e.target === dialog) dialog.close() })
     dialog.addEventListener('close',() => { if (!dialog.open) stop() })
     player.addEventListener('error',() => {
-      if (dialog.open && player.hasAttribute('src') && player.error) fallback.hidden = false
+      if (dialog.open && player.hasAttribute('src') && player.error) {
+        mediaSession(false)
+        filmAudio.hidden = true
+        fallback.hidden = false
+      }
     })
   }
   window.addEventListener('pagehide',() => {
@@ -137,7 +215,7 @@
   window.addEventListener('pageshow',() => {reset(); refresh()})
   window.addEventListener('storage',e => {if (!e.key || Object.values(keys).includes(e.key)) refresh()})
   document.addEventListener('visibilitychange',() => {
-    if (document.hidden) { player.pause(); reset() }
+    if (document.hidden) { generation++; player.pause(); mediaSession(false); reset() }
     else refresh()
   })
   refresh()

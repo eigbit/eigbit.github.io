@@ -20,8 +20,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="奶盖、小满、蛋挞、小吐司和小小星球的云端游戏厅">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script defer src="hall.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="hall.js?v=6"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
@@ -144,12 +144,20 @@
     <div class="film">
       <header>
         <h2 id="film-title"></h2>
+        <button type="button" id="filmAudio" aria-label="预览静音">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+            <path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/>
+            <path class="waves" d="M16 8q3.5 4 0 8M19 5q6 7 0 14"/>
+            <path class="muted" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+          <span>静音</span>
+        </button>
         <button type="button" class="close" aria-label="关闭预览" autofocus>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
         </button>
       </header>
       <div class="screen">
-        <video controls playsinline muted loop preload="none" aria-label="实机演示"></video>
+        <video controls playsinline webkit-playsinline x5-playsinline loop preload="none" aria-label="实机演示"></video>
         <p class="failed" hidden>预览暂时无法播放，可以直接进入游戏。</p>
       </div>
       <div class="below">
