@@ -66,9 +66,10 @@
     }
     prompt.textContent = unavailable ? '当前浏览器限制了存档访问' : normal
   }
-  let timer
+  let timer, pendingAudio
   function reset() {
     window.clearTimeout(timer)
+    if (pendingAudio) { endSound(pendingAudio); pendingAudio = null }
     timer = null
     shuffle.classList.remove('rolling')
     result.textContent = ''
@@ -77,7 +78,13 @@
   function draw() {
     if (timer) return
     const winner = cards[Math.floor(Math.random() * cards.length)]
-    const open = () => location.assign(winner.querySelector('.launch').href)
+    pendingAudio = beginSound(winner)
+    const open = () => {
+      const audio = pendingAudio
+      pendingAudio = null
+      reset()
+      showGame(winner,audio)
+    }
     if (reduce.matches) return open()
     shuffle.classList.add('rolling')
     result.textContent = '抽到了' + winner.querySelector('h2').textContent
@@ -105,6 +112,140 @@
       }
     } catch {}
   }
+  // iOS can discard the start gesture on a full page navigation. Start the
+  // audio device in that gesture and keep it alive for the same-origin game.
+  // A direct link, modified click or reload always works independently.
+  if (apple) {
+    for (const icon of document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]')) {
+      // Keep icons relative to the hall when the visible URL changes.
+      icon.setAttribute('href',new URL(icon.getAttribute('href'),document.baseURI).href)
+    }
+  }
+  const homeTitle = document.title
+  const homeURL = document.querySelector('link[rel=canonical]')
+  const hallURL = homeURL.href
+  const homeTheme = document.querySelector('meta[name=theme-color]')
+  const skyColor = homeTheme.content
+  const shelf = [...document.querySelectorAll('body > header, body > main, body > footer')]
+  let screen = null
+  function canEmbed(card) {
+    return apple && window === window.top && location.protocol.startsWith('http') &&
+      card.querySelector('.launch').origin === location.origin && !!history.pushState
+  }
+  function beginSound(card) {
+    if (!canEmbed(card)) return null
+    try {
+      const value = localStorage.getItem(keys[card.dataset.game])
+      const save = value && value.length < 1000000 && JSON.parse(value)
+      if (save?.mute === true || save?.muted === true) return null
+    } catch {}
+    let ctx
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext
+      if (!Audio) return null
+      mediaSession(true)
+      ctx = new Audio()
+      ctx.resume()?.catch(() => {})
+      const start = ctx.createBufferSource()
+      start.buffer = ctx.createBuffer(1,1,ctx.sampleRate)
+      start.connect(ctx.destination)
+      start.onended = () => start.disconnect()
+      start.start()
+      return ctx
+    } catch {
+      endSound(ctx)
+      return null
+    }
+  }
+  function endSound(ctx) {
+    try { if (ctx && ctx.state !== 'closed') ctx.close()?.catch(() => {}) } catch {}
+    mediaSession(false)
+  }
+  function leaveGame() {
+    if (!screen) return
+    const { pane, audio, focus } = screen
+    screen = null
+    pane.remove()
+    endSound(audio)
+    document.documentElement.classList.remove('in-game')
+    for (const block of shelf) block.inert = false
+    homeTheme.content = skyColor
+    document.title = homeTitle
+    homeURL.href = hallURL
+    refresh()
+    focus?.focus({preventScroll:true})
+  }
+  function showGame(card, audio, forward = false) {
+    const link = card.querySelector('.launch')
+    const url = link.href
+    if (!canEmbed(card)) { location.assign(url); return }
+    const name = card.querySelector('h2').textContent
+    if (!forward) {
+      try { history.pushState({ eigbitGame:card.dataset.game },'',url) }
+      catch { endSound(audio); location.assign(url); return }
+    }
+    const pane = document.createElement('div')
+    pane.className = 'game-screen'
+    const loading = document.createElement('span')
+    loading.setAttribute('role','status')
+    loading.textContent = '正在打开《' + name + '》'
+    const frame = document.createElement('iframe')
+    frame.title = name
+    frame.allow = 'autoplay; fullscreen'
+    const source = new URL(url)
+    source.searchParams.set('v','7')
+    frame.src = source.href
+    frame.style.visibility = 'hidden'
+    screen = {pane, audio, focus:link}
+    let available = audio
+    frame.eigbitSound = {
+      take() {
+        const ctx = available
+        available = null
+        return ctx && ctx.state !== 'closed' ? ctx : null
+      },
+      playback(on) {
+        if (screen?.pane === pane) mediaSession(on)
+      }
+    }
+    frame.addEventListener('load',() => {
+      if (screen?.pane !== pane) return
+      const doc = frame.contentDocument
+      if (!doc?.querySelector('canvas')) {
+        leaveGame()
+        location.replace(url)
+        return
+      }
+      const theme = doc.querySelector('meta[name=theme-color]')?.content || skyColor
+      homeTheme.content = theme
+      pane.style.backgroundColor = theme
+      frame.style.visibility = 'visible'
+      loading.remove()
+      frame.focus({preventScroll:true})
+    })
+    pane.append(loading,frame)
+    for (const block of shelf) block.inert = true
+    document.title = name
+    homeURL.href = url
+    document.documentElement.classList.add('in-game')
+    document.body.append(pane)
+  }
+  document.addEventListener('click',event => {
+    if (!apple || screen || !event.isTrusted || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.shiftKey || event.altKey || event.ctrlKey) return
+    const link = event.target.closest('a.launch, #cinema a.start')
+    if (!link || link.target || link.hasAttribute('download')) return
+    const card = cards.find(item => item.querySelector('.launch').href === link.href)
+    if (!card || !canEmbed(card)) return
+    event.preventDefault()
+    if (dialog.open) { dialog.close(); stop() }
+    showGame(card,beginSound(card))
+  })
+  window.addEventListener('popstate',event => {
+    leaveGame()
+    const card = cards.find(item => item.dataset.game === event.state?.eigbitGame)
+    if (card && card.querySelector('.launch').href === location.href) showGame(card,null,true)
+  })
   function filmLabel() {
     const start = player.paused && !player.currentTime && !player.muted
     const label = player.muted ? '打开声音' : start ? '有声播放' : '静音'
@@ -112,26 +253,43 @@
     filmAudio.setAttribute('aria-label',label === '静音' ? '预览静音' : label)
     filmAudio.classList.toggle('enable',player.muted || start)
   }
-  function startFilm(muted) {
+  function startFilm(muted, retryWhenReady = true) {
     const id = ++generation
     fallbackMuted = false
     player.muted = muted
     mediaSession(!muted)
-    // Call play inside the tap, before awaiting metadata. Some in-app WebViews
-    // still require a second tap for sound; keep the picture available meanwhile.
+    const current = () => generation === id && dialog.open && !document.hidden
     const denied = error => {
-      if (generation !== id || !dialog.open || document.hidden || error?.name === 'AbortError') return
+      if (!current() || error?.name === 'AbortError') return
       mediaSession(false)
       if (!muted && !player.error) {
         fallbackMuted = true
         player.muted = true
-        player.play()?.catch(filmLabel)
+        // Keep the picture moving. Once the first frame is playing, retry
+        // sound once at that position. Never undo a player's mute choice.
+        try {
+          player.play()?.then(() => {
+            if (retryWhenReady && current() && fallbackMuted && !userMuted && !player.paused) {
+              startFilm(false,false)
+            }
+          }).catch(filmLabel)
+        } catch {}
       }
       filmLabel()
     }
+    // Call play in the original preview tap, before awaiting metadata.
     try { player.play()?.catch(denied) } catch (e) { denied(e) }
     filmLabel()
   }
+  function resumeFilmSound() {
+    if (dialog.open && !document.hidden && fallbackMuted && !userMuted && !player.paused) {
+      startFilm(false,false)
+    }
+  }
+  document.addEventListener('WeixinJSBridgeReady',resumeFilmSound)
+  dialog.querySelector('.film').addEventListener('touchend',event => {
+    if (event.isTrusted && !event.target.closest('a,button')) resumeFilmSound()
+  },{passive:true})
   filmAudio.addEventListener('click',() => {
     if (player.muted || (player.paused && !player.currentTime)) {
       userMuted = false
@@ -153,7 +311,8 @@
   })
   for (const type of ['play','playing','pause','ended']) {
     player.addEventListener(type,() => {
-      mediaSession(dialog.open && !document.hidden && !player.muted && !player.paused)
+      if (!dialog.open) return
+      mediaSession(!document.hidden && !player.muted && !player.paused)
       filmLabel()
     })
   }
@@ -198,7 +357,7 @@
     let outside = false
     dialog.addEventListener('pointerdown',e => { outside = e.target === dialog })
     dialog.addEventListener('click',e => { if (outside && e.target === dialog) dialog.close() })
-    dialog.addEventListener('close',() => { if (!dialog.open) stop() })
+    dialog.addEventListener('close',() => { if (!dialog.open && player.hasAttribute('src')) stop() })
     player.addEventListener('error',() => {
       if (dialog.open && player.hasAttribute('src') && player.error) {
         mediaSession(false)
