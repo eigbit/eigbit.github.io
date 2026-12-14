@@ -391,4 +391,8 @@ html.in-game{overflow:hidden;overscroll-behavior:none}
   background:var(--sky);color:var(--ink);font-weight:800;overscroll-behavior:none
 }
 .game-screen > *{grid-area:1/1}
+.opening{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;align-items:center;max-width:90vw}
+.opening > span{grid-column:1/-1}
+.opening > button{background:#fffdf5;min-height:44px;border:2px solid currentColor;border-radius:22px;box-shadow:0 3px #18386466;font-size:15px;font-weight:800;padding:8px 16px}
+.opening > button:first-of-type{background:#ffe880}
 .game-screen iframe{display:block;border:0;width:100%;height:100%;min-width:0;min-height:0}

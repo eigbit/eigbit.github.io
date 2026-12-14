@@ -158,12 +158,19 @@
     }
   }
   function endSound(ctx) {
-    try { if (ctx && ctx.state !== 'closed') ctx.close()?.catch(() => {}) } catch {}
+    // On WebKit a cancelled dice roll can race the initial resume. Closing
+    // before the first audio frame leaves the device in the running state.
+    function close() {
+      try { if (ctx && ctx.state !== 'closed') ctx.close()?.catch(() => {}) } catch {}
+    }
+    if (ctx && ctx.currentTime === 0) setTimeout(close,120)
+    else close()
     mediaSession(false)
   }
   function leaveGame() {
     if (!screen) return
     const { pane, audio, focus } = screen
+    clearTimeout(screen.timer)
     screen = null
     pane.remove()
     endSound(audio)
@@ -188,17 +195,43 @@
     pane.className = 'game-screen'
     const loading = document.createElement('span')
     loading.setAttribute('role','status')
-    loading.textContent = '正在打开《' + name + '》'
+    const caption = document.createElement('span')
+    const retry = document.createElement('button')
+    const back = document.createElement('button')
+    retry.type = back.type = 'button'
+    retry.textContent = '重新连接'
+    back.textContent = '回游戏厅'
+    retry.hidden = back.hidden = true
+    loading.className = 'opening'
+    caption.textContent = '正在打开《' + name + '》'
+    loading.append(caption,retry,back)
     const frame = document.createElement('iframe')
     frame.title = name
     frame.allow = 'autoplay; fullscreen'
     const source = new URL(url)
-    source.searchParams.set('v','7')
+    source.searchParams.set('v','8')
     frame.src = source.href
     frame.style.visibility = 'hidden'
     screen = {pane, audio, focus:link}
     let available = audio
+    function delay() {
+      if (screen?.pane !== pane || !loading.isConnected) return
+      caption.textContent = '连接较慢，可以再试一次'
+      retry.hidden = back.hidden = false
+    }
+    retry.onclick = () => {
+      clearTimeout(screen.timer)
+      retry.hidden = back.hidden = true
+      caption.textContent = '正在重新连接…'
+      source.searchParams.set('retry',Date.now())
+      screen.timer = setTimeout(delay,9000)
+      try { frame.contentWindow.location.replace(source.href) }
+      catch { frame.src = source.href }
+    }
+    back.onclick = () => history.back()
+    screen.timer = setTimeout(delay,9000)
     frame.eigbitSound = {
+      exit() { if (screen?.pane === pane) history.back() },
       take() {
         const ctx = available
         available = null
@@ -210,10 +243,10 @@
     }
     frame.addEventListener('load',() => {
       if (screen?.pane !== pane) return
+      clearTimeout(screen.timer)
       const doc = frame.contentDocument
       if (!doc?.querySelector('canvas')) {
-        leaveGame()
-        location.replace(url)
+        delay()
         return
       }
       const theme = doc.querySelector('meta[name=theme-color]')?.content || skyColor
