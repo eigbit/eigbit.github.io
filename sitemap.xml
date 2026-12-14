@@ -43,6 +43,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://eigbit.github.io/my-little-planet/</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://eigbit.github.io/pixel-cat/</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
