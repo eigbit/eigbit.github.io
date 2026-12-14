@@ -14,6 +14,7 @@
 | [`/jiangnan-papercraft/`](./jiangnan-papercraft/) | **江南水乡 · 立体纸雕** | 创意可视化 | [https://eigbit.github.io/jiangnan-papercraft/](https://eigbit.github.io/jiangnan-papercraft/) | 浏览器实时渲染的 30 秒立体书短片：白墙黑瓦沿河排开、乌篷船穿过石拱桥洞、傍晚红灯笼依次亮起；支持播放控制、进度拖动、章节跳转与配乐。基于 three.js 与 papercraft 立体书套件。 |
 | [`/penguin-off-duty/`](./penguin-off-duty/) | **企鹅下班了！** | 互动小游戏 | [开始游戏](https://eigbit.github.io/penguin-off-duty/) | 拖动蓄力，让小企鹅在冰面上滑行、收集金鱼并回家。共 12 关，含反弹、装扮和最佳成绩。 |
 | [`/paws-off/`](./paws-off/) | **猫猫别推了！** | 互动小游戏 | [开始游戏](https://eigbit.github.io/paws-off/) | 拍毛线球，把玩具推下桌，保护拿铁和花盆。含 16 关、6 只猫咪、瞄准预览、撤回和五爪玩具箱。 |
+| [`/3am-bakery/`](./3am-bakery/) | **凌晨三点的面包店** | 互动小游戏 | [开始游戏](https://eigbit.github.io/3am-bakery/) | 借烤面包机弹射，在黄油上滑行，躲开擀面杖，钻进笑脸纸袋。共 12 关，收集 36 枚金麦穗，解锁 4 款装扮和连跳挑战。 |
 | [`/pixel-cat/`](./pixel-cat/) | **像素养猫 · 会自己出门逛街的猫** | 互动小游戏 | [https://eigbit.github.io/pixel-cat/](https://eigbit.github.io/pixel-cat/) | three.js 实时渲染的 3D 养猫模拟：程序化建模的猫与家具、日夜光照与柔和阴影；解锁 12 个房间并自由摆放家具，猫有独立的需求与性格，会跳上家具跑酷、推倒花瓶、自己出门带回纪念品；含打工、猫展、繁育遗传、疾病传染、夜间监控回放与社区 TNR 小游戏。 |
 | [`/purr-room/`](./purr-room/) | **猫间 · 猫咪会客厅** | 互动小游戏 | [在线撸猫](https://eigbit.github.io/purr-room/) | 挑选猫咪品种与毛色，轻触额头、下巴、背部、前爪或尾巴，观察猫咪的动作。 |
 | [`/triangle/`](./triangle/) | **三角形三边关系探索器** | 数学教育 | [https://eigbit.github.io/triangle/](https://eigbit.github.io/triangle/) | 面向小学数学的三角形三边不等式（任意两边之和大于第三边）交互式画布探索工具，支持自由拖拽顶点实时校验三边关系。 |
@@ -42,6 +43,9 @@ eigbit.github.io/
 │   ├── index.html
 │   └── cover.jpg
 ├── paws-off/               # 子应用：猫猫别推了！
+│   ├── index.html
+│   └── cover.jpg
+├── 3am-bakery/             # 子应用：凌晨三点的面包店
 │   ├── index.html
 │   └── cover.jpg
 ├── pixel-cat/              # 子应用：像素养猫（three.js 3D 养成游戏）
@@ -138,6 +142,7 @@ python3 -m http.server 8080
 # http://localhost:8080/jiangnan-papercraft/
 # http://localhost:8080/penguin-off-duty/
 # http://localhost:8080/paws-off/
+# http://localhost:8080/3am-bakery/
 # http://localhost:8080/pixel-cat/
 # http://localhost:8080/triangle/
 ```
