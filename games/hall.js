@@ -11,14 +11,22 @@
   const prompt = document.querySelector('#notice')
   const normal = prompt.textContent
   const keys = {
+    momo: 'momo.nai-gai.v1',
     floe: 'bay.penguin.v1',
     paws: 'paws.danta.01',
     toast: 'bread.bakery03.v1',
     planet: 'my-tiny-planet.gardens.v1'
   }
+  const reactions = ['head','ear','cheek','nose','chin','back','belly','paw','tail','bell','purr','knead']
   const positive = (n,max) => Number.isInteger(n) && n > 0 && n <= max
   function progress(game, state) {
     if (!state || typeof state !== 'object') return ''
+    if (game === 'momo') {
+      if (state.version !== 1 || !Array.isArray(state.stamps)) return ''
+      const found = new Set(state.stamps)
+      const total = reactions.filter(k => found.has(k)).length
+      return total ? '摸摸册 ' + total + '/' + reactions.length : ''
+    }
     if (game === 'planet') {
       if (state.version !== 1 || !Array.isArray(state.worlds) || state.worlds.length !== 3 ||
           !Number.isInteger(state.active) || state.active < 0 || state.active > 2) return ''
@@ -39,7 +47,7 @@
     if (positive(state.level,count-1)) return '第 ' + (state.level+1) + ' 关'
     return ''
   }
-  // Read the four existing games' save slots. Never create, migrate or change them.
+  // Read the games' save slots. Never create, migrate or change them.
   function refresh() {
     let unavailable = false
     for (const card of cards) {

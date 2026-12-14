@@ -1,10 +1,10 @@
-/* A sky scene and one shelf of four game boxes. */
+/* A sky scene and one shelf of game boxes. */
 :root{
  color-scheme:light;
  --ink:#1c3763;--paper:#fffdf6;--sky:#69cffa;
  --stage:clamp(277px,min(29.5vw,42svh),440px);--gap:clamp(14px,1.42vw,24px);
  --line:3px;--inner:clamp(9px,.8vw,13px);--edge:clamp(19px,1.85vw,29px);
- --touch:clamp(40px,3.12vw,51px);--title:clamp(17.5px,1.75vw,27px);
+ --touch:clamp(40px,3.12vw,51px);--title:clamp(17px,1.59vw,26px);
  --copy:clamp(12.2px,1.05vw,16.5px);--cta:clamp(14px,1.13vw,18px);
  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
  -webkit-text-size-adjust:100%;
@@ -67,11 +67,12 @@ h1{width:100%;display:flex;flex-direction:column;align-items:center}
 .shuffle.rolling img{animation:dice .46s cubic-bezier(.35,.02,.19,1)}
 @keyframes dice{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-.55em) rotate(-145deg)}100%{transform:translateY(0) rotate(-360deg)}}
 
+.momo{--paint:#c5acff;--edge-color:#8754c5;--tint:#ece1ff;--shine:#e0ccff}
 .floe{--paint:#6eb9ff;--edge-color:#0062d1;--tint:#d1edff;--shine:#abe0ff}
 .paws{--paint:#ffb549;--edge-color:#d85e16;--tint:#ffe6c4;--shine:#ffde89}
 .toast{--paint:#ff8794;--edge-color:#ce3344;--tint:#ffdad7;--shine:#ffbdb5}
 .planet{--paint:#50dab0;--edge-color:#00957c;--tint:#c4f7e2;--shine:#87efc7}
-.rack{position:relative;display:grid;align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr));width:min(91.5%,1380px);margin:0 auto;gap:var(--gap)}
+.rack{position:relative;display:grid;align-items:stretch;grid-template-columns:repeat(5,minmax(0,1fr));width:min(94%,1600px);margin:0 auto;gap:var(--gap)}
 .game{--pad:calc(var(--inner) + .39vw);--preview:34%;position:relative;display:flex;flex-direction:column;min-width:0;
  border:var(--line) solid var(--ink);border-radius:var(--edge);background:linear-gradient(#fff 56%,var(--paper));
  box-shadow:inset 0 -7px var(--tint),0 4px var(--ink),0 11px #52462417,0 16px 28px -16px #5a4f3a36;
@@ -134,11 +135,12 @@ video:focus-visible {outline-offset:-5px;outline-color:#ffdf40}
 .film .start {padding:0 1.5em;font-size:16px;height:45px}
 @media(min-width:1781px){.panorama{mask-image:linear-gradient(90deg,transparent,black 7%,black 93%,transparent)}}
 @media(min-width:961px) and (max-width:1140px) {
-  :root {--stage:28vw;--line:2.5px;--gap:1.18vw;--title:1.83vw;--cta:1.41vw;--copy:1.22vw;--touch:3.94vw}
+  :root {--stage:28vw;--line:2.5px;--gap:1.18vw;--title:1.64vw;--cta:1.31vw;--copy:1.18vw;--touch:3.94vw}
   .rack {width:94%}
-  .game {--pad:12px}
+  .game {--pad:10px}
   .shuffle {height:45px}
-  .preview {gap:.22em}
+  .preview {gap:.15em}
+  .preview svg {display:none}
 }
 @media(max-width:960px), (max-width:1200px) and (orientation:portrait) {
   :root {
@@ -245,18 +247,18 @@ video:focus-visible {outline-offset:-5px;outline-color:#ffdf40}
 }
 
 @media(min-width:961px) and (orientation:landscape) and (max-height:820px) {
- .rack {width:min(91.5%,max(935px,161svh))}
+ .rack {width:min(94%,max(1056px,194svh),1600px)}
  .game .cover img {aspect-ratio:1.3125}
  .game h2 {margin-top:1vw}
  .game p {margin-bottom:1em}
  footer {padding:clamp(24px,3.6vh,30px) 10px 12px}
 }
 @media(min-width:560px) and (max-width:960px) and (max-height:570px) and (orientation:landscape) {
- :root {--stage:clamp(126px,35svh,189px);--line:2px;--gap:1.3vw;--edge:1.94vw;--inner:.7vw;--title:2.09vw;--copy:1.49vw;--touch:max(36px,4.7vw);--cta:max(11.5px,1.69vw)}
+ :root {--stage:clamp(126px,35svh,189px);--line:2px;--gap:1.3vw;--edge:1.94vw;--inner:.7vw;--title:1.73vw;--copy:1.37vw;--touch:max(36px,4.7vw);--cta:max(11.5px,1.49vw)}
  .marquee {width:min(31%,calc(var(--stage)*1.75));padding-bottom:0}
  .pennant {display:none}
  .shuffle {margin-top:2.4%;height:36px;font-size:14px;box-shadow:inset 0 2px #fff79a,inset 0 -3px #f9af22,0 3px var(--ink)}
- .rack {width:min(94%,calc(100% - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right))),max(567px,191svh));grid-template-columns:repeat(4,minmax(0,1fr))}
+ .rack {width:min(94%,calc(100% - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right))),max(746px,235svh));grid-template-columns:repeat(5,minmax(0,1fr))}
  .kitten {left:23%;width:calc(var(--stage)*.78);bottom:0}
  .bird {left:77%;width:calc(var(--stage)*.60);bottom:12%}
  .earth {left:10%;top:10%;width:calc(var(--stage)*.51)}
@@ -301,17 +303,17 @@ video:focus-visible {outline-offset:-5px;outline-color:#ffdf40}
   .rack {row-gap:15px}
 }
 @media(min-width:961px) and (orientation:landscape) and (max-height:659px) {
-  :root {--stage:clamp(205px,38svh,251px);--inner:8px;--touch:39px;--title:clamp(17px,3.4vh,22px);--copy:clamp(12px,2.21vh,14px);--cta:14px;--gap:14px}
+  :root {--stage:clamp(205px,38svh,251px);--inner:8px;--touch:39px;--title:clamp(16px,min(1.62vw,3.4vh),20px);--copy:clamp(12px,min(1.2vw,2.1vh),14px);--cta:min(1.34vw,14px);--gap:14px}
   .marquee {width:min(37.6%,calc(var(--stage)*1.45))}
-  .rack {width:min(94%,max(925px,172svh))}
-  .game {--pad:11px}
+  .rack {width:min(94%,max(1070px,198svh))}
+  .game {--pad:10px}
   .game h2 {margin-top:10px}
   .game p {margin:.26em 0 .83em}
   .shuffle {height:43px;font-size:15.5px}
   .preview {gap:.15em}
 }
 @media(min-width:560px) and (max-width:716px) and (max-height:480px) and (orientation:landscape) {
-  :root {--title:2.03vw;--touch:36px;--cta:11.5px}
+  :root {--title:2.4vw;--touch:36px;--cta:13px}
   .game p,.launch .start svg {display:none}
   .game h2 {margin-block:8px}
   .kitten {width:15vw;bottom:5%}
@@ -319,4 +321,48 @@ video:focus-visible {outline-offset:-5px;outline-color:#ffdf40}
   .earth,.bread {width:9.85vw}
   .start,.preview {letter-spacing:0}
   .s2,.s3 {display:none}
+}
+
+/* Give the fifth title room to breathe on a two-column shelf. */
+@media (max-width:559px), (max-width:960px) and (min-height:571px), (max-width:1200px) and (orientation:portrait) {
+ .rack {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .game.momo {grid-column:1/-1}
+ .momo .launch {display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:1fr auto 1fr;column-gap:4%}
+ .momo .cover {grid-area:1/1/4/2;min-height:100%;align-self:center}
+ .momo .cover img {display:block;height:100%;aspect-ratio:1.33}
+ .momo h2 {margin:0;align-self:end;font-size:calc(var(--title)*1.13)}
+ .momo p {margin:.3em 0 .8em}
+ .momo .start {margin:0 38% 0 0;align-self:end}
+ .momo .preview {width:18.2%}
+ .momo .save {font-size:clamp(10px,2.7vw,12px)}
+}
+@media (max-width:625px) and (orientation:portrait) {
+ :root {--stage:clamp(141px,43vw,248px)}
+ .marquee {width:49%;padding-bottom:1.2%}
+ .shuffle {margin-top:4%;height:clamp(36px,9.7vw,44px)}
+ .pennant {width:34%;margin-bottom:0}
+ .kitten {width:25%;bottom:5%}
+ .bird {width:20%;bottom:10%}
+ .earth,.bread {width:13.2%;top:4.5%}
+ .game .cover img {aspect-ratio:1.38}
+ .game h2 {margin-top:8px}
+ .game p {margin:.19em 0 .7em}
+ .momo h2 {margin:0}
+ .momo .cover img {aspect-ratio:1.33}
+ .rack {row-gap:calc(var(--gap) + 4px)}
+}
+@media (min-width:560px) and (max-width:793px) and (max-height:570px) and (orientation:landscape) {
+ :root {--title:1.85vw;--cta:clamp(11.5px,1.8vw,13px);--touch:36px;--gap:1vw}
+ .rack {width:min(96%,calc(100% - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right))))}
+ .game {--pad:.8vw}
+ .game p,.game .start svg {display:none}
+ .game h2 {margin-block:8px}
+ .launch .start {margin-right:calc(33px + var(--gap)*.62);letter-spacing:0;gap:0}
+ .game .preview {font-size:0;width:33px}
+ .game .preview svg {display:block;width:16px;height:16px}
+}
+@media(max-width:310px), (max-width:625px) and (max-height:610px) and (orientation:portrait) {
+ .momo .launch {grid-template-rows:1fr 1fr}
+ .momo .cover {grid-row:1/3}
+ .momo h2 {margin-bottom:5px}
 }

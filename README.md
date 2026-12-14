@@ -12,11 +12,12 @@
 | [`/bonus-tax/`](./bonus-tax/) | **年终奖个税智能筹划与拆分测算器** | 财税工具 | [https://eigbit.github.io/bonus-tax/](https://eigbit.github.io/bonus-tax/) | 依据财政部税务总局2023年第30号公告，内置北上深2026最新社平三倍封顶标准，全局对比「单独计税」「并入综合所得」「临界点拆分+混入工资」三大方案，精准避开6大跳档盲区。 |
 | [`/curtain-model/`](./curtain-model/) | **小学数学「拉窗帘模型」交互实验室** | 数学教育 | [https://eigbit.github.io/curtain-model/](https://eigbit.github.io/curtain-model/) | 面向小学高年级几何「等积变形（同底等高）」的可视化教学页面。支持平行轨道顶点拖拽、实时面积验算、四大必考母题（并列正方形、45°对角线、梯形蝴蝶、方格斜率轨）动态拆解与三关互动测评。 |
 | [`/jiangnan-papercraft/`](./jiangnan-papercraft/) | **江南水乡 · 立体纸雕** | 创意可视化 | [https://eigbit.github.io/jiangnan-papercraft/](https://eigbit.github.io/jiangnan-papercraft/) | 浏览器实时渲染的 30 秒立体书短片：白墙黑瓦沿河排开、乌篷船穿过石拱桥洞、傍晚红灯笼依次亮起；支持播放控制、进度拖动、章节跳转与配乐。基于 three.js 与 papercraft 立体书套件。 |
-| [`/games/`](./games/) | **口袋游戏厅** | 游戏首页 | [进入游戏厅](https://eigbit.github.io/games/) | 四款 3D 小游戏的共同入口，支持实机预览、随机开玩和查看当前浏览器的存档进度。 |
+| [`/games/`](./games/) | **口袋游戏厅** | 游戏首页 | [进入游戏厅](https://eigbit.github.io/games/) | 五款 3D 小游戏的共同入口，支持实机预览、随机开玩和查看当前浏览器的存档进度。 |
 | [`/penguin-off-duty/`](./penguin-off-duty/) | **企鹅下班了！** | 互动小游戏 | [开始游戏](https://eigbit.github.io/penguin-off-duty/) | 拖动蓄力，让小企鹅在冰面上滑行、收集金鱼并回家。共 12 关，含反弹、装扮和最佳成绩。 |
 | [`/paws-off/`](./paws-off/) | **猫猫别推了！** | 互动小游戏 | [开始游戏](https://eigbit.github.io/paws-off/) | 拍毛线球，把玩具推下桌，保护拿铁和花盆。含 16 关、6 只猫咪、瞄准预览、撤回和五爪玩具箱。 |
 | [`/3am-bakery/`](./3am-bakery/) | **凌晨三点的面包店** | 互动小游戏 | [开始游戏](https://eigbit.github.io/3am-bakery/) | 借烤面包机弹射，在黄油上滑行，躲开擀面杖，钻进笑脸纸袋。共 12 关，收集 36 枚金麦穗，解锁 4 款装扮和连跳挑战。 |
 | [`/my-little-planet/`](./my-little-planet/) | **我的小小星球** | 互动小游戏 | [开始游戏](https://eigbit.github.io/my-little-planet/) | 转动迷你星球，种树、盖房、照顾小动物。三颗星球各自存档，可以造陆挖湖、切换天气和拍照，没有输赢。 |
+| [`/pet-the-cat/`](./pet-the-cat/) | **摸摸就好** | 互动小游戏 | [开始游戏](https://eigbit.github.io/pet-the-cat/) | 摸摸奶盖的头，挠挠下巴，听它轻轻打呼噜。四种毛色和四个姿势，可以拍照，摸摸册里藏着 12 种小反应。 |
 | [`/pixel-cat/`](./pixel-cat/) | **像素养猫 · 会自己出门逛街的猫** | 互动小游戏 | [https://eigbit.github.io/pixel-cat/](https://eigbit.github.io/pixel-cat/) | three.js 实时渲染的 3D 养猫模拟：程序化建模的猫与家具、日夜光照与柔和阴影；解锁 12 个房间并自由摆放家具，猫有独立的需求与性格，会跳上家具跑酷、推倒花瓶、自己出门带回纪念品；含打工、猫展、繁育遗传、疾病传染、夜间监控回放与社区 TNR 小游戏。 |
 | [`/purr-room/`](./purr-room/) | **猫间 · 猫咪会客厅** | 互动小游戏 | [在线撸猫](https://eigbit.github.io/purr-room/) | 挑选猫咪品种与毛色，轻触额头、下巴、背部、前爪或尾巴，观察猫咪的动作。 |
 | [`/triangle/`](./triangle/) | **三角形三边关系探索器** | 数学教育 | [https://eigbit.github.io/triangle/](https://eigbit.github.io/triangle/) | 面向小学数学的三角形三边不等式（任意两边之和大于第三边）交互式画布探索工具，支持自由拖拽顶点实时校验三边关系。 |
@@ -58,6 +59,9 @@ eigbit.github.io/
 │   ├── index.html
 │   └── cover.jpg
 ├── my-little-planet/       # 子应用：我的小小星球
+│   ├── index.html
+│   └── cover.jpg
+├── pet-the-cat/            # 子应用：摸摸就好
 │   ├── index.html
 │   └── cover.jpg
 ├── pixel-cat/              # 子应用：像素养猫（three.js 3D 养成游戏）
@@ -157,6 +161,7 @@ python3 -m http.server 8080
 # http://localhost:8080/paws-off/
 # http://localhost:8080/3am-bakery/
 # http://localhost:8080/my-little-planet/
+# http://localhost:8080/pet-the-cat/
 # http://localhost:8080/pixel-cat/
 # http://localhost:8080/triangle/
 ```
