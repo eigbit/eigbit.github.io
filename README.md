@@ -31,6 +31,7 @@
 ```text
 eigbit.github.io/
 ├── index.html              # 根路径极简占位页 (noindex, nofollow)
+├── visit-counter.js        # 子项目共用的访问统计脚本
 ├── robots.txt              # 搜索引擎爬虫协议配置
 ├── sitemap.xml             # 站点地图（收录对外公开检索的子应用）
 ├── README.md               # 仓库整体说明文档
@@ -89,59 +90,22 @@ eigbit.github.io/
 ### 1. 独立子目录路由
 每个新增工具或教学页面均在根目录下创建独立的语义化子文件夹（如 `/<app-name>/index.html`），不修改根目录 `index.html` 的极简占位状态。若新页面需要被搜索引擎收录，同步将其 URL 添加至根目录 `sitemap.xml`。
 
-### 2. 独立 PV / UV 访问统计隔离规范
-本仓库使用双源高可用 POST 接口（Vercount 主节点 + Busuanzi 国内备节点）统计页面访问量（PV）与访客数（UV）。由于服务端默认按 URL 的 Host 汇总 `site_uv`，**为确保各子页面的 PV 与 UV 完全独立、互不串扰**，每个子页面上报统计时必须使用专属虚拟子域名格式：
+### 2. 按项目统计 PV 和 UV
 
-- **上报 `pageUrl` 格式**：`https://<app-name>.eigbit.github.io/<app-name>/`
-- **本地存储 `uvKey` 格式**：`<app_name>_isolated_uv_logged`
+同一子项目的页面共用一组累计浏览量（PV）和访客数估算（UV）。例如，听爪首页和技术报告合并计数，游戏厅和每款游戏分别计数。每次加载可见页面记一次 PV，展开说明、打开设置或切换游戏关卡不会重复上报。UV 按浏览器的本地标记估算，清除存储或换设备可能再次计入。
 
-标准统计脚本模板如下：
+**添加新项目时**，在页面末尾引用一次 [`visit-counter.js`](./visit-counter.js)，将 `example` 换成项目目录名。已有统计的页面保留原有脚本和标识，避免重复上报。
 
-```javascript
-(function initVisitCounter() {
-  const pvEl = document.getElementById('busuanzi_value_page_pv');
-  const uvEl = document.getElementById('busuanzi_value_site_uv');
-  if (!pvEl || !uvEl) return;
-
-  // 替换 <app-name> 为当前子目录名称，确保 PV 与 UV 均物理隔离
-  const pageUrl = 'https://<app-name>.eigbit.github.io/<app-name>/';
-  const uvKey = '<app_name>_isolated_uv_logged';
-  let isNewUv = true;
-  try {
-    if (localStorage.getItem(uvKey)) isNewUv = false;
-    else localStorage.setItem(uvKey, '1');
-  } catch (e) {}
-
-  fetch('https://events.vercount.one/api/v2/log', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: pageUrl, isNewUv: isNewUv })
-  })
-    .then(r => r.json())
-    .then(res => {
-      if (res && res.data && res.data.page_pv) {
-        pvEl.textContent = Number(res.data.page_pv).toLocaleString('zh-CN');
-        uvEl.textContent = Number(res.data.site_uv || 1).toLocaleString('zh-CN');
-      } else {
-        throw new Error('fallback');
-      }
-    })
-    .catch(() => {
-      fetch('https://cdn.busuanzi.cc/api.php', {
-        method: 'POST',
-        body: JSON.stringify({ url: pageUrl, referrer: document.referrer })
-      })
-        .then(r => r.json())
-        .then(res => {
-          if (res && res.busuanzi_page_pv) {
-            pvEl.textContent = Number(res.busuanzi_page_pv).toLocaleString('zh-CN');
-            uvEl.textContent = Number(res.busuanzi_site_uv || 1).toLocaleString('zh-CN');
-          }
-        })
-        .catch(() => {});
-    });
-})();
+```html
+<footer></footer>
+<script async src="../visit-counter.js" data-project="example" data-target="footer"></script>
 ```
+
+- `data-target` 是放置小字的 CSS 选择器。普通页面放在页脚，全屏应用放在帮助或设置面板底部。面板若会重建内容，使用 `data-watch` 指定常驻容器的 ID（不带 `#`），如 [企鹅下班了](./penguin-off-duty/index.html)。
+- 统计地址固定为 `https://<app-name>.eigbit.github.io/<app-name>/`，仅用于区分项目。首次访问标记为 `<app_name>_isolated_uv_logged`，项目名中的连字符替换为下划线。
+- 共享脚本仅在 `https://eigbit.github.io` 上运行，跳过本地预览、离线访问和开启 DNT / GPC 的浏览器。不发送实际页面参数、来源网址或用户输入。
+- Vercount 为主服务，失败时使用不蒜子。两者独立计数，不相加。鼠标悬停在数字上可查看来源。两者均不可用时不显示数字。
+- 游戏厅和五款游戏的 `sw.js` 把统计脚本列为可选缓存。更新脚本时同步更新这些页面及缓存清单中的 `?v=`（脚本 SHA-256 十六进制前 12 位）。修改入口 HTML 后同步更新清单中对应的 SHA-256（Base64）和 `revision`（清单紧凑 JSON 的 SHA-256 Base64 前 16 位）。
 
 ---
 

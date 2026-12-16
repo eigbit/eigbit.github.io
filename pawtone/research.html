@@ -246,7 +246,7 @@ main>section{padding:34px 0 30px}h3{font-size:1.14rem}
 <section id="launch">
 <h2>使用范围、隐私和下一步</h2>
 <h3>录音去向</h3>
-<p>网站只从同一站点读取静态文件、示例和模型。代码中没有提交录音的接口，也没有第三方统计脚本。离线单文件将模型和素材一起打包，用内容安全策略禁止发起后台网络连接。报告中的参考链接需要主动打开才会访问外站。</p>
+<p>应用从同一站点读取静态文件、示例和模型，录音和分析结果留在本机。在线版和本报告共用访问统计。页面向 Vercount 发送固定的项目地址和浏览器是否首次访问的标记，主服务不可用时由不蒜子按项目地址计数。统计请求不包含录音、场景、分析结果或来源网址。离线单文件将模型和素材一起打包，用内容安全策略禁止发起后台网络连接。报告中的参考链接需要主动打开才会访问外站。</p>
 <p>录音和导入的音频留在当前页面的内存里。用户取消或完成录音时，网页停止麦克风轨道。录音期间切到后台会取消录制。浏览器会记住是否关闭自动播报。只有点“保存结果”后才会保存本次分析摘要，保留最近 50 条摘要，可逐条删除或清空。摘要包含时间、物种、声型、波形片段的时间范围、频率、场景、动作和台词编号，不含原始音频。设备共享时，同一浏览器的其他使用者可能看到已保存的摘要。</p>
 <h3>已检查的使用场景</h3>
 <div class="tbox cards"><table><thead><tr><th>检查项</th><th>覆盖范围</th><th>仍有的限制</th></tr></thead><tbody>
@@ -268,7 +268,7 @@ main>section{padding:34px 0 30px}h3{font-size:1.14rem}
 </ol>
 </section>
 </main>
-<footer class="wrap"><strong>听爪 Pawtone</strong>　模型版本 2　·　<a href="./">试试声音分析</a>　·　<a href="#top">回到开头</a></footer>
+<footer class="wrap" style="--visits-align: left; --visits-gap: 6px"><strong>听爪 Pawtone</strong>　模型版本 2　·　<a href="./">试试声音分析</a>　·　<a href="#top">回到开头</a></footer>
 <script>
 'use strict';
 for (const t of document.querySelectorAll('.cards table')){
@@ -308,4 +308,5 @@ function locate(){
 }
 addEventListener('scroll',locate,{passive:true});locate();
 </script>
+  <script async src="../visit-counter.js" data-project="pawtone" data-target="footer.wrap"></script>
 </body></html>

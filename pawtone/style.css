@@ -1286,7 +1286,7 @@ dialog::backdrop {
 .entries details {
   border-top: 1px solid var(--line);
 }
-.help details:last-child,
+.help details:last-of-type,
 .entries details:last-child {
   border-bottom: 1px solid var(--line);
 }

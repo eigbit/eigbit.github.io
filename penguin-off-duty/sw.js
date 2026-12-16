@@ -1,4 +1,4 @@
-const revision="fkU51kIZTPIuI0xO",files=[["index.html","hZgxcPrOR+GY2pfWt67WQxxt/WnjfvoRm7nA4KGdBtc="],["../games/core/three-05ee0acebbccc09b.js","Be4KzrvMwJuWF6ZCEFoaLEAkWoPA8l0GCSRNIS6geRw="],["play-169371aeb093dbbf.js","FpNxrrCT279lLv4OdRnm6mOcKW9XjN5/Iv6hS/LToI0="]];
+const revision="zhzetqB5WmrlpEVN",files=[["index.html","uRZU9KXfmY7yYPvOCm/cZBxSv1XIg8um50eovfv8wHk="],["../games/core/three-05ee0acebbccc09b.js","Be4KzrvMwJuWF6ZCEFoaLEAkWoPA8l0GCSRNIS6geRw="],["play-169371aeb093dbbf.js","FpNxrrCT279lLv4OdRnm6mOcKW9XjN5/Iv6hS/LToI0="],["../visit-counter.js?v=95c79a32aa61",null]];
 // One worker per game (or gallery) directory. No root scope, no third-party
 // requests, no preview downloads, no access to gameplay or saved progress.
 const scopeURL = self.registration.scope
