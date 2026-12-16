@@ -8,6 +8,7 @@
 
 | 子项目路径 | 应用名称 | 领域分类 | 在线访问地址 | 核心功能概述 |
 | :--- | :--- | :--- | :--- | :--- |
+| [`/pawtone/`](./pawtone/) | **听爪 Pawtone** | 宠物声音分析 | [体验听爪](https://eigbit.github.io/pawtone/) · [技术报告](https://eigbit.github.io/pawtone/research.html) | 在本机录音或导入猫狗叫声，结合生活场景和动作，听一句拟人心声。仅供非商业研究体验。 |
 | [`/astra/`](./astra/) | **Astra 提示词库** | 创意编程 | [浏览 24 个案例](https://eigbit.github.io/astra/) | 浏览 GPT-6.3 Astra 的 3D 场景、互动游戏、创意工具和动画短片，预览作品，复制中英文参考提示词，查看原作与出处。 |
 | [`/bonus-tax/`](./bonus-tax/) | **年终奖个税智能筹划与拆分测算器** | 财税工具 | [https://eigbit.github.io/bonus-tax/](https://eigbit.github.io/bonus-tax/) | 依据财政部税务总局2023年第30号公告，内置北上深2026最新社平三倍封顶标准，全局对比「单独计税」「并入综合所得」「临界点拆分+混入工资」三大方案，精准避开6大跳档盲区。 |
 | [`/curtain-model/`](./curtain-model/) | **小学数学「拉窗帘模型」交互实验室** | 数学教育 | [https://eigbit.github.io/curtain-model/](https://eigbit.github.io/curtain-model/) | 面向小学高年级几何「等积变形（同底等高）」的可视化教学页面。支持平行轨道顶点拖拽、实时面积验算、四大必考母题（并列正方形、45°对角线、梯形蝴蝶、方格斜率轨）动态拆解与三关互动测评。 |
@@ -33,6 +34,10 @@ eigbit.github.io/
 ├── robots.txt              # 搜索引擎爬虫协议配置
 ├── sitemap.xml             # 站点地图（收录对外公开检索的子应用）
 ├── README.md               # 仓库整体说明文档
+├── pawtone/                # 听爪 · 猫狗声音分析与情境配音
+│   ├── index.html
+│   ├── research.html
+│   └── README.md
 ├── bonus-tax/              # 子应用：年终奖个税智能筹划与拆分测算器
 │   ├── index.html
 │   └── README.md
@@ -152,6 +157,7 @@ cd eigbit.github.io
 # 启动本地静态服务器预览（任选其一）
 python3 -m http.server 8080
 # 然后在浏览器访问：
+# http://localhost:8080/pawtone/
 # http://localhost:8080/astra/
 # http://localhost:8080/bonus-tax/
 # http://localhost:8080/curtain-model/
