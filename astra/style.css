@@ -304,12 +304,7 @@ dialog::backdrop{background:rgb(9 12 18 / 55%)}
 }
 
 /* Online gallery and static case pages */
-#traffic{margin-top:10px;font-size:13px;max-width:55em}
-#traffic summary{width:fit-content;cursor:pointer}
-#traffic summary:hover{color:var(--accent)}
-#trafficTotals,#trafficStatus{margin-left:10px}
-#trafficTotals b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 10px 0 2px}
-#traffic p{font-size:12px;max-width:56em;margin-top:4px}
+#traffic{margin-top:10px;width:min(224px,56vw);--visits-start:0px;--visits-align:left;--visits-gap:0px}
 .feature[hidden]+.toolbar{margin-top:24px}
 .open{cursor:pointer}
 .static-intro{margin:36px 0 22px}

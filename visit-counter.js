@@ -1,30 +1,71 @@
 // One report per visible page. Each project keeps its own totals across entry URLs.
 (() => {
-  const { project, target, watch } = document.currentScript.dataset;
+  const { project, target, watch, uvKey, primaryOnly } = document.currentScript.dataset;
   if (location.origin !== 'https://eigbit.github.io' || !project ||
       navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
 
   const url = `https://${project}.eigbit.github.io/${project}/`;
-  const key = project.replace(/-/g, '_') + '_isolated_uv_logged';
+  const key = uvKey || project.replace(/-/g, '_') + '_isolated_uv_logged';
 
-  function display({ pv, uv, source }) {
+  function createDisplay() {
     const note = document.createElement('small');
     note.className = 'visit-totals';
-    note.textContent = `PV ${pv.toLocaleString('zh-CN')} · UV ${uv.toLocaleString('zh-CN')}`;
-    note.title = `本项目累计浏览量（PV）和独立访客估算（UV） · ${source}`;
     note.style.cssText = `
-      display:block; font:400 12px/1.5 system-ui, sans-serif; scroll-margin-block:12px;
-      color:var(--ink, var(--dark, #273750)); opacity:.7; font-variant-numeric:tabular-nums;
-      text-align:var(--visits-align, center); margin-top:var(--visits-gap, 12px);
+      display:block; box-sizing:border-box; width:min(100%, 224px); min-height:28px;
+      margin:var(--visits-gap, 7px) auto 0 var(--visits-start, auto); padding:5px 0;
+      font:400 12px/18px system-ui, sans-serif; font-variant-numeric:tabular-nums;
+      color:var(--visits-ink, var(--ink, var(--dark, #273750))); opacity:.7;
+      text-align:var(--visits-align, center); scroll-margin-block:12px;
+      cursor:default; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+      -webkit-user-select:none; user-select:none;
     `;
-    // The games rebuild their dialogs on open. Restore the same note without logging again.
+    let counts, timer, first = 0, taps = 0;
+    function clear() {
+      taps = 0;
+      clearTimeout(timer);
+      timer = undefined;
+      note.textContent = '';
+      note.removeAttribute('title');
+    }
+    function render() {
+      if (!timer || !counts) return;
+      const { pv, uv, source } = counts;
+      note.textContent = `PV ${pv.toLocaleString('zh-CN')} · UV ${uv.toLocaleString('zh-CN')}`;
+      note.title = document.documentElement.lang === 'en'
+        ? `Page views and estimated unique visitors · ${source}`
+        : `本项目累计浏览量和独立访客估算 · ${source}`;
+    }
+    note.addEventListener('click', event => {
+      if (timer) return clear();
+      if (!taps || event.timeStamp - first > 2000) {
+        first = event.timeStamp;
+        taps = 0;
+      }
+      if (++taps === 3) {
+        timer = setTimeout(clear, 10000);
+        render();
+      }
+    });
+    document.addEventListener('click', event => {
+      if ((taps || timer) && event.target !== note) clear();
+    }, true);
+    document.addEventListener('visibilitychange', clear);
+    window.addEventListener('pagehide', clear);
+    window.addEventListener('blur', clear);
+    document.addEventListener('keydown', clear, true);
+    document.addEventListener('close', clear, true);
+
+    // Dialogs rebuild their contents on open. Never carry a previous view across openings.
     function attach() {
+      if (note.isConnected) return;
+      clear();
       const container = document.querySelector(target);
-      if (container && !note.isConnected) container.append(note);
+      if (container) container.append(note);
     }
     const panel = watch && document.getElementById(watch);
     if (panel) new MutationObserver(attach).observe(panel, { childList: true });
     attach();
+    return result => { counts = result; render(); };
   }
 
   async function post(endpoint, body, headers) {
@@ -60,13 +101,15 @@
       const counts = totals(result.data.page_pv, result.data.site_uv, 'Vercount');
       if (isNewUv) try { localStorage.setItem(key, '1'); } catch {}
       return counts;
-    } catch {
+    } catch (error) {
+      if (primaryOnly) throw error;
       // The fallback has independent totals and does not use Vercount's UV marker.
       const result = await post('https://cdn.busuanzi.cc/api.php', { url, referrer: '' });
       return totals(result.busuanzi_page_pv, result.busuanzi_site_uv, '不蒜子');
     }
   }
 
+  const display = createDisplay();
   async function report() {
     // Handle service failures here, so they never cause a second request outside the lock.
     try { display(await record()); } catch {}

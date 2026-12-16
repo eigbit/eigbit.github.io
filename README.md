@@ -94,17 +94,17 @@ eigbit.github.io/
 
 同一子项目的页面共用一组累计浏览量（PV）和访客数估算（UV）。例如，听爪首页和技术报告合并计数，游戏厅和每款游戏分别计数。每次加载可见页面记一次 PV，展开说明、打开设置或切换游戏关卡不会重复上报。UV 按浏览器的本地标记估算，清除存储或换设备可能再次计入。
 
-**添加新项目时**，在页面末尾引用一次 [`visit-counter.js`](./visit-counter.js)，将 `example` 换成项目目录名。已有统计的页面保留原有脚本和标识，避免重复上报。
+**添加新项目时**，在页面末尾引用一次 [`visit-counter.js`](./visit-counter.js)，将 `example` 换成项目目录名。同一个页面只加载一次，保留已有项目的统计标识。
 
 ```html
 <footer></footer>
 <script async src="../visit-counter.js" data-project="example" data-target="footer"></script>
 ```
 
-- `data-target` 是放置小字的 CSS 选择器。普通页面放在页脚，全屏应用放在帮助或设置面板底部。面板若会重建内容，使用 `data-watch` 指定常驻容器的 ID（不带 `#`），如 [企鹅下班了](./penguin-off-duty/index.html)。
+- `data-target` 使用 CSS 选择器指定容器。面板若会重建内容，使用 `data-watch` 指定常驻容器的 ID（不带 `#`）。
 - 统计地址固定为 `https://<app-name>.eigbit.github.io/<app-name>/`，仅用于区分项目。首次访问标记为 `<app_name>_isolated_uv_logged`，项目名中的连字符替换为下划线。
 - 共享脚本仅在 `https://eigbit.github.io` 上运行，跳过本地预览、离线访问和开启 DNT / GPC 的浏览器。不发送实际页面参数、来源网址或用户输入。
-- Vercount 为主服务，失败时使用不蒜子。两者独立计数，不相加。鼠标悬停在数字上可查看来源。两者均不可用时不显示数字。
+- Vercount 为主服务，失败时使用不蒜子。两者独立计数，不相加。Astra 沿用原有的 Vercount 单源和浏览器标记。
 - 游戏厅和五款游戏的 `sw.js` 把统计脚本列为可选缓存。更新脚本时同步更新这些页面及缓存清单中的 `?v=`（脚本 SHA-256 十六进制前 12 位）。修改入口 HTML 后同步更新清单中对应的 SHA-256（Base64）和 `revision`（清单紧凑 JSON 的 SHA-256 Base64 前 16 位）。
 
 ---

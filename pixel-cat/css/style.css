@@ -168,7 +168,6 @@ select option{background:#231c2e}
 .big{font-size:16px;letter-spacing:4px;padding:13px 44px;border-radius:999px;font-weight:800;color:#2a1a10;background:linear-gradient(180deg,#ffd896,var(--amber2));box-shadow:0 14px 30px -10px rgba(232,131,74,.9),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s}
 .big:hover{transform:translateY(-2px) scale(1.02)}.big:active{transform:translateY(1px)}
 .tip{font-size:11px;color:var(--text3);margin-top:14px}
-.tip.stats{margin-top:6px}.tip.stats strong{color:var(--amber);font-family:var(--pix)}
 #mini{width:100%;image-rendering:pixelated;border-radius:16px;background:#000;cursor:crosshair;display:block;box-shadow:0 0 0 1px var(--hair2)}
 .timing{height:30px;border-radius:999px;position:relative;overflow:hidden;background:rgba(0,0,0,.4);border:1px solid var(--hair2);margin:8px 0}
 .timing .zone{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,rgba(245,184,96,.7),rgba(245,184,96,.45))}
