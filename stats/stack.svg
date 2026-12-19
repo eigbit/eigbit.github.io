@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 192" width="512" height="192" fill="none">
+  <defs>
+    <linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="mask"><path fill="url(#fade)" d="M0 0h512v192H0z"/></mask>
+    <pattern id="grid" width="104" height="52" patternUnits="userSpaceOnUse" x="22" y="8">
+      <path d="M0 26 52 0l52 26-52 26z" stroke="#c1efff" stroke-width=".85" opacity=".27"/>
+      <circle cx="52" r="2.8" fill="#a8e5ff" opacity=".6"/>
+      <circle cx="52" cy="52" r="2.8" fill="#a8e5ff" opacity=".6"/>
+    </pattern>
+    <radialGradient id="aura"><stop stop-color="#82faff" stop-opacity=".85"/><stop offset=".5" stop-color="#60ccff" stop-opacity=".5"/><stop offset="1" stop-color="#60ccff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#0d1b9d" stop-opacity=".83"/><stop offset=".6" stop-color="#0b26c3" stop-opacity=".5"/><stop offset="1" stop-color="#1421e3" stop-opacity="0"/></radialGradient>
+    <linearGradient id="side">
+      <stop stop-color="#69dfff"/><stop offset=".035" stop-color="#469bff"/><stop offset=".34" stop-color="#1f54f0"/>
+      <stop offset=".467" stop-color="#5891ff"/><stop offset=".5" stop-color="#91d6ff"/><stop offset=".55" stop-color="#3f7aff"/>
+      <stop offset=".76" stop-color="#2148dc"/><stop offset=".965" stop-color="#347bfc"/><stop offset="1" stop-color="#7bdbff"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" x2=".9" y1=".9" y2=".1">
+      <stop stop-color="#87f2ff"/><stop offset=".24" stop-color="#50c0ff"/><stop offset=".64" stop-color="#578aff"/><stop offset="1" stop-color="#91b7ff"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#c5f8ff" stop-opacity=".12"/><stop offset=".5" stop-color="#7ecbff" stop-opacity=".5"/><stop offset="1" stop-color="#79f8ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#8bdeff"/><stop offset=".16" stop-color="#f3ffff"/><stop offset=".38" stop-color="#9aecff"/><stop offset=".5" stop-color="#efffff"/><stop offset=".75" stop-color="#8fdaff"/><stop offset="1" stop-color="#fcffff"/>
+    </linearGradient>
+    <path id="top" d="M-88-5.5-12-43.5Q0-49.5 12-43.5L88-5.5Q99 0 88 5.5L12 43.5Q0 49.5-12 43.5L-88 5.5Q-99 0-88-5.5Z"/>
+    <path id="lip" d="M-93.5 0Q-93.5 3-88 5.5L-12 43.5Q0 49.5 12 43.5L88 5.5Q93.5 3 93.5 0"/>
+    <g id="sheet">
+      <path fill="url(#side)" d="M-93.5 0v10q0 3 5.5 5.5l76 38q12 6 24 0l76-38q5.5-2.5 5.5-5.5V0Z"/>
+      <use xlink:href="#lip" y="10" stroke="#82caff" stroke-width=".8"/>
+      <use xlink:href="#lip" y="8.3" stroke="#69f1ff" stroke-width="1.1" opacity=".55"/>
+      <use xlink:href="#top" fill="url(#cap)" stroke="url(#edge)" stroke-width="1.35"/>
+      <use xlink:href="#top" transform="scale(.947)" stroke="#ceffff" stroke-width=".9" opacity=".5"/>
+      <use xlink:href="#lip" stroke="url(#edge)" stroke-width="2"/>
+    </g>
+    <g id="spark">
+      <circle r="16" fill="url(#aura)"/>
+      <path d="M0-8 1-1 8 0 1 1 0 8-1 1-8 0-1-1Z" fill="#fff"/>
+    </g>
+    <g id="logo" transform="matrix(1 -.5 1 .5 -3 0)">
+      <rect x="-31" y="-1" width="15" height="23" rx="4"/>
+      <rect x="-8" y="-13" width="15" height="35" rx="4"/>
+      <rect x="15" y="-26" width="15" height="48" rx="4"/>
+    </g>
+  </defs>
+  <g mask="url(#mask)">
+    <ellipse fill="url(#aura)" cx="339" cy="58" rx="230" ry="181"/>
+    <path fill="url(#grid)" d="M0 0h512v192H0z"/>
+    <g stroke="#b7ecff" stroke-width="1" opacity=".7">
+      <path d="m74 156 106-53q9-4 17 0l116 58q12 6 24 0l190-95"/>
+      <path d="m148 203 330-165L564 81M154 46l306 153"/>
+    </g>
+    <path d="m182 112 34 17-34 17-34-17Z" fill="#93ddff" fill-opacity=".22" stroke="#a7dbff" stroke-width="1"/>
+    <path d="m462-4 69 34-52 26-69-34Z" fill="#95dfff" fill-opacity=".24"/>
+    <path d="m455 128 52 26-52 26-52-26Z" fill="#a5ecff" fill-opacity=".16"/>
+    <ellipse fill="url(#shadow)" cx="334" cy="168" rx="146" ry="55"/>
+    <g transform="translate(336 57)">
+      <use xlink:href="#sheet" y="75" opacity=".8"/>
+      <ellipse fill="url(#shadow)" cy="69" rx="96" ry="42"/>
+      <path d="M-93 38v38l93 46 93-46V38Z" fill="url(#beam)"/>
+      <use xlink:href="#sheet" y="38"/>
+      <ellipse fill="url(#shadow)" cy="34" rx="96" ry="40"/>
+      <path d="M-93 0v38l93 46 93-46V0Z" fill="url(#beam)"/>
+      <use xlink:href="#sheet"/>
+      <use xlink:href="#logo" y="4" fill="#1847ea" opacity=".35"/>
+      <use xlink:href="#logo" y="1.8" fill="#c2e9ff"/>
+      <use xlink:href="#logo" y="-.8" fill="white"/>
+      <use xlink:href="#spark" x="-64" y="18"/>
+      <use xlink:href="#spark" x="69" y="88"/>
+    </g>
+    <use xlink:href="#spark" x="181" y="74"/>
+    <use xlink:href="#spark" x="478" y="86"/>
+    <g fill="#b4ecff"><circle cx="230" cy="34" r="3"/><circle cx="465" cy="168" r="3"/><circle cx="189" cy="101" r="2.4"/><circle cx="115" cy="135" r="3"/><circle cx="206" cy="174" r="2.8"/></g>
+  </g>
+</svg>

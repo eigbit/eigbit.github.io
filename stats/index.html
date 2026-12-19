@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://events.vercount.one; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>站点访问统计 · eigbit.github.io</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5.2M12 7.5v.2"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.1 9a3 3 0 0 1 5.9.6c0 2.3-3 2.2-3 4M12 16.7v.1"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.3 9.3 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3.3 10a9 9 0 0 1 15.2-4.3L21 8m0-5v5h-5M20.7 14a9 9 0 0 1-15.2 4.3L3 16m0 5v-5h5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12Q5.7 4.5 12 4.5T22.5 12Q18.3 19.5 12 19.5T1.5 12Z"/><circle cx="12" cy="12" r="3.25"/></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9.25" cy="7.75" r="3.75"/><path d="M2 20c.2-4 2.9-6 7.25-6s7 2 7.25 6M16 4.5c3.5.7 4.1 5.4.7 6.9M18.5 14.7q3.5 1.6 3.5 5.3"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7.5 10-5 10 5-10 5zM2 12l10 5 10-5M2 16.5l10 5 10-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="m7 9 5-5 5 5m-10 6 5 5 5-5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="filter" viewBox="0 0 24 24"><path d="M3 6h18M6.5 12h11M10 18h4"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><img src="mark.svg" width="32" height="32" alt="">eigbit.github.io</div>
+      <div class="tools">
+        <button type="button" class="quiet" data-help aria-haspopup="dialog"><svg aria-hidden="true"><use href="#help"/></svg>统计说明</button>
+        <span class="divider"></span>
+        <button type="button" id="theme" class="square" aria-label="切换深色模式">
+          <svg aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="title-row">
+      <div class="title">
+        <h1>站点访问统计</h1>
+        <p class="status" id="status" role="status" data-state="busy">正在读取数据</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="action" id="export" disabled aria-label="导出明细为 CSV" title="导出当前列表为 CSV">
+          <svg aria-hidden="true"><use href="#download"/></svg><span>导出 <span class="wide">CSV</span></span>
+        </button>
+        <button type="button" id="reload" class="action primary" disabled aria-label="刷新数据">
+          <svg aria-hidden="true"><use href="#refresh"/></svg><span>刷新<span class="wide">数据</span></span>
+        </button>
+      </div>
+    </div>
+    <noscript><p class="notice">请开启 JavaScript 后刷新页面，读取各站点的访问统计。</p></noscript>
+    <div id="notice" class="notice" hidden>
+      <p id="reason"></p>
+      <button type="button" id="retry">重试</button>
+    </div>
+
+    <section class="summary" aria-label="全部站点累计数据" aria-busy="true">
+      <dl>
+        <div>
+          <dt><svg aria-hidden="true"><use href="#eye"/></svg><span><span id="pvTitle">累计浏览量</span> <b>PV</b></span></dt>
+          <dd id="totalPV">—</dd>
+        </div>
+        <div>
+          <dt><svg aria-hidden="true"><use href="#people"/></svg><span><span id="uvTitle">访客数合计</span> <b>UV</b></span>
+            <button type="button" data-help aria-label="查看 UV 统计口径，各站相加，跨站未去重" aria-haspopup="dialog" title="各站 UV 相加，跨站未去重"><svg aria-hidden="true"><use href="#info"/></svg></button>
+          </dt>
+          <dd id="totalUV">—</dd>
+        </div>
+        <div>
+          <dt><svg aria-hidden="true"><use href="#layers"/></svg><span>有访问的站点</span></dt>
+          <dd><span id="active">—</span><span class="denominator"> / <span id="totalSites">—</span></span></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="details" aria-labelledby="listTitle">
+      <div class="toolbar">
+        <h2 id="listTitle">站点明细 <span id="resultCount"></span></h2>
+        <div class="controls">
+          <label class="select">
+            <svg aria-hidden="true"><use href="#filter"/></svg>
+            <select id="filterBy" aria-label="按访问状态筛选">
+              <option value="all">全部站点</option>
+              <option value="active">有访问</option>
+              <option value="zero">暂无访问</option>
+              <option value="errors" hidden>未更新</option>
+            </select>
+            <svg aria-hidden="true"><use href="#chevron"/></svg>
+          </label>
+          <div class="search">
+            <svg aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="query" aria-label="搜索站点名称或路径" placeholder="搜索站点或路径" autocomplete="off" spellcheck="false" maxlength="100">
+            <button class="square" type="button" id="clear" aria-label="清除搜索" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <table aria-labelledby="listTitle" aria-busy="true">
+        <colgroup>
+          <col class="idx"><col class="site"><col class="value"><col class="value"><col class="avg"><col class="share">
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" class="idx" aria-label="序号">#</th>
+            <th scope="col" class="site" data-key="name">
+              <button type="button">站点名称<svg aria-hidden="true"><use href="#sort"/></svg></button>
+            </th>
+            <th scope="col" class="value pv" data-key="pv" aria-sort="descending">
+              <button type="button" aria-label="按浏览量 PV 排序"><span class="key-dot"></span><span class="label">浏览量</span>PV<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            </th>
+            <th scope="col" class="value uv" data-key="uv">
+              <button type="button" aria-label="按访客数 UV 排序"><span class="key-dot"></span><span class="label">访客数</span>UV<svg aria-hidden="true"><use href="#sort"/></svg></button>
+            </th>
+            <th scope="col" class="avg" data-key="avg">
+              <button type="button" title="该站 PV 除以 UV">人均浏览<svg aria-hidden="true"><use href="#sort"/></svg></button>
+            </th>
+            <th scope="col" class="share" data-key="share">
+              <button type="button" title="占所有站点累计 PV 的比例">PV 占比<svg aria-hidden="true"><use href="#sort"/></svg></button>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" hidden>
+        <p>没有符合条件的站点</p>
+        <button type="button" id="reset">清除筛选</button>
+      </div>
+      <div class="footnote">
+        <span id="range" role="status"></span>
+        <span>各站 UV 独立计算，跨站未去重。</span>
+      </div>
+    </section>
+    <footer><span>数据来源 <a href="https://www.vercount.one/" target="_blank" rel="noopener noreferrer">Vercount <svg aria-hidden="true"><use href="#external"/></svg></a></span>
+      <a href="#top">返回顶部 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </footer>
+  </main>
+  <template id="entry">
+    <tr>
+      <td class="idx"></td>
+      <td class="site">
+        <div class="project">
+          <span class="badge"><svg aria-hidden="true"><use/></svg></span>
+          <div class="identity">
+            <a target="_blank" rel="noopener noreferrer"><span></span><svg aria-hidden="true"><use href="#external"/></svg></a>
+            <div class="path"><span></span><small class="flag" hidden></small></div>
+          </div>
+        </div>
+      </td>
+      <td class="value pv"><div class="meter"><strong></strong><span class="rail" aria-hidden="true"><span></span></span></div></td>
+      <td class="value uv"><div class="meter"><strong></strong><span class="rail" aria-hidden="true"><span></span></span></div></td>
+      <td class="avg"></td>
+      <td class="share"></td>
+    </tr>
+  </template>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="dialog-title">
+      <h2 id="guideTitle">统计说明</h2>
+      <button type="button" class="square" id="closeGuide" autofocus aria-label="关闭说明"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="guide-body">
+      <h3>统计范围</h3>
+      <p>按一级目录汇总各子站接入统计以来的数据。Astra 的作品页并入提示词库，听爪的技术报告并入听爪。游戏厅和每款游戏单独计数。根首页和本看板不参与统计。</p>
+      <h3>浏览量（PV）</h3>
+      <p>每次加载可见页面并成功上报，记一次浏览。站内切换关卡或打开菜单不会重复计入。PV 占比以全部站点的浏览量为基数。</p>
+      <h3>独立访客（UV）</h3>
+      <p>每个子站按浏览器的首次访问标记估算。更换设备、浏览器或清除本地数据可能重复计入。<strong>UV 合计为各站访客数之和，跨站未去重。</strong></p>
+      <h3>如何读表</h3>
+      <p>蓝条和绿条分别以各列最大值为满格。人均浏览为本站 PV 除以 UV。筛选只改变明细与导出范围，顶部仍显示全部站点数据。</p>
+      <h3>数据来源与更新</h3>
+      <p>看板只读取 Vercount 主计数器。查看或刷新看板不增加各站访问量。备用服务不蒜子独立计数，不合并。离线、隐私设置或请求被拦截可能导致少计。</p>
+      <p>0 表示主计数器返回零。“—”表示暂时无数据或无法计算。读取失败时，保留在本机的上次数据会标为“缓存”。数据不全时只显示已读站点小计，暂停计算 PV 占比。</p>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -8,6 +8,7 @@
 
 | 子项目路径 | 应用名称 | 领域分类 | 在线访问地址 | 核心功能概述 |
 | :--- | :--- | :--- | :--- | :--- |
+| [`/stats/`](./stats/) | **站点访问统计** | 数据看板 | [查看各子站 PV 和 UV](https://eigbit.github.io/stats/) | 按项目查询累计浏览量和访客数估算，支持搜索、筛选、排序和 CSV 导出。 |
 | [`/pawtone/`](./pawtone/) | **听爪 Pawtone** | 宠物声音分析 | [体验听爪](https://eigbit.github.io/pawtone/) · [技术报告](https://eigbit.github.io/pawtone/research.html) | 在本机录音或导入猫狗叫声，结合生活场景和动作，听一句拟人心声。仅供非商业研究体验。 |
 | [`/astra/`](./astra/) | **Astra 提示词库** | 创意编程 | [浏览 24 个案例](https://eigbit.github.io/astra/) | 浏览 GPT-6.3 Astra 的 3D 场景、互动游戏、创意工具和动画短片，预览作品，复制中英文参考提示词，查看原作与出处。 |
 | [`/bonus-tax/`](./bonus-tax/) | **年终奖个税智能筹划与拆分测算器** | 财税工具 | [https://eigbit.github.io/bonus-tax/](https://eigbit.github.io/bonus-tax/) | 依据财政部税务总局2023年第30号公告，内置北上深2026最新社平三倍封顶标准，全局对比「单独计税」「并入综合所得」「临界点拆分+混入工资」三大方案，精准避开6大跳档盲区。 |
@@ -32,6 +33,7 @@
 eigbit.github.io/
 ├── index.html              # 根路径极简占位页 (noindex, nofollow)
 ├── visit-counter.js        # 子项目共用的访问统计脚本
+├── stats/                  # 只读访问统计看板，不参与计数
 ├── robots.txt              # 搜索引擎爬虫协议配置
 ├── sitemap.xml             # 站点地图（收录对外公开检索的子应用）
 ├── README.md               # 仓库整体说明文档
@@ -107,6 +109,15 @@ eigbit.github.io/
 - Vercount 为主服务，失败时使用不蒜子。两者独立计数，不相加。Astra 沿用原有的 Vercount 单源和浏览器标记。
 - 游戏厅和五款游戏的 `sw.js` 把统计脚本列为可选缓存。更新脚本时同步更新这些页面及缓存清单中的 `?v=`（脚本 SHA-256 十六进制前 12 位）。修改入口 HTML 后同步更新清单中对应的 SHA-256（Base64）和 `revision`（清单紧凑 JSON 的 SHA-256 Base64 前 16 位）。
 
+### 3. 查看与维护统计看板
+
+[`/stats/`](https://eigbit.github.io/stats/) 使用 Vercount 的 `GET /api/v2/log?url=…` 只读接口，沿用上述项目地址及 `page_pv`、`site_uv` 字段。根首页与看板本身不计入。各项目 UV 相加未经跨站去重。不蒜子是独立的备用数据源，未计入本看板。
+
+- GitHub Pages 构建时由 [`stats/entries.json`](./stats/entries.json) 提供入口清单。看板只取形如 `/<项目名>/index.html` 的一级项目，排除 `stats` 和嵌套详情页。项目目录名应与 `data-project` 一致，使用字母、数字或连字符。
+- 新站点仍需接入上面的统计脚本。可在 [`stats/dashboard.js`](./stats/dashboard.js) 的 `projects` 中登记名称和图标。纯静态预览或入口清单读取失败时使用这份登记表。
+- 看板按需读取计数，短时间重开会复用本地缓存。点击“刷新数据”可重新获取。数据不全时展示已读小计，读取失败的行与真实零访问分开标记。
+- 看板公开可访问，设置了 `noindex, nofollow`，没有登录限制。请勿放置凭据或访客个人信息。
+
 ---
 
 ## 本地开发与预览
@@ -121,6 +132,7 @@ cd eigbit.github.io
 # 启动本地静态服务器预览（任选其一）
 python3 -m http.server 8080
 # 然后在浏览器访问：
+# http://localhost:8080/stats/
 # http://localhost:8080/pawtone/
 # http://localhost:8080/astra/
 # http://localhost:8080/bonus-tax/

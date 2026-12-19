@@ -1,0 +1,5 @@
+---
+layout: null
+---
+{% assign entries = site.static_files | concat: site.pages | where: "name", "index.html" %}
+{{ entries | map: "path" | jsonify }}
