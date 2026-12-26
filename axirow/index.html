@@ -326,10 +326,8 @@ details[open]>summary:after{background-size:94% 1.6px,0 0}
 .outro-row{display:flex;align-items:center;justify-content:space-between;padding:100px 0}
 .outro h2{font-size:clamp(38px,3.75vw,55px)}
 .outro .trial{margin-top:28px}
-.signature{width:52%;position:relative}
-.signature video{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 94%,transparent);filter:brightness(1.002)}
-#motion{position:absolute;bottom:-20px;right:6%;width:44px;height:44px;background:var(--soft);border-radius:50%;display:grid;place-items:center}
-#motion svg{width:17px}
+.signature{width:52%}
+.signature video{pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 94%,transparent);filter:brightness(1.002)}
 footer{background:#fdf9f8}
 .foot{padding:30px 0;gap:24px;border-top:1px solid var(--rule);font-size:14px;color:var(--text)}
 .foot .brand{font-size:18px}
@@ -370,7 +368,7 @@ html:lang(en) .reg-title{gap:8px}
 html:lang(en) .works b{letter-spacing:-.02em}
 html:lang(en) .board b{line-height:1.35}
 @media(hover:hover){
- .mast nav a:hover,.jump:hover,summary:hover,.works button:hover,#motion:hover,.tools button:hover,.board:hover,:is(.channels,.choices,.switch,.slide-bar) button:hover,.days button:hover{color:var(--red)}
+ .mast nav a:hover,.jump:hover,summary:hover,.works button:hover,.tools button:hover,.board:hover,:is(.channels,.choices,.switch,.slide-bar) button:hover,.days button:hover{color:var(--red)}
  .trial:hover{background:#ab301e}
  .trial:hover svg{transform:translateX(4px)}
  .works button:hover svg{opacity:1;transform:none}
@@ -545,7 +543,6 @@ html:lang(en) .board b{line-height:1.35}
  .outro h2{font-size:clamp(29px,8.55vw,40px)}
  .outro .trial{margin-top:24px}
  .signature{width:100%}
- #motion{right:0;bottom:-30px;width:40px;height:40px}
  .foot{padding:20px 0;gap:14px;font-size:13px;flex-wrap:wrap}
  .foot .jump{font-size:13px}
  .tools{height:auto;min-height:56px;gap:7px;padding:0 6px 0 13px}
@@ -611,7 +608,7 @@ html:lang(en) .board b{line-height:1.35}
  :root{--nav:50px}
  *{print-color-adjust:exact}
  .mast{position:relative}
- .mast nav,.menu,.actions,.trial,#motion,.foot .jump{display:none}
+ .mast nav,.menu,.actions,.trial,.foot .jump{display:none}
  .hero-row,.chapter,.outro-row{padding:30px 0}
  .hero-row,.work-row,.team-row,.gallery-row,.examples,.questions details,.outro{break-inside:avoid}
 }
@@ -624,9 +621,6 @@ html:lang(en) .board b{line-height:1.35}
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></symbol>
-<symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3"/></symbol>
-<symbol id="replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5"/></symbol>
 <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
 </svg>
 <a href="#intro" class="skip" data-en="Skip to content">跳到正文</a>
@@ -847,8 +841,7 @@ html:lang(en) .board b{line-height:1.35}
   <div class="wrap outro-row">
     <div><h2 data-en="Try it with your data">用自己的数据试试</h2>
       <a href="https://axirow.ai/ai-chat" class="trial" data-en="Try axirow">立即试用<svg><use href="#arrow"/></svg></a></div>
-<div class="signature"><video muted playsinline preload="none" poster="assets/signature.jpg?v=d8718a54b9bf" aria-label="axirow 动态字标" data-en-label="Animated axirow logo" src="assets/brand-motion.mp4?v=821513cbc81e" width="990" height="330"></video>
-<button id="motion" aria-label="播放标志动画"><svg><use href="#play"/></svg></button></div>
+<div class="signature"><video muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" poster="assets/signature.jpg?v=d8718a54b9bf" aria-label="axirow 动态字标" data-en-label="Animated axirow logo" src="assets/brand-motion.mp4?v=821513cbc81e" width="990" height="330"></video></div>
 </div></section>
 </main>
 <footer><div class="wrap foot"><b>© axirow</b><span data-en="AI for data collection and analysis">全链路数据 AI 助手</span><a class="jump" href="#top" data-en="Back to top">回到顶部<svg><use href="#down"/></svg></a></div></footer>
@@ -1003,38 +996,34 @@ modal.onclose=()=>{
   setZoom(false);
   last?.focus({preventScroll:true});
 };
-const video=one('.signature video'), motion=one('#motion');
+const video=one('.signature video');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-function showMotionControl(){
-  const state=video.ended?'replay':video.paused?'play':'pause';
-  const label={
-    play:t('播放标志动画','Play logo animation'),
-    pause:t('暂停标志动画','Pause logo animation'),
-    replay:t('重播标志动画','Replay logo animation')
-  }[state];
-  motion.setAttribute('aria-label',label);
-  motion.title=label;
-  motion.querySelector('use').setAttribute('href','#'+state);
-}
-['play','pause','ended'].forEach(event=>video.addEventListener(event,showMotionControl));
 const fallback=()=>{
   one('.signature').innerHTML='<span class="brand" aria-label="axirow"><span class="mark"></span><span class="name"></span></span>';
 };
 video.addEventListener('error',fallback);
 if(video.error) fallback();
-let interacted=false;
-motion.onclick=()=>{interacted=true; if(video.paused) video.play().catch(()=>{});else video.pause()};
+let logoInView=!('IntersectionObserver' in window);
+function syncLogo(){
+  if(video.error)return;
+  if(!logoInView || document.hidden || reduced.matches){
+    video.pause();
+    if(reduced.matches && video.currentTime>0)video.currentTime=0;
+  }else if(video.paused){
+    // Browsers that block muted playback keep the static wordmark.
+    video.play().catch(()=>{});
+  }
+}
 if('IntersectionObserver' in window){
   const watcher=new IntersectionObserver(([entry])=>{
-    if(entry.isIntersecting && entry.intersectionRatio>=.7 && !interacted && !reduced.matches && !document.hidden){
-      interacted=true;
-      video.play().catch(()=>{});
-    }else if(!entry.isIntersecting && !video.paused) video.pause();
-  },{threshold:[0,.7]});
+    logoInView=entry.isIntersecting;
+    syncLogo();
+  });
   watcher.observe(one('.signature'));
 }
-reduced.addEventListener('change',()=>{if(reduced.matches)video.pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause()});
+reduced.addEventListener('change',syncLogo);
+document.addEventListener('visibilitychange',syncLogo);
+syncLogo();
 
 
 // A single set of illustrative payments feeds the hero and the day-by-day view.
@@ -1176,7 +1165,6 @@ locale.init({
     renderStory();
     renderZoomLabel();
     renderBoard();
-    showMotionControl();
     all('.works button').forEach(button=>{
       const name=button.querySelector('b');
       if(locale.language==='en')button.setAttribute('aria-description',name.dataset.en+' · '+button.querySelector('em').textContent);
