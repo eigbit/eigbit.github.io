@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-en="axirow · AI for data collection and analysis">axirow · 全链路数据 AI 助手</title>
-<meta name="description" content="从埋点到看板，用同一套口径。用 axirow 设计埋点、分析已有数据，把业务问题做成可以核对的看板和报告。" data-en-content="Use axirow’s AI to plan event tracking, analyze existing data and create dashboards and reports with the same metric definitions.">
+<meta name="description" content="周四的销售额为什么降了？跟着一组模拟订单，看看 axirow 怎样按团队口径查数据、追踪新功能和生成周报。" data-en-content="Why did sales dip on Thursday? See how axirow compares sales by channel, plans tracking and prepares your weekly report.">
 <meta name="theme-color" content="#fbf8f7">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
@@ -16,8 +16,8 @@
 <meta property="og:site_name" content="axirow">
 <meta property="og:url" content="https://eigbit.github.io/axirow/">
 <meta property="og:title" content="axirow · 全链路数据 AI 助手">
-<meta property="og:description" content="从埋点到看板，用同一套口径。One set of metrics, from first event to final report.">
-<meta property="og:image" content="https://eigbit.github.io/axirow/assets/preview.jpg?v=088336363386">
+<meta property="og:description" content="周四的销售额为什么降了？用一组模拟订单看 axirow 怎么分析。Explore a drop in sales with axirow.">
+<meta property="og:image" content="https://eigbit.github.io/axirow/assets/preview.jpg?v=ebab9e3ed1c2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="axirow">
@@ -117,7 +117,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .wrap{width:min(1200px,87vw);margin-inline:auto}
 .mast{position:sticky;top:0;z-index:5;background:var(--paper)}
 .mast.scrolled{box-shadow:0 1px 0 #34202914}
-.headrow,.foot,.section-head,.actions,.tools,.tools>div,.demo-h,.jump,.trial,.brand,.enlarge,.menu,.close{display:flex;align-items:center}
+.headrow,.foot,.actions,.tools,.tools>div,.demo-h,.jump,.trial,.brand,.menu,.close{display:flex;align-items:center}
 .headrow{height:var(--nav);justify-content:space-between}
 .brand{gap:.5em;font-size:24px;width:max-content;flex-shrink:0}
 .mark,.name{display:block;background-image:var(--logo);background-repeat:no-repeat;flex-shrink:0}
@@ -125,80 +125,203 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .name{width:4.48em;height:1.069em;background-size:164.2% auto;background-position:47% 92%}
 .mast nav{display:flex;align-items:center;gap:clamp(28px,3.24vw,58px);font-size:15px;font-weight:500}
 .mast nav a{display:flex;align-items:center;min-height:44px}
-.trial,.jump,.enlarge,.steps h3,.try h3,summary,.demo-h,.switch button{font-weight:600}
-.trial{gap:22px;width:fit-content;min-height:55px;justify-content:center;border-radius:50px;padding:0 27px 0 31px;background:var(--ink);color:var(--white);font-size:17px;transition:background .2s}
+.trial,.jump,summary,.demo-h,.switch button{font-weight:600}
+.trial{white-space:nowrap;gap:22px;width:fit-content;min-height:55px;justify-content:center;border-radius:50px;padding:0 27px 0 31px;background:var(--ink);color:var(--white);font-size:17px;transition:background .2s}
 .trial svg{width:23px;height:23px;transition:transform .35s var(--ease)}
 .compact{font-size:15px;min-height:43px;padding:0 23px}
 .menu{display:none}
-.hero{position:relative;overflow:hidden}
-.hero-row{display:flex;align-items:center;min-height:clamp(544px,42vw,645px);position:relative;padding:56px 0 79px}
-.intro-text{position:relative;z-index:1;width:50%;pointer-events:none}
-.intro-text>*{pointer-events:auto}
-h1,h2{font-family:var(--head);font-weight:690;line-height:1.21;letter-spacing:-.038em;text-wrap:balance}
-h1{font-size:clamp(56px,5.2vw,76px);margin-left:-.03em;width:fit-content}
-h2{font-size:clamp(34px,3.04vw,45px);line-height:1.3}
+
+/* Type and editorial layout */
+.head-actions{display:flex;align-items:center;gap:clamp(18px,2.2vw,30px)}
+.head-actions .compact,.mast nav a{white-space:nowrap}
+.intro-text,.art,.definition,.steps,.semantic-copy,.outputs,.registry{min-width:0}
+h1,h2{font-family:var(--head);font-weight:690;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(52px,5.45vw,78px);line-height:1.18;margin-left:-.03em}
+h2{font-size:clamp(32px,3.1vw,44px);line-height:1.3}
+h3{line-height:1.4;letter-spacing:-.015em;font-weight:600}
+h4{margin:0;font-size:16px}
 p{color:var(--text);text-wrap:pretty}
-.intro-text p{max-width:min(25em,91%);font-size:clamp(17px,1.32vw,19px);margin-top:26px;line-height:1.82}
-.actions{gap:36px;margin-top:38px}
-.jump{gap:8px;font-size:16px;min-height:44px}
-.jump svg{width:18px;stroke-width:1.85}
-.art{position:absolute;width:64%;right:-6.2%;top:48.5%;transform:translateY(-50%);mask-image:linear-gradient(to right,transparent,#000 14%,#000 96%,transparent)}
-.art img{mask-image:linear-gradient(to bottom,transparent,#000 13%,#000 89%,transparent)}
-.chapter{padding:clamp(80px,7.65vw,124px) 0}
+small{font-size:14px;font-weight:450;color:var(--muted);line-height:1.45}
+.actions{gap:28px;margin-top:34px}
+.jump{white-space:nowrap;gap:8px;min-height:44px;font-size:16px}
+.jump svg{width:18px;height:18px}
+.hero-row,.work-row,.team-row,.gallery-row,.faq-row{display:grid;align-items:center}
+.hero-row{grid-template-columns:minmax(0,44fr) minmax(0,52fr);gap:4%;min-height:clamp(534px,41.5vw,632px);padding:64px 0 83px}
+.intro-text p{text-wrap:pretty;font-size:clamp(17px,1.3vw,19px);max-width:22em;line-height:1.78;margin-top:26px}
+@media(min-width:380px) and (max-width:760px),(min-width:880px){
+ html:lang(zh) .intro-text .lead{display:block}
+}
+.tracking-link{white-space:nowrap;text-decoration:underline;text-decoration-color:#b8a8a1;text-decoration-thickness:1px;text-underline-offset:.24em}
+.tracking-link:hover,.tracking-link:focus-visible{color:var(--red);text-decoration-color:currentColor}
+.chapter{padding:clamp(76px,7.7vw,114px) 0}
 .workflow,.faq{background:var(--white)}
-.section-head{justify-content:space-between;gap:32px;align-items:end}
-.section-head p,.gallery-text>p{margin-top:16px;font-size:18px}
-.switch{padding:5px;display:inline-flex;gap:2px;border-radius:40px;background:#f3eeeb;flex-shrink:0;align-self:center}
-.switch button{min-height:44px;font-size:15px;border-radius:24px;padding:0 23px;color:var(--text)}
-.switch [aria-pressed="true"]{background:var(--ink);color:var(--white)}
-.work-row{display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:7%;margin-top:56px}
-.steps,.mini-list{padding:0;list-style:none}
-.steps li{position:relative;padding-left:44px;min-height:96px}
-.steps li+li{margin-top:35px}
-.steps li:not(:last-child):before{content:"";position:absolute;left:9px;top:20px;height:calc(100% + 35px);width:1.5px;background:linear-gradient(var(--apricot),#ffd7cb)}
-.steps li:after{content:"";position:absolute;left:2px;top:9px;width:16px;height:16px;border-radius:50%;background:var(--apricot);outline:5px solid var(--white)}
-.steps li:nth-child(2):after{background:#ff7d48}
-.steps li:last-child:after{background:var(--coral)}
-.steps h3{font-size:22px;letter-spacing:-.02em;margin-bottom:7px;line-height:1.5}
-.steps p{font-size:16px;line-height:1.8;max-width:28em}
-.definition{background:#fcf4ef;border-radius:20px;padding:33px clamp(28px,3vw,48px) 36px}
-.demo-h{gap:10px;font-size:19px}
-.demo-h svg{color:var(--red);width:24px;height:24px}
-small{margin-left:auto;font:500 14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--muted)}
-.formula{width:fit-content;margin:30px auto 18px;text-align:center;font-size:clamp(19px,1.7vw,25px);font-weight:600;letter-spacing:.015em}
-.formula span{display:block;padding:5px 18px}
-.formula span+span{border-top:1.5px solid var(--ink)}
-.rule{font-size:14px;text-align:center}
-.try{border-top:1px solid #e6d7d2;margin-top:28px;padding-top:23px}
-.try h3{font-size:17px}
-.testcases{display:flex;gap:9px;margin:12px 0 15px;flex-wrap:wrap}
-.testcases button{font-size:14px;border-radius:30px;border:1px solid #dac9c2;background:var(--white);min-height:38px;padding:0 17px}
-.testcases button[aria-pressed=true]{color:#962612;background:#ffe5db;border-color:#c1492b;font-weight:600}
-#decision{font-size:15px;min-height:3.4em;color:#67362f}
-.gallery-row{display:grid;grid-template-columns:38% 55%;gap:7%;align-items:center}
-.gallery-text p{max-width:23em;line-height:1.85}
-.works{margin-top:36px}
-.works button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border-top:1px solid var(--rule);padding:22px 0;gap:14px}
-.works button:last-child{border-bottom:1px solid var(--rule)}
-.works b,.works em{display:block;line-height:1.5;font-style:normal}
-.works b{font-size:20px}
-.works em{font-size:15px;margin-top:7px;color:var(--text)}
-.works button[aria-pressed=true]{color:var(--red)}
-.works button[aria-pressed=false] svg{opacity:.44}
-.board{position:relative;display:block;width:100%;cursor:zoom-in}
-.board img{border-radius:13px;box-shadow:0 18px 56px -26px #45261b3b}
-.enlarge{position:absolute;right:16px;bottom:16px;padding:8px 15px;gap:7px;background:var(--ink);color:var(--white);border-radius:25px;font-size:14px}
-.enlarge svg{width:16px}
-figcaption{font-size:14px;color:var(--muted);margin-top:21px;text-align:center}
-.faq-row{display:grid;grid-template-columns:34% 66%;align-items:start}
-.questions{margin-top:-3px}
-details{border-bottom:1px solid var(--rule)}
-summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:24px;list-style:none;line-height:1.45;font-size:20px;padding:25px 2px}
-details:first-child summary{padding-top:12px}
+.work-row,.team-row{grid-template-columns:41% 51%;justify-content:space-between}
+
+/* The same channel selection drives the two lines, amount labels and analysis. */
+.art{container-type:inline-size}
+.plot-meta,.channels,.reading,.switch,.choices,.demo-h,.reg-title,.slide-bar{display:flex;align-items:center}
+.plot-meta,.reg-title,.demo-h{justify-content:space-between}
+.plot-meta{border-bottom:1px solid var(--rule)}
+.channels,.switch,.choices,.slide-bar{gap:clamp(20px,2.1vw,32px)}
+.channels button,.choices button,.switch button,.slide-bar button{position:relative;padding:10px 0 13px;color:var(--text);font-size:16px;line-height:1.5;min-height:44px;font-weight:500}
+.channels button:after,.choices button:after,.switch button:after,.slide-bar button:after{content:"";position:absolute;left:0;bottom:-1px;right:0;height:2px;background:var(--red);transform:scaleX(0);transition:transform .22s var(--ease)}
+:is(.channels,.switch,.choices,.slide-bar) [aria-pressed=true]{font-weight:600;color:var(--red)}
+:is(.channels,.switch,.choices,.slide-bar) [aria-pressed=true]:after{transform:scaleX(1)}
+.chart-space{position:relative;--last:26.9%;--now:74.62%;height:clamp(218px,45cqw,300px);margin-top:15px}
+.hero-graph{display:block;width:100%;height:100%;overflow:visible;stroke:none}
+.hero-graph>path{vector-effect:non-scaling-stroke}
+.rulings{stroke:#ddd2cd;stroke-dasharray:2 6;stroke-width:1.1}
+.current-line{stroke:#ef5436;stroke-width:4.4}
+.compare-line{stroke:#433847;stroke-width:2.7}
+.hatch{opacity:.57}
+.thursday{stroke:#d94e31;stroke-dasharray:2 5;stroke-width:1.5}
+.quote,.pin{position:absolute;left:50%;top:var(--level);pointer-events:none}
+.was{--level:var(--last);--accent:#433847}
+.now{--level:var(--now);--accent:#bf361d}
+.pin{width:14px;height:14px;border:2px solid var(--paper);border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
+.pin.now{width:17px;height:17px;background:#ef5436;box-shadow:0 0 0 6px #ef543617}
+.chart-space.near .pin{width:13px;height:13px;box-shadow:none;border-width:1.5px}
+.chart-space.near .pin.was{clip-path:inset(0 0 40%)}
+.chart-space.near .pin.now{clip-path:inset(40% 0 0)}
+.quote{display:flex;align-items:center;gap:7px;transform:translate(-50%,14px);white-space:nowrap;line-height:1.2;color:var(--accent);font-size:14px;font-weight:500}
+.quote.was{transform:translate(-50%,calc(-100% - 12px))}
+.quote b{font:600 clamp(18px,3.65cqw,23px)/1.1 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:-.03em}
+.quote.now b{font-weight:700}
+.weekday-labels{width:105%;margin-left:-2.5%;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:var(--text);font-size:14px}
+.weekday-labels span:nth-child(4){font-weight:600;color:var(--red)}
+.reading{justify-content:flex-start;align-items:flex-start;gap:13px;text-align:left;min-height:4.4em;margin-top:24px;padding-top:22px;border-top:1px solid var(--rule)}
+.reading .mark{font-size:18px;margin-top:1px}
+.reading p span{display:inline-block}
+.reading p{color:var(--ink);text-wrap:balance;font-size:clamp(16px,2.9cqw,18px);line-height:1.68;font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+ .hero-graph>path:not(.rulings){transition:d .44s var(--ease)}
+ .pin,.quote{transition:top .44s var(--ease)}
+}
+.flow-first .art{display:none}
+.switch{border-bottom:1px solid var(--rule)}
+.quick-demo{padding-left:7%}
+.quick-demo h2{font-size:clamp(26px,2.05vw,32px);margin-top:26px}
+.mini-list{margin-top:16px;padding-left:1.4em;color:var(--text)}
+.mini-list li{padding:6px 0 6px 4px;font-size:17px}
+.mini-list li::marker{color:var(--red);font-weight:600}
+
+/* The follow-up question sits alongside its supporting records. */
+.workflow{padding-top:clamp(56px,5vw,80px)}
+.choices{border-bottom:1px solid var(--rule);gap:36px}
+.choices button{font-size:19px;padding:10px 0 16px}
+.work-row{align-items:start;margin-top:47px}
+.steps p,.semantic-copy p,.gallery-text>p{font-size:clamp(16px,1.18vw,17px);line-height:1.82;margin-top:21px}
+.steps p+p{margin-top:13px}
+.ledger .demo-h{margin-bottom:13px}
+.demo-h h3,.reg-title h3{font-size:21px;font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:16px}
+th,td{padding:13px 0 13px 6px;line-height:1.45;border-bottom:1px solid var(--rule);font-weight:500}
+th:first-child{padding-left:0;text-align:left}
+thead th{color:var(--text);font-weight:450;font-size:14px}
+tbody tr:last-child>*{font-weight:600}
+.negative{color:var(--red)}
+code{font:.92em/1.6 Menlo,Consolas,monospace}
+.events :is(th,td):nth-child(2){text-align:left}
+.events code{font-size:.86em;color:var(--text)}
+summary{position:relative;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:22px;line-height:1.5;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"";width:19px;flex:none;height:19px;background:linear-gradient(currentColor 0 0) center/18px 1.7px no-repeat,linear-gradient(currentColor 0 0) center/1.7px 18px no-repeat}
-details[open]>summary:after{background-size:18px 1.7px,0 0}
-details p{font-size:16px;line-height:1.86;margin:0 3em 24px 2px;max-width:39em}
+summary:after{content:"";display:block;width:1em;height:1em;flex:none;background:linear-gradient(currentColor 0 0) center/94% 1.6px no-repeat,linear-gradient(currentColor 0 0) center/1.6px 94% no-repeat}
+details[open]>summary:after{background-size:94% 1.6px,0 0}
+.calculator summary{font-size:15px;min-height:54px;color:var(--red);font-weight:600}
+.formula{font-weight:600;margin:4px 0 3px;font-size:18px}
+.rule,#decision{font-size:15px}
+.testcases{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0 12px}
+.testcases button{border:1px solid #dacdc7;border-radius:8px;padding:5px 16px;min-height:40px;font-size:14px}
+.testcases button[aria-pressed=true]{background:#fcece5;border-color:#c65436;color:#973019;font-weight:600}
+#decision{min-height:3.4em}
+.team{background:var(--ink);color:var(--paper)}
+.semantic-copy p{color:#ebe4e7;font-size:16px}
+.semantic-copy h3{color:#ffb784;font-size:19px;margin:25px 0 0}
+.semantic-copy h3+p{margin-top:6px}
+.reg-title{gap:12px;padding-bottom:22px}
+.reg-title svg{color:#ffab76;width:25px;height:25px}
+.reg-title small{margin-left:auto;color:#d0c5cd}
+.handoff{margin:0}
+.handoff>div{display:grid;grid-template-columns:7em 1fr;align-items:baseline;padding:22px 0;gap:10px;line-height:1.8;border-top:1px solid #ffffff2e}
+.handoff>div:last-child{padding-bottom:0}
+.handoff dt{font-weight:600;color:#ffb784}
+.handoff dd{margin:0;text-wrap:pretty}
+.handoff code{color:#ffcebe}
+
+
+/* One weekly report, four ways of reading it. */
+.gallery-row{grid-template-columns:36% 56%;justify-content:space-between}
+.works{margin-top:32px;border-top:1px solid var(--rule)}
+.works button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;min-height:64px;padding:13px 0;border-bottom:1px solid var(--rule);text-align:left}
+.works button>span{display:flex;align-items:baseline;gap:17px}
+.works b{font-size:18px;font-weight:600}
+.works em{color:var(--text);font-size:15px;font-style:normal}
+.works svg{width:21px;height:21px;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .3s var(--ease)}
+.works button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+.works button[aria-pressed=true] svg{opacity:1;transform:none}
+.outputs{display:grid;align-content:center;min-height:clamp(445px,39vw,554px)}
+.poster{background:#fef7ea;text-align:center}
+.poster figcaption{padding:0 5% 5%;position:relative;margin-top:-3%}
+.poster strong,.poster span,.poster small{display:block}
+.poster strong{font:690 clamp(21px,2vw,27px)/1.4 var(--head);letter-spacing:-.02em}
+.poster span{text-wrap:balance;font-size:16px;margin-top:9px;color:var(--text)}
+.poster small{margin-top:12px}
+.sample,.sheet{background:var(--white);padding:6.55%}
+.chart-key,.daily-values,.chart-key span,.folio,.split-labels{display:flex;align-items:center}
+.chart-key{gap:18px;font-size:14px;color:var(--text);margin:24px 0 5px}
+.chart-key span{gap:7px}
+.chart-key span:not(:last-child):before{content:"";display:block;height:10px;width:10px;background:#585061}
+.chart-key span:first-child:before{background:#ed6140}
+.chart-key span:last-child{margin-left:auto}
+.daily-values{gap:17px;font-size:clamp(21px,2.1vw,29px);line-height:1.2;letter-spacing:-.02em}
+.daily-values b{color:var(--red)}
+.daily-values span{color:#585061}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:22px 0 14px;border-bottom:1px solid var(--rule)}
+.days button{color:var(--text);font-size:14px;padding:0 0 12px}
+.days button .pair{display:flex;align-items:flex-end;justify-content:center;gap:5%;height:clamp(118px,11.5vw,162px);border-bottom:1px solid var(--rule);margin-bottom:9px}
+.pair i{display:block;width:23%;max-width:24px;background:#ed6140}
+.pair i+i{background:#585061}
+.days button:not([aria-pressed=true]) i{opacity:.45}
+.days button[aria-pressed=true]{color:var(--red);font-weight:600;box-shadow:0 2px 0 currentColor}
+.insight p{min-height:3.36em;color:var(--ink);line-height:1.68}
+.slides{container-type:inline-size}
+.slide{color:#fffaf5;background:var(--ink);padding:5.5% 6.25%;width:100%;aspect-ratio:16/9}
+.folio,.split-labels{font-size:14px;line-height:1.4;justify-content:space-between;gap:6px}
+.slide .folio,.split-labels{font-size:clamp(12px,2.6cqw,16px)}
+.slide h3{margin:6.3cqw 0;font:690 5.65cqw/1.32 var(--head);letter-spacing:-.03em}
+.split-chart{height:4.9cqw;background:#bcafc2}
+.split-chart i{display:block;width:96.4286%;height:100%;background:#ff9365}
+.split-labels{margin-top:1.4cqw}
+.split-labels span:first-child{color:#ffbf95}
+.next-slide{background:#ffebe0;color:var(--ink)}
+.next-slide h3{margin:6.1cqw 0 3.55cqw}
+.next-slide ol{font-size:3.25cqw;padding-left:1.35em;line-height:1.95}
+.next-slide li::marker{font-weight:600;color:var(--red)}
+.slide-bar{justify-content:center;margin-top:12px}
+.slide-bar button{font-size:15px;padding-inline:7px}
+.sheet .folio{padding-bottom:12px;border-bottom:1px solid var(--rule);color:var(--text)}
+.sheet h3{margin:21px 0 12px;font:690 clamp(24px,2vw,30px)/1.25 var(--head);letter-spacing:-.03em}
+.sheet h4{margin-top:15px}
+.sheet p{font-size:15px;line-height:1.8}
+.report-strip{display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:5px 15px;margin:23px 0;color:var(--ink);font-size:15px;text-align:right}
+.report-strip b{text-align:left;font-weight:500}
+.report-strip i{height:12px;background:#ea6946}
+.report-strip i:last-of-type{width:3.7037%;background:#585061}
+.examples{margin-top:84px;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 2.5%;align-items:start}
+.examples>div{grid-column:1/-1;display:flex;align-items:baseline;gap:20px;margin-top:34px}
+.examples h3{font-size:24px}
+.examples p{font-size:15px}
+.board{display:grid;align-items:center;grid-template-columns:1fr 22px;width:100%;gap:14px 10px;cursor:zoom-in;text-align:left}
+.board img{grid-column:1/-1;box-shadow:0 2px 14px #48283209;outline:1px solid #442b3610;outline-offset:-1px}
+.board b{font-weight:600}
+.board svg{width:20px;height:20px}
+.faq-row{grid-template-columns:32% 64%;gap:4%;align-items:start}
+.questions details{border-bottom:1px solid var(--rule)}
+.questions details:first-child{border-top:1px solid var(--rule)}
+.questions summary{padding:22px 0;font-size:18px;font-weight:550}
+.questions details[open] summary{color:var(--red)}
+.questions p{font-size:16px;line-height:1.85;margin:0 3em 23px 0;max-width:39em}
+
 .outro{background:#fdf9f8}
 .outro-row{display:flex;align-items:center;justify-content:space-between;padding:100px 0}
 .outro h2{font-size:clamp(38px,3.75vw,55px)}
@@ -221,366 +344,6 @@ dialog::backdrop{background:#1e1720cc}
 .big{height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;background:#eee9e7;outline-offset:-4px}
 .big img{width:100%;height:100%;object-fit:contain}
 .big.original img{width:auto;height:auto;max-width:none}
-.quick-demo{display:none}
-.flow-first .art{display:none}
-.flow-first .quick-demo{display:block!important;width:46%;background:var(--white);border-radius:20px;box-shadow:0 22px 80px -28px #5b2a203b;padding:36px 42px}
-.flow-first .hero-row{justify-content:space-between;gap:3%}
-.quick-demo .demo-h{font-weight:700;line-height:1.2;font-size:20px}
-.quick-demo h2{font-size:clamp(23px,2vw,29px);margin:24px 0 18px}
-.quick-demo .switch button{min-height:39px;font-size:14px}
-.mini-list{margin-top:25px}
-.mini-list li{display:flex;align-items:start;gap:13px;margin-top:13px;font-size:16px;line-height:1.7;color:var(--text)}
-.mini-list li:before{content:"";display:block;flex-shrink:0;width:10px;height:10px;margin-top:8px;border-radius:50%;background:var(--apricot)}
-.mini-list li:last-child:before{background:var(--coral)}
-@media(hover:hover){
-.trial:hover{background:#4f3942}
-.trial:hover svg{transform:translateX(4px)}
-.mast nav a:hover,.jump:hover,summary:hover,.works button:hover,.switch button[aria-pressed=false]:hover,#motion:hover,.tools button:hover{color:var(--red)}
-.testcases button:hover{border-color:var(--red)}
-}
-@media(max-width:1120px){
-:root{--nav:74px}
-.wrap{width:89vw}
-h1{font-size:5.4vw}
-.hero-row{min-height:510px}
-.art{width:62%;right:-6%}
-.actions{gap:24px;margin-top:30px}
-.intro-text p{font-size:17px;max-width:92%}
-.section-head p,.gallery-text>p{font-size:16px}
-.steps h3{font-size:20px}
-.steps p{font-size:15px}
-.work-row{gap:4%;grid-template-columns:43% 53%}
-.testcases{gap:7px}
-.testcases button{padding:0 13px}
-.flow-first .quick-demo{padding:30px 28px}
-.gallery-row{grid-template-columns:38% 56%;gap:6%}
-.gallery-text h2{font-size:32px}
-.works b,summary{font-size:18px}
-.works button{padding:18px 0}
-}
-@media(max-width:900px){
-.hero-row{min-height:465px}
-.brand{font-size:20px}
-.trial{font-size:16px;padding:0 21px;min-height:50px;gap:15px}
-.compact{font-size:14px;min-height:42px}
-.jump{font-size:15px}
-.intro-text p{font-size:16px;margin-top:19px}
-.art{width:61%}
-.switch button{font-size:14px;padding:0 17px}
-h2{font-size:30px}
-.section-head{gap:18px}
-.work-row{gap:32px;grid-template-columns:1fr 1.13fr}
-.definition{padding:26px 20px}
-.steps li{padding-left:32px}
-.testcases button{font-size:13px;padding:0 10px}
-.steps li+li{margin-top:27px}
-.steps li:not(:last-child):before{height:calc(100% + 27px)}
-.works{margin-top:26px}
-.works em{font-size:14px}
-.gallery-row{gap:4%;grid-template-columns:40% 56%}
-.faq-row{grid-template-columns:28% 72%}
-.mini-list li{font-size:14px;gap:10px}
-.flow-first .quick-demo{width:48%;padding-inline:22px}
-.quick-demo h2{font-size:20px}
-}
-@media(max-width:760px){
-:root{--nav:68px}
-.wrap{width:min(88.5vw,550px)}
-.headrow{width:90vw}
-.mast .brand{font-size:19px;gap:.36em}
-.mast nav{display:none;position:absolute;left:0;right:0;top:100%;padding:8px 6vw 20px;background:var(--paper);box-shadow:0 20px 22px -14px #38201c21}
-.mast nav.visible{display:block}
-.mast nav a{border-top:1px solid var(--rule);padding:12px 0;font-size:16px}
-.mast .compact{margin-left:auto;min-height:40px;padding:0 19px}
-.menu{display:flex;min-width:44px;min-height:44px;justify-content:end;margin-right:2px}
-.menu svg{height:24px;width:24px}
-.hero-row{padding:49px 0 24px;flex-direction:column;min-height:unset}
-.intro-text{width:100%}
-h1{font-size:clamp(40px,11.15vw,60px);line-height:1.23}
-.intro-text p{max-width:26em;font-size:16px;line-height:1.8;margin-top:20px}
-.actions{gap:27px;margin-top:26px}
-.actions .trial,.outro .trial{min-height:50px;padding:0 23px}
-.art{position:relative;inset:auto;transform:none;margin:7px -8% 0;width:116%}
-.chapter{padding:67px 0}
-h2,.gallery-text h2{font-size:clamp(27px,6.8vw,34px);letter-spacing:-.035em}
-.section-head{display:block}
-.section-head p,.gallery-text>p{line-height:1.78;margin-top:14px}
-.switch{margin-top:24px}
-.switch button{padding:0 22px;font-size:15px}
-.work-row,.gallery-row,.faq-row{grid-template-columns:1fr;gap:36px}
-.work-row{margin-top:32px}
-.steps li{min-height:0;padding-left:30px}
-.steps li:after{width:13px;height:13px;top:8px;left:3px}
-.steps h3{font-size:19px;margin-bottom:4px}
-.steps p{max-width:100%}
-.definition{padding:23px 21px 18px;border-radius:16px}
-.demo-h{font-size:17px}
-.formula{font-size:20px;margin:22px auto 16px}
-.try{margin-top:22px;padding-top:20px}
-.testcases{margin:10px 0 14px;gap:6px}
-.testcases button{flex-grow:1;padding:0 7px;min-height:42px}
-#decision{min-height:5em}
-.gallery-row{gap:24px}
-.works button{padding:16px 0}
-.works em{margin-top:4px}
-figcaption{font-size:12px;margin-top:18px}
-.enlarge{bottom:9px;right:9px;font-size:13px}
-.faq-row{gap:20px}
-summary,details:first-child summary{padding:19px 0;font-size:17px}
-details p{margin-right:0;font-size:15px}
-.outro-row{padding:62px 0;align-items:start;flex-direction:column;gap:42px}
-.signature{width:100%}
-.outro h2{font-size:35px}
-.foot{gap:14px;padding:21px 0}
-.foot>span{display:none}
-.flow-first .quick-demo{width:100%;margin:40px 0 28px;padding:24px}
-.quick-demo .switch{margin:0}
-.quick-demo h2{font-size:22px}
-.quick-demo .mini-list{margin-top:19px}
-.quick-demo .mini-list li{font-size:15px}
-dialog{height:85vh;height:85dvh}
-.tools{height:56px;font-size:14px;padding:0 6px 0 14px}
-.tools>div{gap:5px;font-size:14px}
-.big{height:calc(100% - 56px)}
-}
-@media(max-width:385px){
-.hero-row{padding-top:38px}
-h1{font-size:11vw}
-h2{font-size:7vw}
-.actions{gap:20px}
-.actions .trial{padding:0 17px;gap:9px}
-.jump{gap:5px}
-.mast .brand{font-size:17px}
-.definition{padding-inline:14px}
-.try h3{font-size:16px}
-.testcases button{padding:0 5px;font-size:12px}
-.quick-demo .switch button{padding-inline:16px}
-}
-@media(prefers-reduced-motion:reduce){
-:root{scroll-behavior:auto}
-*,*:before,*:after{transition:none!important;animation:none!important}
-}
-@media print{
-.mast{position:static}
-.mast nav,.menu,.actions,.trial,#motion,.enlarge,.foot .jump{display:none}
-.chapter{padding:32px 0;break-inside:avoid}
-}
-
-.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(min-width:980px){.intro-text p span{display:block}}
-.intro-text p,.section-head p,.gallery-text p{text-wrap:balance}
-@media(max-width:979px){.intro-text p{max-width:22em}}
-.signature .brand{font-size:clamp(30px,5vw,70px);margin:auto}
-.steps li:after,.mini-list li:before{background-image:radial-gradient(circle at 35% 28%,#fff8,transparent 35%,#fc57001a 70%)!important;box-shadow:inset -2px -2px 4px #d839140b}
-.sample{background:var(--white);padding:clamp(24px,3.05vw,46px);border-radius:18px;box-shadow:0 22px 64px -32px #67432d44}
-.sample h3{font-size:21px;letter-spacing:-.015em}
-.sample .demo-h>svg{width:25px;height:25px}
-.chart-key,.chart-key span,.insight{display:flex;align-items:center}
-.chart-key{margin:26px 0 4px;font-size:14px;gap:22px;color:var(--text)}
-.chart-key span:first-child:before,.chart-key span:nth-child(2):before{content:"";width:19px;height:3px;background:#ed5836;margin-right:7px;border-radius:4px}
-.chart-key span:nth-child(2):before{background:#3c3442}
-.chart-key span:last-child{margin-left:auto}
-.chart-plot svg{display:block;height:auto;width:100%;aspect-ratio:56/22;overflow:visible}
-.days{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px}
-.days button{font-size:14px;min-height:44px;color:var(--text);border-radius:30px}
-.days button[aria-pressed=true]{color:#992814;background:#ffe5db;font-weight:600}
-.days button:hover{color:var(--red);font-weight:600}
-.insight{margin-top:26px;gap:15px;align-items:start;padding-top:24px;border-top:1px solid var(--rule)}
-.insight .mark{margin-top:2px}
-.insight p{font-size:16px;line-height:1.8;min-height:3.6em;color:var(--ink)}
-.foot b{font-size:17px;letter-spacing:-.015em}
-@media(max-width:980px){
-.sample{padding:26px}
-.sample h3{font-size:19px}
-.chart-key{margin-top:22px}
-.insight p{font-size:15px;min-height:5.4em}
-.days button{font-size:13px}
-}
-@media(max-width:560px){
-.sample{padding:22px 17px 16px}
-.sample .demo-h{gap:6px}
-.sample .demo-h>svg{width:20px}
-.chart-key{font-size:13px;gap:13px}
-.chart-plot svg{aspect-ratio:2.1}
-.days button{font-size:13px}
-.insight{gap:11px;margin-top:18px;padding-top:16px}
-.insight p{font-size:14px;min-height:5.4em}
-.sample h3{font-size:17px}
-}
-@media(max-width:360px){.chart-key{font-size:12px;gap:9px}.sample{padding-inline:12px}.sample h3{font-size:16px}.days button{font-size:12px}}
-.team{background:var(--ink);color:var(--paper)}
-.team-row{display:grid;grid-template-columns:42% 50%;align-items:center;justify-content:space-between}
-.team h2{line-height:1.38}
-.team p{color:#e2d9dc;font-size:17px;margin-top:24px;line-height:1.9;max-width:25em;text-wrap:pretty}
-.handoff{margin:0;padding:0}
-.handoff>div{display:grid;grid-template-columns:8.3em auto;align-items:baseline;padding:25px 0;gap:10px;font-size:16px;line-height:1.85}
-.handoff>div+div{border-top:1px solid #ffffff26}
-.handoff dd{margin:0;color:#f4eef1;text-wrap:pretty}
-.handoff dt{color:#ffaf72;font-weight:600;display:flex;align-items:center;gap:12px}
-.handoff dt:before{content:"";width:9px;height:9px;flex-shrink:0;background:currentColor;border-radius:50%}
-.handoff>div:nth-child(2) dt{color:#ff9e70}
-.handoff>div:nth-child(3) dt{color:#ff947b}
-.handoff>div:nth-child(4) dt{color:#ff8884}
-@media(max-width:1100px){.team-row{grid-template-columns:39% 54%}.handoff>div{font-size:15px;grid-template-columns:7.1em auto}.team p{font-size:16px}}
-@media(max-width:760px){.team-row{grid-template-columns:1fr;gap:28px}.handoff>div{padding:19px 0}.handoff>div:last-child{padding-bottom:0}.team p{margin-top:16px}.handoff dt{gap:7px}.handoff dd{line-height:1.75}}
-@media(max-width:365px){.handoff>div{display:block}.handoff dd{margin-left:16px}}
-
-
-@keyframes signal{0%{transform:scale(.72);filter:saturate(.55)}46%{transform:scale(1.22);filter:saturate(1.35)}100%{transform:scale(1);filter:saturate(1)}}
-@media(prefers-reduced-motion:no-preference){
-  .steps.reveal li:after{animation:signal .52s ease-out both}
-  .steps.reveal li:nth-child(2):after{animation-delay:.11s}
-  .steps.reveal li:nth-child(3):after{animation-delay:.22s}
-}
-@media(max-width:760px){.mast nav a:focus:not(:focus-visible){outline:none}}
-
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:42px}
-.choices button{position:relative;text-align:left;border-radius:14px;border:1px solid var(--rule);padding:22px clamp(20px,2.2vw,32px);display:flex;flex-direction:column;align-items:start;gap:5px}
-.choices button span{color:var(--text);font-size:15px}
-.choices button b{font-size:clamp(20px,1.8vw,26px);font-weight:600}
-.choices button svg{position:absolute;right:6%;top:50%;transform:translateY(-50%) rotate(-90deg);transition:transform .3s ease}
-.choices button[aria-pressed=true]{border-color:#d16040;background:#fff3ed}
-.choices button[aria-pressed=true] span{color:var(--red)}
-.choices button[aria-pressed=true] svg{transform:translateY(-50%);color:var(--red)}
-.choices button:hover{border-color:#ce6045}
-.work-row{margin-top:48px}
-.definition{border-radius:16px}
-.formula{width:auto;margin:30px auto 9px;line-height:1.45;font-family:var(--head);font-weight:690;font-size:clamp(20px,1.88vw,28px);letter-spacing:-.02em}
-.rule{text-wrap:balance}
-.team-row{grid-template-columns:40% 52%}
-.semantic-copy>p{font-size:16px;margin-top:12px;max-width:28em}
-.semantic-copy h3{font-size:21px;margin:31px 0 0;color:#ffb788}
-.registry .reg-title{display:flex;align-items:center;gap:13px;border-bottom:1px solid #ffffff35;padding-bottom:21px}
-.reg-title svg{color:#ffab74;width:27px;height:27px}
-.reg-title h3{font-size:23px}
-.reg-title small{color:#cdbfc9}
-.registry code{font-size:.97em;color:#ffdac3;font-family:Menlo,Consolas,monospace}
-.handoff>div{grid-template-columns:7.4em auto;padding:22px 0}
-.handoff>div:last-child{padding-bottom:0}
-.gallery-row{grid-template-columns:36% 56%;gap:8%}
-.outputs{min-width:0}
-.works{margin-top:26px}
-.works button{padding:18px 0}
-.works button>span{display:flex;align-items:baseline;gap:17px}
-.works b{font-size:18px;min-width:4.5em}
-.works em{margin:0;font-size:15px}
-.works button:hover .works em{color:var(--red)}
-.works button[aria-pressed=true] svg{stroke-width:2.2}
-.slide{aspect-ratio:16/9;background:#312636;color:#fffcfc;padding:6%;position:relative;overflow:hidden}
-.slide .folio,.sheet .folio{font-size:14px;display:flex;align-items:center;justify-content:space-between}
-.slide .folio{color:#ffb382}
-.slide h3{font-family:var(--head);font-weight:690;line-height:1.37;letter-spacing:-.025em;font-size:clamp(22px,2.25vw,34px);margin:6.5% 0 10px}
-.slide svg{width:104%;height:48%;position:absolute;bottom:-3%;left:0;pointer-events:none}
-.slide p{font-size:15px;color:#ebdbe3}
-.slides{border-radius:12px;overflow:hidden;box-shadow:0 22px 64px -32px #67432d44;container-type:inline-size}
-.slide h3{font-size:4.95cqw}
-.slide p,.slide .folio{font-size:2.5cqw}
-.next-slide{background:#fff0e3;color:var(--ink)}
-.next-slide .folio{color:#92381c}
-.next-slide ol{padding:0 0 0 1.4em;font-size:2.95cqw;line-height:1.9;margin-top:4%}
-.slide-bar{display:flex;justify-content:center;gap:22px;margin-top:20px}
-.slide-bar button{padding:10px 20px;border-radius:26px;font-size:15px;min-height:44px}
-.slide-bar [aria-pressed=true]{background:var(--ink);color:white}
-.sheet{background:#fffefd;padding:7%;box-shadow:0 22px 64px -32px #67432d44;border-radius:8px}
-.sheet .folio{padding-bottom:13px;border-bottom:1px solid var(--rule);color:var(--red)}
-.sheet h3{font-size:clamp(22px,2vw,30px);margin:18px 0 6px;font-weight:600}
-.sheet h4{font-size:17px;margin:14px 0 4px}
-.sheet p{font-size:15px;line-height:1.78}
-.report-strip{display:grid;grid-template-columns:4em 1fr 5em;align-items:center;gap:0 14px;margin:14px 0;padding:10px 0;border-block:1px solid var(--rule);font-size:14px}
-.report-strip svg{height:auto;width:100%}
-.report-strip span{text-align:right;color:var(--text)}
-.poster{background:#fffaf0;border-radius:15px;overflow:hidden;box-shadow:0 22px 62px -30px #67432d4a}
-.poster img{mix-blend-mode:multiply}
-.poster figcaption{margin:0 0 6%;text-align:center;color:#512d3c}
-.poster figcaption strong{display:block;font-family:var(--head);font-weight:690;font-size:clamp(23px,2.6vw,36px)}
-.poster figcaption>span{display:block;margin:4px 0;font-size:16px}
-.poster small{font-size:13px}
-.examples{margin-top:90px;border-top:1px solid var(--rule);padding-top:50px;display:grid;grid-template-columns:repeat(3,1fr);gap:27px}
-.examples>div{grid-column:1/-1;display:flex;align-items:baseline;gap:24px}
-.examples h3{font-size:25px;font-weight:600}
-.examples p{font-size:15px}
-.examples .board{display:grid;align-items:center;grid-template-columns:1fr 24px;gap:16px 12px;text-align:left}
-.examples .board img{grid-column:1/-1;box-shadow:0 9px 32px -19px #42243342;border-radius:10px;background:#efebe8}
-.examples b{font-weight:600;font-size:17px}
-.examples button svg{width:18px;height:18px}
-.examples button:hover{color:var(--red)}
-@media(max-width:1100px){
- .choices button{padding:19px}
- .team-row{grid-template-columns:41% 52%}
- .handoff>div{grid-template-columns:6.2em auto}
- .works button>span{display:block}
- .works em{font-size:14px;margin-top:3px}
- .works button{padding:14px 0}
- .gallery-row{gap:6%;grid-template-columns:34% 60%}
- .examples{gap:20px}
- .semantic-copy h3{font-size:19px}
- .semantic-copy>p{font-size:15px}
-}
-@media(max-width:900px){
- .choices{gap:15px}
- .team-row{grid-template-columns:42% 53%}
- .handoff>div{grid-template-columns:1fr;gap:4px;padding:13px 0}
- .handoff dd{margin-left:20px}
- .examples b{font-size:15px}
- .registry code{font-size:.85em}
- .gallery-row{grid-template-columns:37% 58%;gap:5%}
- .works button{padding:12px 0}
- .gallery-text h2{font-size:30px}
- .sheet{padding:6%}
- .sheet p{font-size:14px}
- .examples>div{display:block}
- .examples p{margin-top:6px}
-}
-@media(max-width:760px){
- .choices{grid-template-columns:1fr;gap:11px;margin-top:28px}
- .section-head h2{max-width:100%;font-size:clamp(25px,6.2vw,32px)}
- .choices button{padding:13px 19px;gap:0}
- .choices button span{font-size:13px}
- .choices button b{font-size:18px;line-height:1.7}
- .work-row{margin-top:36px}
- .team-row,.gallery-row{grid-template-columns:1fr;gap:30px}
- .team h2{font-size:clamp(25px,7vw,36px)}
- .semantic-copy h3{margin-top:24px}
- .semantic-copy>p{max-width:none;margin-top:8px}
- .registry .reg-title{padding:0 0 14px}
- .reg-title h3{font-size:20px}
- .handoff>div{display:grid;grid-template-columns:6.3em auto;gap:5px;padding:17px 0}
- .handoff dd{margin:0}
- .gallery-text h2 br{display:none}
- .gallery-text h2{font-size:clamp(25px,7vw,32px)}
- .gallery-text p{max-width:100%}
- .works{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#ede6e2;border-radius:24px;padding:4px}
- .works button,.works button:last-child{min-height:44px;padding:4px 5px;border:0;justify-content:center;border-radius:22px}
- .works button[aria-pressed=true]{color:var(--white);background:var(--ink)}
- .works b{font-size:14px;text-align:center;min-width:0}
- .works em,.works svg{display:none}
- .examples{margin-top:57px;grid-template-columns:1fr;gap:22px;padding-top:32px}
- .examples h3{font-size:22px}
- .examples>div p{font-size:14px}
- .examples .board{display:grid;grid-template-columns:35% 1fr 20px;gap:18px}
- .examples .board img{grid-column:auto;border-radius:7px}
- .examples b{font-size:15px}
- .gallery-row{gap:23px}
- .slide-bar button{font-size:14px;padding:8px 18px}
- .report-strip{grid-template-columns:3em 1fr 4em;font-size:13px}
- .poster figcaption>span{font-size:14px}
- .slide .folio,.slide p{font-size:max(10px,2.5cqw)}
- .slide h3{font-size:5.3cqw}
- .next-slide ol{font-size:3.4cqw}
-}
-@media(max-width:365px){
- .handoff>div{grid-template-columns:1fr}
- .handoff dd{margin-left:16px}
- .works b{font-size:13px}
- .works button,.works button:last-child{padding-inline:2px}
- .choices button b{font-size:17px}
- .choices button svg{width:18px}
- .formula{font-size:18px}
- .testcases button{padding-inline:4px}
- .examples .board{gap:12px}
- .next-slide ol{line-height:1.6}
-}
-
 
 .language{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 3px;font:600 14px/1.3 "Avenir Next","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);white-space:nowrap;flex:none;cursor:pointer}
 .language[hidden],.language .short{display:none}
@@ -594,165 +357,263 @@ h2{font-size:7vw}
 }
 @media print{.language{display:none!important}}
 
-
-.head-actions{display:flex;align-items:center;gap:clamp(20px,2.2vw,32px)}
-.head-actions .compact,.mast nav a{white-space:nowrap}
-.mast nav{gap:clamp(18px,3vw,45px)}
-.en-only{display:none}
+/* Bilingual type scales. The localized controls share one responsive layout. */
 :root:lang(en){--head:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif}
-:lang(en) body{font-family:var(--head)}
-html:lang(en) small{font-family:var(--head)}
-html:lang(en) .en-only{display:block}
-html:lang(en) h1{font-size:clamp(44px,4.65vw,66px);letter-spacing:-.04em;line-height:1.09;text-wrap:initial;font-weight:700}
-html:lang(en) h2{line-height:1.17;letter-spacing:-.032em}
-html:lang(en) .intro-text p{font-size:clamp(17px,1.31vw,19px);max-width:min(91%,26em);line-height:1.62;text-wrap:pretty;margin-top:22px}
-html:lang(en) .actions{gap:30px;margin-top:30px}
-html:lang(en) .choices button{padding-right:12%}
-html:lang(en) .choices button b{font-size:clamp(19px,1.64vw,23px);line-height:1.4;letter-spacing:-.025em;text-wrap:balance}
-html:lang(en) .steps h3,html:lang(en) .semantic-copy h3{line-height:1.32;letter-spacing:-.025em}
-html:lang(en) .steps p,html:lang(en) .team p,html:lang(en) details p,html:lang(en) .gallery-text p{line-height:1.66}
-html:lang(en) .steps li+li{margin-top:29px}
-html:lang(en) .steps li:not(:last-child):before{height:calc(100% + 29px)}
-html:lang(en) .formula{line-height:1.24;text-wrap:balance;font-size:clamp(21px,1.8vw,26px);letter-spacing:-.03em}
-html:lang(en) .rule{max-width:31em;margin-inline:auto}
-html:lang(en) .demo-h small,html:lang(en) .reg-title small{flex:none;white-space:nowrap}
-html:lang(en) .reg-title h3,html:lang(en) .demo-h,html:lang(en) .sample h3{letter-spacing:-.02em;line-height:1.3}
-html:lang(en) .reg-title small,html:lang(en) .demo-h small{letter-spacing:0}
-html:lang(en) .handoff>div{line-height:1.65;grid-template-columns:minmax(9em,26%) 1fr;padding-block:20px}
-html:lang(en) .handoff>div:last-child{padding-bottom:0}
-html:lang(en) .handoff dt{gap:9px}
-html:lang(en) .registry code{font-size:.88em}
-html:lang(en) .team h2{line-height:1.19}
-html:lang(en) .works button>span{display:block}
-html:lang(en) .works em{margin-top:2px}
-html:lang(en) .works button{padding-block:13px}
-html:lang(en) .gallery-text p{font-size:17px;text-wrap:pretty}
-html:lang(en) .insight p{font-size:16px;line-height:1.62;min-height:4.86em}
-html:lang(en) .sheet h3{line-height:1.3;letter-spacing:-.03em}
-html:lang(en) .sheet p{line-height:1.62}
-html:lang(en) .report-strip{grid-template-columns:5.5em minmax(0,1fr) 4em;gap:0 8px}
-html:lang(en) .slide h3{font-size:4.6cqw;line-height:1.21;margin:5.5% 0 2%}
-html:lang(en) .slide p{font-size:2.55cqw}
-html:lang(en) .next-slide h3{font-size:4.25cqw}
-html:lang(en) .next-slide ol{font-size:2.87cqw;line-height:1.7;margin-top:5%}
-html:lang(en) .poster figcaption{padding-inline:6%}
-html:lang(en) .poster figcaption strong{font-size:clamp(22px,2.1vw,32px);line-height:1.2;letter-spacing:-.03em}
-html:lang(en) .examples b{line-height:1.4}
-html:lang(en) .examples>div{flex-wrap:wrap;gap:5px 24px}
-html:lang(en) summary{letter-spacing:-.016em}
-html:lang(en) .quick-demo h2{line-height:1.25;letter-spacing:-.024em}
-html:lang(en) .quick-demo .switch button{padding-inline:17px}
-html:lang(en) .mini-list li{line-height:1.5}
-html:lang(en) .outro h2{line-height:1.12}
-@media(max-width:1120px){
- .mast nav{gap:2.4vw}
- .head-actions{gap:18px}
- html:lang(en) h1{font-size:4.65vw}
- html:lang(en) .intro-text p{font-size:16px}
- html:lang(en) .actions{gap:20px}
- html:lang(en) .actions .trial{font-size:16px;gap:15px;padding-inline:22px}
- html:lang(en) .gallery-text p{font-size:16px}
- html:lang(en) .gallery-text h2{font-size:32px}
- html:lang(en) .handoff>div{grid-template-columns:1fr;gap:3px;padding-block:13px}
- html:lang(en) .handoff dd{margin-left:18px}
- html:lang(en) .works button{padding-block:12px}
- html:lang(en) .quick-demo .switch button{padding-inline:12px}
+html:lang(en) body{font-family:var(--head)}
+html:lang(en) h1{font-size:clamp(39px,4.48vw,63px);letter-spacing:-.037em;line-height:1.1;text-wrap:initial;font-weight:700}
+html:lang(en) h2{line-height:1.18;letter-spacing:-.035em}
+html:lang(en) .intro-text p{max-width:24em;line-height:1.62;margin-top:22px}
+html:lang(en) :is(.steps,.team,.questions,.gallery-text) p{line-height:1.67}
+html:lang(en) .handoff>div{line-height:1.65;grid-template-columns:7.5em 1fr}
+html:lang(en) .slide h3{font-size:5.12cqw}
+html:lang(en) .reg-title{gap:8px}
+html:lang(en) .works b{letter-spacing:-.02em}
+html:lang(en) .board b{line-height:1.35}
+@media(hover:hover){
+ .mast nav a:hover,.jump:hover,summary:hover,.works button:hover,#motion:hover,.tools button:hover,.board:hover,:is(.channels,.choices,.switch,.slide-bar) button:hover,.days button:hover{color:var(--red)}
+ .trial:hover{background:#ab301e}
+ .trial:hover svg{transform:translateX(4px)}
+ .works button:hover svg{opacity:1;transform:none}
+ .days button:hover i{opacity:.85}
+ .testcases button:hover{border-color:var(--red)}
 }
-@media(min-width:761px) and (max-width:979px){
- .mast nav{font-size:14px;gap:2.1vw}
+@media(max-width:1130px){
+ .wrap{width:90vw}
+ .brand{font-size:21px}
+ .mast nav{gap:2.1vw}
+ .head-actions{gap:16px}
+ .hero-row{padding:50px 0 60px;min-height:0}
+ .hero .actions{gap:22px}
+ .intro-text p{max-width:21em}
+ .art small{font-size:13px}
+ .channels{gap:20px}
+ .work-row,.team-row{grid-template-columns:42% 52%}
+ .gallery-row{grid-template-columns:37% 57%}
+ .handoff>div{grid-template-columns:5em 1fr}
+ .works button>span{gap:12px}
+ .works b{font-size:17px}
+ .works em{font-size:14px}
+ .faq-row{grid-template-columns:26% 70%}
+}
+@media(max-width:990px){
+ :root{--nav:74px}
+ .wrap{width:91vw}
+ .mast nav{font-size:14px;gap:1.9vw}
  .mast .language span:not(.short){display:none}
  .mast .language .short{display:inline}
- .mast .compact{padding-inline:17px}
- .head-actions{gap:10px}
- html:lang(en) .hero-row{padding:44px 0 60px}
- html:lang(en) .actions .trial{gap:9px;padding-inline:17px}
- html:lang(en) .actions{gap:18px}
- html:lang(en) .jump{font-size:14px;gap:4px}
- html:lang(en) .insight p{font-size:15px}
- html:lang(en) .choices button b{font-size:18px}
- html:lang(en) .reg-title h3{font-size:19px}
- html:lang(en) .demo-h,html:lang(en) .sample h3{font-size:17px}
- html:lang(en) .reg-title small,html:lang(en) .demo-h small{font-size:13px}
- html:lang(en) .quick-demo h2{font-size:21px}
+ .mast .compact{padding-inline:16px}
+ .head-actions{gap:13px}
+ .brand{font-size:19px}
+ h1{font-size:5.75vw}
+ h2{font-size:3.65vw}
+ .hero-row{gap:3%;grid-template-columns:44% 53%}
+ .intro-text p,html:lang(en) .intro-text p{font-size:16px;line-height:1.72;margin-top:20px}
+ html:lang(en) h1{font-size:4.7vw}
+ .actions{margin-top:26px}
+ .trial:not(.compact){gap:14px;font-size:16px;min-height:50px;padding:0 20px 0 24px}
+ .jump{font-size:15px}
+ .channels{gap:1.9vw}
+ .channels button{font-size:14px}
+ .chart-space{height:52cqw}
+ .reading{margin-top:18px;padding-top:15px;gap:10px}
+ .reading p{font-size:15px}
+ .reading .mark{font-size:15px}
+ .quick-demo{padding-left:5%}
+ .quick-demo h2{font-size:24px}
+ .mini-list li{font-size:16px}
+ .work-row,.team-row{grid-template-columns:43% 52%}
+ .steps p,.semantic-copy p,.gallery-text>p{font-size:15px}
+ .handoff>div,html:lang(en) .handoff>div{gap:6px;font-size:15px;grid-template-columns:1fr;padding:14px 0}
+ .reg-title{padding-bottom:16px}
+ .reg-title h3,.demo-h h3{font-size:19px}
+ .reg-title svg{width:21px;height:21px}
+ .reg-title small{font-size:13px}
+ .gallery-row{grid-template-columns:37% 58%}
+ .works button{min-height:54px;padding:12px 0}
+ html:lang(en) .works em{display:none}
+ .poster span{font-size:15px}
+ .examples{margin-top:60px}
+ .examples b{font-size:15px}
+ .outputs{min-height:405px}
+ .questions summary{font-size:17px}
+ .outro-row{padding:80px 0}
+ .outro h2{font-size:4vw}
+ th,td{font-size:15px}
+ .testcases button{padding:5px 11px}
+ .days button{font-size:13px}
+ .sample,.sheet{padding:6%}
 }
-@media(min-width:761px) and (max-width:849px){
- .mast .brand{font-size:18px}
+@media(min-width:761px) and (max-width:840px){
+ .mast .brand{font-size:17.5px}
  .mast nav{font-size:13px;gap:13px}
  .mast .compact{font-size:13px;padding-inline:15px}
- .head-actions{gap:10px}
- html:lang(en) .actions .trial{font-size:15px}
- html:lang(en) .demo-h{gap:6px}
+ .head-actions{gap:8px}
+ .hero .actions{gap:13px}
+ .channels{gap:14px}
+ .art small{font-size:12px}
+ .reading p{font-size:14px}
+ .hero .trial{padding:0 15px 0 19px;gap:12px}
+ .hero .jump{font-size:14px}
+ .works em{font-size:13px}
+ .works b{font-size:16px}
+ .sheet .report-strip{font-size:14px}
+ .reg-title h3{font-size:18px}
+ .reg-title small{font-size:12px}
+ .team-row{align-items:start}
 }
 @media(max-width:760px){
- .head-actions{gap:16px;margin-left:auto}
- .mast .compact{padding:0 17px}
- .tools{height:auto;min-height:56px;gap:7px;padding-right:6px}
+ :root{--nav:66px}
+ .wrap{width:min(88.5vw,550px)}
+ .headrow{width:90vw}
+ .mast .brand{font-size:clamp(17px,4.9vw,21px);gap:.4em}
+ .mast nav{display:none;position:absolute;left:0;right:0;top:100%;padding:8px 6vw 20px;background:var(--paper);box-shadow:0 20px 22px -14px #38201c21}
+ .mast nav.visible{display:block}
+ .mast nav a{border-top:1px solid var(--rule);padding:12px 0;font-size:16px}
+ .mast nav a:focus:not(:focus-visible){outline:none}
+ .head-actions{margin-left:auto;gap:13px}
+ .mast .compact{min-height:40px;font-size:14px;padding-inline:16px}
+ .menu{display:flex;min-width:44px;min-height:44px;justify-content:end}
+ .menu svg{height:24px;width:24px}
+ .hero-row,.work-row,.team-row,.gallery-row,.faq-row{grid-template-columns:minmax(0,1fr);gap:36px}
+ .hero-row{padding:43px 0 42px;gap:38px}
+ h1{font-size:clamp(42px,12.2vw,66px);line-height:1.16}
+ h2{font-size:clamp(29px,8.2vw,38px)}
+ html:lang(en) h1{font-size:clamp(35px,10.25vw,60px)}
+ html:lang(en) h2{font-size:clamp(30px,8.2vw,38px)}
+ .intro-text p,html:lang(en) .intro-text p{max-width:28em;font-size:16px;line-height:1.69;margin-top:18px}
+ html:lang(en) .intro-text p{line-height:1.57}
+ .actions{margin-top:23px}
+ .hero .actions{gap:25px}
+ .jump{font-size:15px;gap:5px}
+ .channels{gap:clamp(14px,4vw,24px)}
+ .channels button,.switch button,.slide-bar button{font-size:15px}
+ .chart-space{height:clamp(175px,51cqw,248px);margin-top:11px}
+ .quote,.weekday-labels,.art small{font-size:13px}
+ .quote b{font-size:17px}
+ .current-line{stroke-width:3.6}
+ .pin.now{width:14px;height:14px}
+ .pin.was{width:12px;height:12px}
+ .reading{min-height:4.35em;margin-top:16px;padding-top:16px}
+ .reading p{font-size:15px}
+ .quick-demo{padding-left:0}
+ .quick-demo h2{margin-top:22px}
+ .mini-list{margin-top:12px}
+ .mini-list li{padding-block:4px}
+ .chapter{padding:60px 0}
+ .workflow{padding-top:35px}
+ .choices{gap:30px}
+ .choices button{font-size:17px;padding-bottom:13px}
+ .work-row{margin-top:32px;gap:30px}
+ .steps p,.semantic-copy p,.gallery-text>p{font-size:16px;line-height:1.78;margin-top:16px}
+ .steps p+p{margin-top:10px}
+ .semantic-copy h3{margin-top:23px}
+ .semantic-copy h3+p{margin-top:5px}
+ .handoff>div{grid-template-columns:5em 1fr;gap:8px;padding:17px 0}
+ .reg-title{gap:9px}
+ .testcases{gap:7px}
+ .testcases button{font-size:14px;padding:6px 11px}
+ .gallery-row{gap:23px}
+ .works{border:0;display:flex;justify-content:space-between;gap:6px;margin-top:22px;border-bottom:1px solid var(--rule)}
+ .works button{width:auto;min-height:44px;padding:10px 0;justify-content:center;border:none}
+ .works button[aria-pressed=true]{box-shadow:0 2px 0 currentColor}
+ .works b{font-size:15px}
+ .works em,.works svg{display:none}
+ .outputs{min-height:0;align-self:start}
+ .poster figcaption{padding:0 4% 7%}
+ .poster strong{font-size:clamp(19px,5.4vw,25px)}
+ .poster span{font-size:14px}
+ .poster small{font-size:12px}
+ .sample,.sheet{padding:6%}
+ .sheet .report-strip{font-size:14px}
+ .chart-key{font-size:13px;gap:13px}
+ .chart-key span{gap:4px}
+ .days .pair i{width:26%}
+ .insight p{font-size:14px;min-height:5em}
+ .slide .folio,.split-labels{font-size:clamp(11px,3.1cqw,14px)}
+ .next-slide ol{font-size:3.68cqw}
+ .sheet h3{font-size:23px}
+ .examples{margin-top:44px;grid-template-columns:1fr;gap:20px}
+ .examples>div{display:block;margin-top:26px}
+ .examples h3{font-size:22px}
+ .examples>div p{margin-top:4px;font-size:14px}
+ .examples .board{grid-template-columns:35% 1fr 20px;gap:16px}
+ .examples .board img{grid-column:auto}
+ .questions summary{padding:19px 0;font-size:16px;gap:14px}
+ .questions p{margin:0 18px 20px 0;font-size:15px}
+ .faq-row{gap:26px}
+ .outro-row{padding:62px 0;align-items:start;flex-direction:column;gap:42px}
+ .outro h2{font-size:clamp(29px,8.55vw,40px)}
+ .outro .trial{margin-top:24px}
+ .signature{width:100%}
+ #motion{right:0;bottom:-30px;width:40px;height:40px}
+ .foot{padding:20px 0;gap:14px;font-size:13px;flex-wrap:wrap}
+ .foot .jump{font-size:13px}
+ .tools{height:auto;min-height:56px;gap:7px;padding:0 6px 0 13px}
  .tools>div{gap:9px}
- .tools b{line-height:1.28}
+ .tools b{line-height:1.28;font-size:14px}
  .tools .language{padding:0}
  .tools .language svg{display:none}
  .tools #zoom{font-size:13px;white-space:nowrap}
  dialog[open]{display:flex;flex-direction:column}
  dialog .big{height:auto;flex:1;min-height:0}
- html:lang(en) h1{font-size:clamp(31px,9.55vw,56px);letter-spacing:-.034em;line-height:1.11}
- html:lang(en) .intro-text p{max-width:27em;margin-top:18px}
- html:lang(en) .actions{gap:22px;margin-top:26px}
- html:lang(en) .actions .trial{font-size:15px;gap:10px;padding-inline:19px}
- html:lang(en) .actions .jump{font-size:14px;gap:5px}
- html:lang(en) .choices button{gap:4px}
- html:lang(en) .section-head h2,html:lang(en) .team h2,html:lang(en) .gallery-text h2{font-size:clamp(27px,7.2vw,35px)}
- html:lang(en) .choices button b{font-size:18px}
- html:lang(en) .works button{padding:4px 3px}
- html:lang(en) .works b{font-size:14px;letter-spacing:-.01em}
- html:lang(en) .demo-h,html:lang(en) .sample h3{font-size:16px}
- html:lang(en) .reg-title h3{font-size:18px;line-height:1.22}
- html:lang(en) .reg-title small,html:lang(en) .demo-h small{font-size:12px}
- html:lang(en) .insight p{font-size:14px;min-height:6.48em}
- html:lang(en) .slide h3{font-size:4.72cqw}
- html:lang(en) .slide p{font-size:2.85cqw}
- html:lang(en) .next-slide h3{font-size:4.55cqw}
- html:lang(en) .next-slide ol{font-size:3.18cqw;line-height:1.42}
- html:lang(en) .chart-key{gap:12px;font-size:12px}
- html:lang(en) .chart-key span:before{width:14px;margin-right:5px}
- html:lang(en) .sheet .folio{font-size:13px}
- html:lang(en) .poster figcaption{margin-bottom:4%}
 }
 @media(max-width:400px){
- .head-actions{gap:11px}
- .mast .compact{padding-inline:15px}
- .menu{margin-right:0}
- html:lang(en) .demo-h,html:lang(en) .registry .reg-title{gap:6px}
- html:lang(en) .demo-h svg,html:lang(en) .registry .reg-title svg{width:20px}
+ .art small{font-size:12px}
+ .channels button{font-size:14px}
+ .mast .compact{padding-inline:14px}
+ .head-actions{gap:10px}
+ .steps p,.semantic-copy p,.gallery-text>p{font-size:15.5px}
+ .choices button{font-size:16px}
+ html:lang(en) .choices{gap:22px}
+ .testcases button{padding:6px 10px}
+ html:lang(en) .foot span{flex:1;line-height:1.4}
 }
 @media(max-width:365px){
  .mast .brand{font-size:16px}
- .mast .compact{padding-inline:11px;font-size:13px;min-height:38px}
+ .mast .compact{padding:0 11px;font-size:13px;min-height:38px}
  .mast .language{min-width:38px}
- .language{gap:4px;font-size:13px}
+ .mast .language svg{display:none}
+ .hero .trial:not(.compact){gap:8px;padding-inline:14px;font-size:15px}
+ html:lang(en) .hero .jump{font-size:13px}
+ html:lang(en) .hero .actions{gap:14px}
  .head-actions{gap:6px}
  .menu{min-width:38px}
+ .hero-row{padding-top:31px;gap:28px}
+ .hero .actions{gap:16px}
+ .trial:not(.compact){padding:0 16px 0 20px;gap:9px}
+ .hero .jump{font-size:14px}
+ .channels{gap:12px}
+ .channels button,.art .weekday-labels{font-size:13px}
+ .art small{font-size:11px}
+ .choices button,.works b{font-size:14px}
+ .quote{gap:5px;font-size:12px}
+ .quote b{font-size:16px}
+ .testcases button{font-size:13px;padding:6px 8px}
  .tools>div{gap:4px}
  .tools b{font-size:13px}
- html:lang(en) .actions{gap:13px}
- html:lang(en) .actions .trial{padding-inline:15px;gap:8px}
- html:lang(en) .actions .jump{font-size:13px;gap:3px}
- html:lang(en) .actions .trial svg{width:18px}
- html:lang(en) .chart-key{gap:8px;font-size:11px}
- html:lang(en) .demo-h,html:lang(en) .sample h3{font-size:15px}
- html:lang(en) .choices button b{font-size:17px}
- html:lang(en) .reg-title h3{font-size:16px}
- html:lang(en) .quick-demo .switch button{padding-inline:9px;font-size:13px}
- html:lang(en) .sheet .folio{font-size:12px}
- html:lang(en) .days button{font-size:12px}
- html:lang(en) .insight p{min-height:8.1em}
+ .reg-title h3,.demo-h h3{font-size:17px}
+ .reg-title svg{display:none}
+ .sample .demo-h small{font-size:12px}
+ .examples .board{gap:11px}
+ th,td,thead th{font-size:13px}
+ .foot{gap:9px;font-size:12px}
+ .foot .jump{font-size:12px}
 }
-
-/* The gallery images all share the same 2016 × 1695 canvas. */
-@supports selector(dialog:has(.big)) {
+@supports selector(dialog:has(.big)){
  dialog:has(.big:not(.original)){width:min(96vw,max(510px,(94dvh - 64px)*1.18938));height:min(94dvh,calc(80.715vw + 64px))}
- @media(max-width:760px){
-  dialog:has(.big:not(.original)){height:min(85dvh,calc(80.715vw + 56px));width:96vw}
- }
+ @media(max-width:760px){dialog:has(.big:not(.original)){height:min(85dvh,calc(80.715vw + 56px));width:96vw}}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ *,*:before,*:after{animation:none!important;transition:none!important}
+}
+@media print{
+ :root{--nav:50px}
+ *{print-color-adjust:exact}
+ .mast{position:relative}
+ .mast nav,.menu,.actions,.trial,#motion,.foot .jump{display:none}
+ .hero-row,.chapter,.outro-row{padding:30px 0}
+ .hero-row,.work-row,.team-row,.gallery-row,.examples,.questions details,.outro{break-inside:avoid}
 }
 </style>
 </head>
@@ -766,9 +627,6 @@ html:lang(en) .outro h2{line-height:1.12}
 <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3"/></symbol>
 <symbol id="replay" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5"/></symbol>
-<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
-<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
-<symbol id="report" viewBox="0 0 24 24"><path d="M6 20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2Z M8 15v-3m4 3V8m4 7v-5"/></symbol>
 <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
 </svg>
 <a href="#intro" class="skip" data-en="Skip to content">跳到正文</a>
@@ -782,156 +640,213 @@ html:lang(en) .outro h2{line-height:1.12}
 </div></header>
 <main>
 <section class="hero" id="intro">
-<div class="wrap hero-row">
-<div class="intro-text">
-<h1><span data-en="One set of metrics,">从埋点到看板，</span><br><span data-en="from first event">用同一套口径。</span><span class="en-only">to final report.</span></h1>
-<p data-en="Ask axirow’s AI to analyze your data and write a report. Starting from scratch? It plans event tracking, writes the code and builds a dashboard as data comes in.">axirow 是全链路数据 AI 助手。已有数据，一句话取数、分析、写报告。还没采集，让 AI 从埋点做起，数据回流后自动生成看板。</p>
-<div class="actions"><a href="https://axirow.ai/ai-chat" class="trial" data-en="Try axirow">立即试用<svg><use href="#arrow"/></svg></a><a class="jump" href="#workflow" data-en="See how it works">看流程示例<svg><use href="#down"/></svg></a></div>
-</div>
-<div class="art"><img src="assets/art.webp?v=3c8da05126d8" alt="数据点沿着橙红色轨迹穿过 axirow 的 A 形标志，汇成一幅图表" data-en-alt="Data points follow orange and coral paths through the axirow A and form a chart." width="1536" height="1024" fetchpriority="high"></div>
-<div class="quick-demo" hidden>
-<div class="demo-h"><span class="mark"></span>axirow<small data-en="How it works">流程示例</small></div>
-<h2 data-en="Why did sales dip on Thursday?">周四销售额为什么下滑？</h2>
-<div class="switch" data-start role="group" aria-label="选择示例起点" data-en-label="Choose a starting point"><button data-path="have" aria-pressed="true" data-en="I have data">已有数据</button><button data-path="new" aria-pressed="false" data-en="Start tracking">还没采集</button></div>
-<div class="quick-content" aria-live="polite"><ol class="mini-list"><li>连接订单表，核对实付销售额口径</li><li>与上周四对比，定位下滑集中的渠道</li><li>拆解支付订单量和客单价，生成周报</li></ol></div>
-</div>
-</div>
+  <div class="wrap hero-row">
+    <div class="intro-text">
+      <h1><span data-en="Why did sales">周四的销售额</span><br><span data-en="dip on Thursday?">为什么降了？</span></h1>
+      <p><span class="lead" data-en="axirow is an AI data assistant. ">axirow 是全链路数据 AI 助手。接入订单表，</span><span class="lead" data-en="Ask it to compare sales by channel, ">问一句就能按渠道查销售额、生成周报。</span><span data-en="write your weekly report or ">新功能还没数据？它也能</span><a href="#workflow" class="tracking-link" data-en="set up tracking">设计埋点</a><span data-en=" for a new feature.">、编写代码。</span></p>
+      <div class="actions">
+        <a href="https://axirow.ai/ai-chat" class="trial" data-en="Try axirow">立即试用<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="jump" href="#workflow" data-en="See how it works" data-short="How it works">看分析过程<svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+    </div>
+    <figure class="art" aria-labelledby="channel-title">
+      <div class="plot-meta">
+        <div class="channels" role="group" aria-label="切换销售渠道" data-en-label="Compare sales channels">
+          <button data-channel="all" aria-pressed="true" data-en="All channels">全部渠道</button>
+          <button data-channel="paid" aria-pressed="false" data-en="Paid">推广渠道</button>
+          <button data-channel="organic" aria-pressed="false" data-en="Organic">自然渠道</button>
+        </div>
+        <small id="channel-title" data-en="Sample orders">模拟订单数据</small>
+      </div>
+      <div class="chart-space" role="img" aria-label="模拟订单中，本周四实付销售额为 39,600 元，上周四为 48,000 元。">
+        <svg class="hero-graph" viewBox="0 0 600 264" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <pattern id="hatching" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(33)">
+              <path d="M0 0V7" stroke-width="2.2" stroke="#ed6540"/>
+            </pattern>
+          </defs>
+          <path class="rulings" d="M30 38V253 M120 38V253 M210 38V253 M390 38V253 M480 38V253 M570 38V253"/>
+          <path class="tint" fill="#fee7da"/>
+          <path class="hatch" fill="url(#hatching)"/>
+          <path class="compare-line" d="M30 110L120 75L210 89L300 70L390 89L480 57L570 44"/>
+          <path class="current-line" d="M30 122L120 94L210 135L300 196L390 111L480 80L570 62"/>
+          <path class="thursday" d="M300 70V196"/>
+        </svg>
+        <div class="quote was" aria-hidden="true"><span data-en="Last Thu">上周四</span><b>¥48,000</b></div>
+        <div class="quote now" aria-hidden="true"><span data-en="This Thu">本周四</span><b>¥39,600</b></div>
+        <i class="pin was" aria-hidden="true"></i><i class="pin now" aria-hidden="true"></i>
+      </div>
+      <div class="weekday-labels" aria-hidden="true">
+        <span data-en="Mon">周一</span><span data-en="Tue">周二</span><span data-en="Wed">周三</span><span data-en="Thu">周四</span><span data-en="Fri">周五</span><span data-en="Sat">周六</span><span data-en="Sun">周日</span>
+      </div>
+      <figcaption class="reading"><span class="mark" aria-hidden="true"></span><p id="answer" aria-live="polite">比上周四少了 8,400 元，推广渠道占了 8,100 元。</p></figcaption>
+    </figure>
+    <div class="quick-demo" hidden>
+      <div class="switch" data-start role="group" aria-label="选择示例起点" data-en-label="Choose a starting point"><button data-path="have" aria-pressed="true" data-en="I have data">已有数据</button><button data-path="new" aria-pressed="false" data-en="Start tracking">还没采集</button></div>
+      <h2>推广渠道少了多少笔订单？</h2>
+      <div class="quick-content" aria-live="polite"><ol class="mini-list"><li>读订单表，按支付时间统计销售额</li><li>对比两个周四的订单和客单价</li><li>推广渠道少了 90 笔付款，客单价不变</li></ol></div>
+    </div>
+  </div>
 </section>
-<section id="workflow" class="chapter workflow">
-<div class="wrap">
-<div class="section-head">
-<h2 data-en="Use the data you have. Collect what’s missing.">有数据直接问，没数据先采集。</h2>
-</div>
-<div class="choices" data-start role="group" aria-label="选择业务场景" data-en-label="Select a use case">
-<button data-path="have" aria-pressed="true"><span data-en="Existing data · Sales analysis">已有数据 · 异动分析</span><b data-en="Why did sales dip on Thursday?">周四销售额为什么下滑？</b><svg><use href="#down"/></svg></button>
-<button data-path="new" aria-pressed="false"><span data-en="New feature · Event tracking">还没采集 · 新功能上线</span><b data-en="How is Smart Search DAU defined?">智能搜索的日活怎么算？</b><svg><use href="#down"/></svg></button>
-</div>
-<div class="work-row">
-<div class="route" aria-live="polite">
-<ol class="steps" id="have">
-<li><h3 data-en="Ask in your own words">用业务语言提问</h3><p data-en="Connect your orders table and ask, “Why were sales lower this Thursday than last?” axirow looks up how your team defines sales.">接入订单表，直接问「本周四的实付销售额，为什么比上周四低？」AI 从知识库中找到对应的指标定义。</p></li>
-<li><h3 data-en="Find the channels behind the drop">找出变化集中的渠道</h3><p data-en="Compare the same hours on both Thursdays, then break sales down by channel. Here, sales from paid channels fell sharply while organic sales held steady.">按相同时间范围对比两周表现，再分渠道查看差异。示例中，推广渠道下滑明显，自然渠道相对稳定。</p></li>
-<li><h3 data-en="Report findings and next steps">把发现和待核实的问题写进报告</h3><p data-en="Check paid order counts and average order value against your campaign calendar. Ask axirow to turn the analysis into a weekly report and schedule delivery.">继续拆解支付订单量和客单价，对照活动排期。让 AI 整理分析过程，生成周报并定时推送。</p></li>
-</ol>
-<ol class="steps" id="new" hidden>
-<li><h3 data-en="Decide what counts as usage">先定义一次有效使用</h3><p data-en="Product and operations teams set the goal. axirow plans three events to track when someone opens search, submits a query and sees results.">产品和运营说清楚目标。AI 设计埋点方案，分别记录打开搜索页、提交查询和成功展示结果。</p></li>
-<li><h3 data-en="Generate and verify tracking code">自动写代码，验证上报</h3><p data-en="axirow writes the tracking code and checks for missing or duplicate events when results appear. Engineers review and release the code.">AI 编写埋点代码，验证结果展示事件是否正确回流，检查漏报和重复上报。研发负责评审和发布。</p></li>
-<li><h3 data-en="Get a dashboard as events arrive">数据到达，自动生成看板</h3><p data-en="axirow builds a dashboard of daily active users for Smart Search. If usage drops, ask which channels or app versions changed.">按天查看智能搜索的活跃趋势。如果某天出现下降，继续追问是哪些渠道或版本发生了变化。</p></li>
-</ol></div>
-<div class="definition">
-<div class="demo-h"><svg><use href="#report"/></svg><span id="metric" data-en="Sales from paid orders">实付销售额</span><small data-en="Example metric">口径示例</small></div>
-<div class="formula">支付成功订单的实付金额之和</div>
-<p class="rule">按支付成功时间归属，按订单号去重，后续退款另计。</p>
-<div class="try"><h3 data-en="Does this record count?">这条记录算进去吗？</h3>
-<div class="testcases" role="group" aria-label="选择一条记录试算" data-en-label="Choose a record to test"><button aria-pressed="true">下单未付</button><button aria-pressed="false">支付成功</button><button aria-pressed="false">重复通知</button></div>
-<p id="decision" aria-live="polite">不计入。订单还没有支付成功，不能用下单金额代替实付金额。</p></div>
-</div>
-</div></div></section>
+<section id="workflow" class="chapter workflow" aria-label="使用场景" data-en-label="Use cases">
+  <div class="wrap">
+    <div class="choices" data-start role="group" aria-label="选择业务场景" data-en-label="Select a use case">
+      <button data-path="have" aria-pressed="true" data-en="I have data">已有数据</button>
+      <button data-path="new" aria-pressed="false" data-en="I need to start tracking">还没采集</button>
+    </div>
+    <div class="work-row">
+      <div class="route" aria-live="polite">
+        <div class="steps" id="have">
+          <h2><span data-en="Orders fell">少了 90 笔订单，</span><br><span data-en="from 300 to 210">客单价没变</span></h2>
+          <p data-en="axirow compares paid traffic on both Thursdays by payment date. The average order held at ¥90. The 90 missing orders account for the entire ¥8,100 drop in that channel.">axirow 按付款日筛出两个周四的订单。推广渠道的客单价都是 90 元，订单量从 300 笔降到 210 笔，正好解释了 8,100 元的差额。</p>
+          <p data-en="To find out why, ask axirow when orders started to fall. Compare those hours with campaign schedules and coupon expiry times before drawing a conclusion.">再问一句「订单从几点开始减少？」把每小时的订单量和活动排期对照，才能判断下滑时间是否与优惠券到期吻合。</p>
+        </div>
+        <div class="steps" id="new" hidden>
+          <h2><span data-en="Who actually used">智能搜索上线了，</span><br><span data-en="Smart Search today?">日活怎么算？</span></h2>
+          <p data-en="Opening search and seeing results are two different things. Here, a person counts as active only after results appear. Further searches that day still count once.">打开过搜索页的人，未必搜到了东西。产品和运营约定，看到搜索结果才算用过，同一账号一天只算一次。</p>
+          <p data-en="axirow plans the events and writes the tracking code. Engineers review and release it. As events arrive, axirow checks for missing or duplicate records and builds a daily activity dashboard.">axirow 设计埋点、写好代码，研发评审后发布。数据回流时，axirow 会检查漏报和重复上报，自动生成日活看板。</p>
+        </div>
+      </div>
+      <div class="definition">
+        <div class="ledger" data-ledger="have">
+          <div class="demo-h"><h3 data-en="Paid traffic">推广渠道</h3><small data-en="Sample orders">模拟订单数据</small></div>
+          <table aria-label="推广渠道两周同期表现" data-en-label="Paid channel sales on two Thursdays">
+            <thead><tr><th scope="col" data-en="Metric">指标</th><th scope="col" data-en="Last Thu">上周四</th><th scope="col" data-en="This Thu">本周四</th><th scope="col" data-en="Change">变化</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-en="Paid orders">支付订单量</th><td>300</td><td>210</td><td class="negative">−90</td></tr>
+              <tr><th scope="row" data-en="Avg. order">客单价</th><td>¥90</td><td>¥90</td><td>¥0</td></tr>
+              <tr><th scope="row" data-en="Sales">实付销售额</th><td>¥27,000</td><td>¥18,900</td><td class="negative">−¥8,100</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ledger" data-ledger="new" hidden>
+          <div class="demo-h"><h3 data-en="Smart Search">智能搜索</h3><small data-en="Sample tracking plan">埋点方案示例</small></div>
+          <table class="events" aria-label="搜索行为与日活判断" data-en-label="Search events and daily activity">
+            <thead><tr><th scope="col" data-en="Action">用户行为</th><th scope="col" data-en="Event name">事件名</th><th scope="col" data-en="In DAU?">计入日活</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-en="Open search">打开搜索页</th><td><code>search_open</code></td><td data-en="No">否</td></tr>
+              <tr><th scope="row" data-en="Run query">提交查询</th><td><code>search_submit</code></td><td data-en="No">否</td></tr>
+              <tr><th scope="row" data-en="See results">展示结果</th><td><code>results_shown</code></td><td class="counted" data-en="Yes">是</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="calculator">
+          <summary><span id="metric">实付销售额怎么算？</span></summary>
+          <div class="formula">汇总已支付订单的实付金额</div>
+          <p class="rule">按支付成功时间归属，同一订单只算一次，后续退款另计。</p>
+          <div class="testcases" role="group" aria-label="选择一条记录试算" data-en-label="Choose a record to test"><button aria-pressed="true">下单未付</button><button aria-pressed="false">支付成功</button><button aria-pressed="false">重复通知</button></div>
+          <p id="decision" aria-live="polite">不计入。订单还没付款。</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="chapter team" id="team">
-<div class="wrap team-row">
-<div class="semantic-copy"><h2 data-en="Define a metric once for the whole team.">一次定义，团队共享。</h2>
-<p data-en="The enterprise semantic layer carries definitions from collection and governance through analysis and reporting. Data teams maintain them in one place for product, operations, engineering and analytics.">axirow 的企业语义层把采集、治理、分析和应用连在一起。数据产品维护好定义，产品、运营、研发和分析师就能在同一个入口按这套定义提问。</p>
-<h3 data-en="Shared definitions, individual access">共享口径，按权限看数据</h3>
-<p data-en="Keep a knowledge base private or share it with your team or organization. Each query returns only the rows you have permission to see. You can review every step and its results.">知识库可在个人、团队和组织范围内共享。查询时，系统根据成员权限过滤数据行，分析过程和执行结果可核对。</p>
-<h3 data-en="A knowledge base that learns">语义库随使用持续更新</h3>
-<p data-en="The AI agent learns your team’s methods from questions, past SQL queries and dashboards. The next time you ask about sales, it can apply the same comparison rules.">从日常提问、已执行的 SQL 和看板中提炼分析规则，补充到同一套 Agent 记忆中。下次问销售额，AI 就能沿用团队常用的比较方式。</p>
-</div>
-<div class="registry">
-<div class="reg-title"><svg><use href="#book"/></svg><h3 data-en="Sales from paid orders">实付销售额</h3><small data-en="Example entry">语义库示例</small></div>
-<dl class="handoff">
-<div><dt data-en="Fields">字段信息</dt><dd><code>paid_at</code><span data-en=" records when payment cleared. "> 表示支付成功时间，</span><code>paid_amount</code><span data-en=" is the amount the customer paid."> 表示实际支付金额。</span></dd></div>
-<div><dt data-en="Definition">指标口径</dt><dd data-en="Sum the amounts paid by payment date. Count each order once and track later refunds separately.">按支付成功日期汇总实付金额，同一订单只计一次，后续退款另计。</dd></div>
-<div><dt data-en="Analysis rules">分析规则</dt><dd data-en="Compare the same weekday last week. Find the channels with the largest changes, then check paid order counts and average order value.">对比上周同一天，先定位变化集中的渠道，再拆解支付订单量和客单价。</dd></div>
-<div><dt data-en="Past analyses">成功案例</dt><dd data-en="During a campaign review, the team traced a drop in hourly orders to the time a coupon expired. Save that approach for the next investigation.">某次活动复盘中，团队按小时定位订单量下降的时段，核对到优惠券已到期。下次可复用这套排查方法。</dd></div>
-</dl>
-</div></div></section>
-<section class="chapter gallery" id="gallery">
-<div class="wrap">
-<div class="gallery-row">
-<div class="gallery-text">
-<h2><span data-en="One analysis. ">同一份分析，</span><br><span data-en="Four ways to share it.">四种表达。</span></h2>
-<p data-en="Track Thursday’s sales dip on a dashboard, then bring the findings and next steps to your weekly meeting.">同样是周四销售额下滑，日常监测要看趋势，周会汇报要讲发现和下一步。</p>
-<div class="works" role="group" aria-label="选择可视化形式" data-en-label="Choose a visualization format">
-<button aria-pressed="true" data-board="live"><span><b data-en="Dashboard" data-short="Chart">动态看板</b><em data-en="Explore daily trends">切换日期，追踪变化</em></span><svg><use href="#arrow"/></svg></button>
-<button aria-pressed="false" data-board="deck"><span><b data-en="PowerPoint" data-short="PPT">PPT</b><em data-en="Present the key findings">在周会上讲清重点</em></span><svg><use href="#arrow"/></svg></button>
-<button aria-pressed="false" data-board="page"><span><b data-en="Static page" data-short="Page">静态页面</b><em data-en="Keep charts and definitions together">保留口径、图表与结论</em></span><svg><use href="#arrow"/></svg></button>
-<button aria-pressed="false" data-board="art"><span><b data-en="Illustration" data-short="Art">数据插画</b><em data-en="Highlight a single finding">把关键发现画出来</em></span><svg><use href="#arrow"/></svg></button>
-</div></div>
-<div class="outputs">
-<div data-result="live"><section class="sample" aria-labelledby="sample-title">
-<div class="demo-h"><svg><use href="#report"/></svg><h3 id="sample-title" data-en="Sales from paid orders">实付销售额趋势</h3><small data-en="Sample data">模拟示例</small></div>
-<div class="chart-key"><span data-en="This week">本周</span><span data-en="Last week">上周</span><span data-en="By payment date">按支付日</span></div>
-<div class="chart-plot">
-<svg viewBox="0 0 560 220" role="img" aria-label="模拟趋势图。本周四销售额明显走低，与上周同期差异最大。" data-en-label="Sample sales chart. Sales dipped on Thursday, showing the largest gap from last week." preserveAspectRatio="none">
-<defs>
-<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff7b40" stop-opacity=".22"/><stop offset="1" stop-color="#ff7b40" stop-opacity="0"/></linearGradient>
-</defs>
-<path d="M0 15H560M0 65H560M0 115H560M0 165H560M0 215H560" stroke="#e8e1dc" stroke-dasharray="4 4" stroke-width="1"/>
-<path d="M40 89 120 80 200 107 280 188 360 112 440 81 520 74 V219 H40Z" stroke="none" fill="url(#area)"/>
-<path d="M40 70 120 55 200 61 280 66 360 60 440 52 520 49" stroke="#3c3442" stroke-width="3"/>
-<path d="M40 89 120 80 200 107 280 188 360 112 440 81 520 74" stroke="#ed5836" stroke-width="3.4"/>
-<path id="guide" d="M280 15V215" stroke="#7a6d68" stroke-dasharray="2.5 4.5" stroke-width="1.5"/>
-<circle id="point-last" cx="280" cy="66" r="6" fill="#3c3442" stroke="#fff" stroke-width="2.5"/>
-<circle id="point-now" cx="280" cy="188" r="6.5" fill="#ed5836" stroke="#fff" stroke-width="2.5"/>
-</svg>
-</div>
-<div class="days" role="group" aria-label="选择一天查看对应解读" data-en-label="Choose a day to read the analysis">
-<button aria-pressed="false" data-en="Mon">周一</button><button aria-pressed="false" data-en="Tue">周二</button><button aria-pressed="false" data-en="Wed">周三</button><button aria-pressed="true" data-en="Thu">周四</button><button aria-pressed="false" data-en="Fri">周五</button><button aria-pressed="false" data-en="Sat">周六</button><button aria-pressed="false" data-en="Sun">周日</button>
-</div>
-<div class="insight"><span class="mark" aria-hidden="true"></span><p aria-live="polite">本周四与上周同期的差距最大。按渠道拆分后，推广渠道下滑明显，值得进一步核对支付订单量。</p></div>
+  <div class="wrap team-row">
+    <div class="semantic-copy">
+      <h2><span data-en="Ordered on Sunday.">周日下单，周一付款，</span><br><span data-en="Paid on Monday.">算哪周的销售额？</span></h2>
+      <p data-en="Which week gets the sale? Your data team decides once in axirow’s enterprise semantic layer. If the rule is “count on payment,” Monday gets the sale in every dashboard and report.">按付款日统计，这笔销售额就算在新的一周。数据团队在企业语义层定义一次，产品、运营、研发和分析师的周报与看板都会沿用这个口径。</p>
+      <h3 data-en="Who can see the orders?">谁能看到订单明细？</h3>
+      <p data-en="Share definitions with a team or your whole organization. Row-level permissions still apply, so a regional manager sees only orders for their region.">指标定义可以分享给团队或整个组织。查询时仍按行级权限过滤，区域负责人只能看到自己获准查看的订单。</p>
+      <h3 data-en="How does the semantic layer improve?">语义库如何更新？</h3>
+      <p data-en="The AI agent learns from your questions, SQL queries and dashboards. Once it learns that you compare matching weekdays first, it can reuse that rule in the next sales review.">采集和分析共用一套 Agent 记忆。axirow 从提问、SQL 和看板中学习团队的分析习惯，逐步补充语义库。下次复盘时，它就知道要先对比上周同一天。</p>
+    </div>
+    <div class="registry">
+      <div class="reg-title"><svg aria-hidden="true"><use href="#book"/></svg><h3 data-en="Sales from paid orders">实付销售额</h3><small data-en="Sample definition">团队语义库示例</small></div>
+      <dl class="handoff">
+        <div><dt data-en="Fields">字段信息</dt><dd><code>paid_at</code><span data-en=" is the payment time. "> 是支付时间，</span><code>paid_amount</code><span data-en=" is the amount paid."> 是实付金额。</span></dd></div>
+        <div><dt data-en="Definition">指标口径</dt><dd data-en="Sum payments by payment date. Count each order once and record later refunds separately.">按付款日汇总实付金额，按订单号去重，后续退款另计。</dd></div>
+        <div><dt data-en="Analysis rules">分析规则</dt><dd data-en="Compare matching weekdays, then break down order volume and average order value by channel.">先比上周同一天，再按渠道拆解支付订单量和客单价。</dd></div>
+        <div><dt data-en="Past case">成功案例</dt><dd data-en="In a previous review, the dip in orders coincided with a coupon expiring. Reuse the hourly comparison and check the current campaign dates.">上次复盘发现，订单量从优惠券到期的那一小时开始下降。这次沿用按小时对比的方法，再单独核对本期活动时间。</dd></div>
+      </dl>
+    </div>
+  </div>
 </section>
-</div>
-<div data-result="deck" hidden>
-<div class="slides" aria-live="polite">
-<div class="slide"><div class="folio" data-en="Weekly sales report">销售表现周报<span data-en="Sample data">模拟示例</span></div><div><h3><span data-en="Sales fell on Thursday.">周四销售额下滑，</span><br><span data-en="Paid channels saw the biggest drop.">推广渠道降幅最明显。</span></h3><p data-en="Sales from paid orders · This week vs. last week">实付销售额　·　本周与上周对比</p></div>
-<svg viewBox="0 0 560 220" aria-hidden="true">
-<path d="M-20 70 120 55 200 61 280 66 360 60 440 52 580 44" stroke="#e0ccd4" stroke-width="2"/>
-<path d="M-20 99 120 80 200 107 280 188 360 112 440 81 580 74" stroke="#ff9463" stroke-width="4"/>
-<circle cx="280" cy="188" r="8" fill="#ff6756" stroke="#ffd5b7" stroke-width="2"/>
-</svg>
-</div>
-<div class="slide next-slide" hidden><div class="folio" data-en="Weekly sales report">销售表现周报<span data-en="Sample data">模拟示例</span></div><div><h3 data-en="Check order volume, then average value.">先看订单量，再看客单价。</h3>
-<ol><li data-en="Verify the definition and remove duplicate orders.">核对实付口径，排除重复订单。</li><li data-en="Compare order counts and values across paid channels.">对比推广渠道的支付订单量和客单价。</li><li data-en="Check the campaign schedule for possible causes.">核对活动时间，确认波动原因。</li></ol></div></div>
-</div>
-<div class="slide-bar" role="group" aria-label="切换演示文稿示例页" data-en-label="Select a sample slide"><button aria-pressed="true" data-en="Findings">本周发现</button><button aria-pressed="false" data-en="Next steps">排查建议</button></div>
-</div>
-<article class="sheet" data-result="page" hidden>
-<div class="folio" data-en="Weekly sales report">销售表现周报<span data-en="Sample page">静态页面示例</span></div>
-<h3 data-en="What changed on Thursday?">周四的差距从哪里来？</h3>
-<p data-en="Sales hit a weekly low on Thursday, with the widest gap from the previous week. Most of the decline came from paid channels.">周四销售额降至本周低点，与上周同期的差距最大。按渠道拆分，下降主要集中在推广渠道。</p>
-<div class="report-strip"><b data-en="This week">本周</b><svg viewBox="0 0 290 55" role="img" aria-label="本周 周四降至最低点" data-en-label="This week, sales hit their low on Thursday."><path d="M5 17 52 14 99 22 146 48 193 23 240 14 287 12" stroke="#d84b2f" stroke-width="2.8"/><circle cx="146" cy="48" r="4" fill="#d84b2f" stroke="none"/></svg><span data-en="Thu dip">周四走低</span>
-<b data-en="Last week">上周</b><svg viewBox="0 0 290 55" role="img" aria-label="上周 整周较稳定" data-en-label="Last week, sales were relatively steady."><path d="M5 11 52 7 99 9 146 10 193 8 240 6 287 5" stroke="#3c3442" stroke-width="2.8"/></svg><span data-en="Steady">相对稳定</span></div>
-<h4 data-en="How we count sales">统计口径</h4><p data-en="Sum payments by payment date. Count each order once and track subsequent refunds separately.">按支付日统计实付金额，同一订单只计一次，后续退款另计。</p>
-<h4 data-en="What to check next">建议跟进</h4><p data-en="Check paid order volume and average order value for each paid channel, then compare the timing with your campaign calendar.">分别核对推广渠道的支付订单量与客单价，结合活动排期验证原因。</p>
-</article>
-<figure class="poster" data-result="art" hidden>
-<img src="assets/illustration.webp?v=09d9b3ad55bc" width="1536" height="1024" alt="axirow 拿着放大镜观察周四的低点。深色线条表示 上周，橙红色丝带表示 本周。" data-en-alt="The axirow mascot examines Thursday’s low. The dark line shows last week and the coral ribbon shows this week." loading="lazy">
-<figcaption><strong data-en="Thursday had the widest gap.">周四，差距最大。</strong><span data-en="Sales dipped on Thursday. Check paid channels first.">本周销售额在周四走低，先看推广渠道。</span><small data-en="Sample illustration">插画示例</small></figcaption>
-</figure>
-</div>
-</div>
-<div class="examples"><div><h3 data-en="Industry dashboards">行业看板示例</h3><p data-en="Explore these examples of third-party industry research. Select a dashboard to see it in full.">以下为第三方行业研究样例。选择任意一张，放大查看完整看板。</p></div>
+<section class="chapter gallery" id="gallery">
+  <div class="wrap">
+    <div class="gallery-row">
+      <div class="gallery-text">
+        <h2 data-en="The weekly sales review">这周的销售复盘</h2>
+        <p data-en="Open the dashboard to check a date, or take two slides to the meeting. Schedule the same report for next week using your team’s definitions.">自己查数时看动态看板，开周会时用两页 PPT。下周还要用，就让 axirow 按同一套口径定时生成周报。</p>
+        <div class="works" role="group" aria-label="选择可视化形式" data-en-label="Choose a visualization format">
+          <button aria-pressed="true" data-board="art"><span><b data-en="Data illustration" data-short="Art">数据插画</b><em data-en="The key finding">周四的异常</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false" data-board="live"><span><b data-en="Dashboard" data-short="Chart">动态看板</b><em data-en="Compare days">逐日对比</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false" data-board="deck"><span><b data-en="PowerPoint" data-short="PPT">PPT</b><em data-en="Two slides">两页周会简报</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false" data-board="page"><span><b data-en="Static page" data-short="Page">静态页面</b><em data-en="Full report">完整分析记录</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="outputs">
+        <figure class="poster" data-result="art">
+          <img src="assets/illustration.webp?v=09d9b3ad55bc" width="1536" height="1024" alt="axirow 用放大镜查看周四的销售低点。深色线条代表上周，橙色折带代表本周。" data-en-alt="The axirow mascot looks at Thursday’s sales dip. The dark line is last week and the orange ribbon is this week." loading="lazy">
+          <figcaption><strong data-en="90 fewer orders from paid channels">推广渠道少了 90 笔订单</strong><span data-en="Thursday’s orders fell from 300 to 210. The average stayed at ¥90.">订单从 300 笔降至 210 笔，客单价仍为 90 元。</span><small data-en="Sample data">模拟订单数据</small></figcaption>
+        </figure>
+        <div data-result="live" hidden>
+          <section class="sample" aria-labelledby="sample-title">
+            <div class="demo-h"><h3 id="sample-title" data-en="Sales from paid orders">实付销售额</h3><small data-en="Sample data">模拟订单数据</small></div>
+            <div class="chart-key"><span data-en="This week">本周</span><span data-en="Last week">上周</span><span data-en="By payment date">按支付日</span></div>
+            <div class="daily-values" aria-hidden="true"><b id="value-now">¥39,600</b><span id="value-last">¥48,000</span></div>
+            <div class="days" role="group" aria-label="选择一天查看销售额和解读" data-en-label="Choose a day to see sales and analysis">
+              <button aria-pressed="false"><span data-en="Mon">周一</span></button>
+              <button aria-pressed="false"><span data-en="Tue">周二</span></button>
+              <button aria-pressed="false"><span data-en="Wed">周三</span></button>
+              <button aria-pressed="true"><span data-en="Thu">周四</span></button>
+              <button aria-pressed="false"><span data-en="Fri">周五</span></button>
+              <button aria-pressed="false"><span data-en="Sat">周六</span></button>
+              <button aria-pressed="false"><span data-en="Sun">周日</span></button>
+            </div>
+            <div class="insight"><p aria-live="polite">周四实付销售额比上周四少了 8,400 元。</p></div>
+          </section>
+        </div>
+        <div data-result="deck" hidden>
+          <div class="slides" aria-live="polite">
+            <div class="slide">
+              <div class="folio"><span data-en="Weekly sales review">销售周报</span><span data-en="Sample data">模拟订单数据</span></div>
+              <h3><span data-en="Thursday sales fell by ¥8,400.">周四少卖了 8,400 元，</span><br><span data-en="Paid channels accounted for ¥8,100.">推广渠道占了 8,100 元。</span></h3>
+              <div class="split-chart" aria-hidden="true"><i></i></div>
+              <div class="split-labels"><span data-en="Paid ¥8,100">推广渠道 ¥8,100</span><span data-en="Organic ¥300">自然渠道 ¥300</span></div>
+            </div>
+            <div class="slide next-slide" hidden>
+              <div class="folio"><span data-en="Weekly sales review">销售周报</span><span data-en="Sample data">模拟订单数据</span></div>
+              <h3 data-en="When did orders start to fall?">订单量从几点开始下降？</h3>
+              <ol><li data-en="Compare hourly orders on both Thursdays.">按小时对比两个周四的推广渠道订单。</li><li data-en="Check when campaigns and coupons ended.">核对投放和优惠券的结束时间。</li><li data-en="Check the payment flow for any interruptions.">排查同时段有没有支付异常。</li></ol>
+            </div>
+          </div>
+          <div class="slide-bar" role="group" aria-label="切换销售周报幻灯片" data-en-label="Choose a slide">
+            <button aria-pressed="true" data-en="Findings">本周发现</button><button aria-pressed="false" data-en="Next steps">下一步</button>
+          </div>
+        </div>
+        <article class="sheet" data-result="page" hidden>
+          <div class="folio"><span data-en="Sales review">销售复盘</span><span data-en="Sample data">模拟订单数据</span></div>
+          <h3 data-en="Thursday’s ¥8,400 shortfall">周四少卖的 8,400 元</h3>
+          <p data-en="Sales fell from ¥48,000 to ¥39,600. The paid channel had 90 fewer orders at the same average order value.">实付销售额从 48,000 元降至 39,600 元。推广渠道客单价持平，支付订单少了 90 笔。</p>
+          <div class="report-strip"><b data-en="Paid">推广渠道</b><i></i><span>−¥8,100</span><b data-en="Organic">自然渠道</b><i></i><span>−¥300</span></div>
+          <h4 data-en="Definition">统计口径</h4><p data-en="Count each paid order once on its payment date. Record refunds separately.">按付款日统计，同一订单只计一次，后续退款另计。</p>
+          <h4 data-en="Open question">待核实</h4><p data-en="Did the drop line up with the end of a campaign? Compare hourly orders with the campaign calendar.">订单减少的时间是否与推广活动结束时间一致？需要逐小时对照活动排期。</p>
+        </article>
+      </div>
+    </div>
+    <div class="examples">
+      <div><h3 data-en="Industry dashboards">行业看板</h3><p data-en="Examples using third-party industry data">第三方行业数据示例</p></div>
 <button class="board" aria-haspopup="dialog" aria-label="放大视频应用活跃分析看板" data-en-label="Enlarge the video app engagement dashboard"><img src="assets/video-zh-thumb.webp?v=e8ecb057a2b6" data-en-src="assets/video-en-thumb.webp?v=bc7e60d7c746" data-full-zh="assets/video-zh.webp?v=3f6bf1c96874" data-full-en="assets/video-en.webp?v=dc569ffb2a20" width="2016" height="1695" alt="国内主流视频应用的行业活跃趋势与时长对比" data-en-alt="Daily active users and time spent on leading video apps in China." loading="lazy"><b data-en="Video app engagement">视频应用活跃分析</b><svg><use href="#expand"/></svg></button>
 <button class="board" aria-haspopup="dialog" aria-label="放大餐饮行业对比看板" data-en-label="Enlarge the restaurant valuations dashboard"><img src="assets/food-zh-thumb.webp?v=b73176b3a00b" data-en-src="assets/food-en-thumb.webp?v=d3af437cc2fd" data-full-zh="assets/food-zh.webp?v=7af2b600bf59" data-full-en="assets/food-en.webp?v=aef6e1ad3021" width="2016" height="1695" alt="港股餐饮板块估值对比，包含多种估值指标的分组图表" data-en-alt="Grouped charts comparing valuation metrics for Hong Kong-listed restaurant companies." loading="lazy"><b data-en="Restaurant valuations">餐饮行业对比</b><svg><use href="#expand"/></svg></button>
 <button class="board" aria-haspopup="dialog" aria-label="放大 NVIDIA 行情与财报看板" data-en-label="Enlarge the NVIDIA market dashboard"><img src="assets/market-zh-thumb.webp?v=1392fe5ed425" data-en-src="assets/market-en-thumb.webp?v=c3eb59e60ec0" data-full-zh="assets/market-zh.webp?v=d945dfb50789" data-full-en="assets/market-en.webp?v=394af0963e73" width="2016" height="1695" alt="NVIDIA 行情与财报看板，包含股价趋势、成交量与日历热力图" data-en-alt="NVIDIA share price trends, trading volume and a calendar heat map of daily returns." loading="lazy"><b data-en="NVIDIA market dashboard">NVIDIA 行情与财报</b><svg><use href="#expand"/></svg></button>
 </div></div></section>
 <section class="chapter faq" id="faq">
-<div class="wrap faq-row">
-<h2 data-en="FAQ">常见问题</h2>
-<div class="questions">
-<details><summary data-en="Do I need new tracking if I already have data?">已有数据表，还需要重新埋点吗？</summary><p data-en="If your table has the fields you need, connect it and start asking questions. For example, payment time, channel and amount paid are enough to compare sales across channels. Add tracking for any events you’re missing.">如果字段足以回答问题，连接数据表后就能直接分析。比如订单表已经包含支付时间、渠道和实际支付金额，就可以比较各渠道的销售表现。缺少关键事件时，再补充埋点。</p></details>
-<details><summary data-en="Who approves AI-generated tracking code?">AI 生成的埋点代码，谁来决定上线？</summary><p data-en="In supported repositories, axirow can write tracking code and open a merge request. Your team decides what to review, merge and release. Engineers can also integrate and test the code locally.">在支持的代码仓库中，AI 可以生成埋点代码并提交合并请求。团队保留评审、合入和发布的决定权。研发也可以在本地开发环境中完成接入和联调。</p></details>
-<details><summary data-en="How do I know the AI used the right metric?">怎么知道 AI 选对了指标？</summary><p data-en="Store field descriptions, allowed values and formulas in the knowledge base. Then compare tool inputs and query results with those definitions to verify filters and calculations.">把字段含义、枚举值和指标公式维护在知识库里。拿到结果后，可以对照这些定义，查看分析过程中的工具输入与执行结果，核验筛选条件和计算方式。</p></details>
-<details><summary data-en="Can I automate my weekly report?">每周都要重做同一份报告吗？</summary><p data-en="Yes. Schedule data retrieval, charts and report delivery so your team gets a fresh report each week. Analysts can spend that time investigating unusual changes.">可以把重复的取数、制图和报告生成设为定时任务，按约定时间推送给团队。分析师可以把精力放在异常变化和原因判断上。</p></details>
-<details><summary data-en="Do shared definitions give everyone access to the same data?">共享了指标定义，大家看到的数据也一样吗？</summary><p data-en="No. Everyone can use the same calculation, but permissions determine which records each person can see. Regional managers can use the same sales metric while seeing only their own region.">共享定义让团队使用同一套算法。系统按访问权限过滤可查询的记录，例如各区域负责人可以沿用同一个销售额口径，只查看授权区域内的数据。</p></details>
-<details><summary data-en="Can my team reuse an analysis?">团队能复用同一套分析方法吗？</summary><p data-en="Yes. Save metric definitions and analysis rules in a shared knowledge base. Share dashboards, reports and methods with authorized teammates so they can reuse them next time.">可以。团队可以共享知识库，把指标定义和分析规则保留下来，再按权限分享看板、报告或分析方法，供下次提问使用。</p></details>
-</div>
-</div>
+  <div class="wrap faq-row">
+    <h2 data-en="FAQ">常见问题</h2>
+    <div class="questions">
+      <details><summary data-en="I have an orders table. Do I need new tracking?">订单表已经有了，还需要埋点吗？</summary><p data-en="If the table includes payment time, amount and channel, you can analyze sales right away. Add tracking for a new feature when you need events your data doesn’t capture.">如果表里有支付时间、实付金额和渠道，就可以直接分析销售变化。要查新功能的使用情况，缺少对应事件时再补埋点。</p></details>
+      <details><summary data-en="Who decides when tracking code goes live?">谁决定埋点代码何时上线？</summary><p data-en="Your engineers do. axirow can open a merge request in supported repositories. Engineers can also test locally, then review, merge and release the code.">研发团队决定。axirow 可以在支持的代码仓库里提交合并请求，工程师也可以在本地联调。代码由团队评审、合入和发布。</p></details>
+      <details><summary data-en="Can I see the filters the AI used?">能核对 AI 用了哪些筛选条件吗？</summary><p data-en="Yes. Review the inputs and results for each step, then compare the filters with field definitions, allowed values and formulas in the knowledge base.">可以。打开分析过程，查看工具收到的参数和执行结果，再对照语义库中的字段定义、枚举值和计算公式。</p></details>
+      <details><summary data-en="Do shared metrics give everyone access to order details?">共享指标时，订单明细也会共享吗？</summary><p data-en="No. Sharing a formula leaves data permissions in place. A query returns only the records that person is allowed to see.">指标定义和数据权限分开管理。同事可以使用相同的公式，查询结果只包含他们有权查看的记录。</p></details>
+      <details><summary data-en="Can my team receive the report every week?">每周的报告能自动发给团队吗？</summary><p data-en="Yes. Schedule the queries, charts and report for the time you choose. Teammates with access can reuse the analysis and the dashboard.">可以。把取数、制图和生成周报设为定时任务，指定发送时间。团队也能按权限复用同一套分析方法和看板。</p></details>
+    </div>
+  </div>
 </section>
 <section class="outro">
-<div class="wrap outro-row">
-<div><h2><span data-en="What would you">下一个问题，</span><br><span data-en="ask axirow?">交给 axirow。</span></h2>
-<a href="https://axirow.ai/ai-chat" class="trial" data-en="Try axirow">立即试用<svg><use href="#arrow"/></svg></a></div>
+  <div class="wrap outro-row">
+    <div><h2 data-en="Try it with your data">用自己的数据试试</h2>
+      <a href="https://axirow.ai/ai-chat" class="trial" data-en="Try axirow">立即试用<svg><use href="#arrow"/></svg></a></div>
 <div class="signature"><video muted playsinline preload="none" poster="assets/signature.jpg?v=d8718a54b9bf" aria-label="axirow 动态字标" data-en-label="Animated axirow logo" src="assets/brand-motion.mp4?v=821513cbc81e" width="990" height="330"></video>
 <button id="motion" aria-label="播放标志动画"><svg><use href="#play"/></svg></button></div>
 </div></section>
@@ -968,36 +883,37 @@ window.addEventListener('scroll',setHeader,{passive:true});
 setHeader();
 if(document.documentElement.classList.contains('flow-first')){
   one('.quick-demo').hidden=false;
-  one('.intro-text .jump').firstChild.textContent='查看完整流程';
-  one('.intro-text .jump').dataset.en='See all steps';
+  one('.intro-text .jump').firstChild.textContent='查看示例';
+  one('.intro-text .jump').dataset.en='See examples';
+  one('.intro-text .jump').dataset.short='Examples';
 }
 const scenarios={
   have:{
-    title:'周四销售额为什么下滑？', metric:'实付销售额',
-    formula:'支付成功订单的实付金额之和',rule:'按支付成功时间归属，按订单号去重，后续退款另计。',
-    steps:['连接订单表，核对实付销售额口径','与上周四对比，定位下滑集中的渠道','拆解支付订单量和客单价，生成周报'],
+    title:'推广渠道少了多少笔订单？', metric:'实付销售额怎么算？',
+    formula:'支付成功订单的实付金额之和',rule:'按付款日入账，订单号相同只算一次，后续退款另计。',
+    steps:['按付款日查订单，排除重复通知。','对比两个周四的订单量和客单价。','推广渠道少了 90 笔订单，客单价没变。'],
     choices:['下单未付','支付成功','重复通知'],
-    notes:['不计入。订单还没有支付成功，不能用下单金额代替实付金额。','计入。按支付成功日期，汇总该笔订单的实付金额。','只计一次。同一订单收到多次成功通知，按订单号去重。']
+    notes:['不计入。订单已提交，款项还没到账。','计入。按支付成功日期，汇总该笔订单的实付金额。','只算一笔。收到两次支付通知，订单号相同，金额不再累加。']
   },
   new:{
-    title:'智能搜索的日活怎么算？',metric:'智能搜索日活',
-    formula:'当天看到搜索结果的去重人数',rule:'按自然日统计，以结果成功展示为准，同一账号每天只计一次。',
-    steps:['约定什么算一次有效使用','设计埋点、生成代码并验证回流','数据到达后，自动生成日活趋势看板'],
+    title:'智能搜索的日活怎么算？',metric:'哪些行为计入搜索日活？',
+    formula:'当天看到搜索结果的独立账号数',rule:'以结果成功展示为准，同一账号每天只计一次。',
+    steps:['看到搜索结果，才算一次有效使用。','设计埋点、生成代码并验证回流。','数据到达后，自动生成日活趋势看板。'],
     choices:['只打开页面','展示结果','当天多次使用'],
     notes:['不计入。只打开搜索页，还没有看到查询结果。','计入。当天首次成功展示搜索结果，记为一次有效使用。','只计一次。同一账号当天多次看到结果，日活仍按账号去重。']
   }
 };
 const scenariosEn={
   have:{
-    title:'Why did sales dip on Thursday?',metric:'Sales from paid orders',
+    title:'How many orders did paid channels lose?',metric:'How are sales calculated?',
     formula:'Sum of successful payments',
     rule:'Use the payment date. Count each order once and track later refunds separately.',
-    steps:['Connect your orders and confirm how sales are defined.','Compare both Thursdays by channel.','Check order counts and average value, then write a report.'],
+    steps:['Group orders by payment date.','Compare both Thursdays by channel.','Paid channels had 90 fewer orders at the same average value.'],
     choices:['Unpaid','Paid','Duplicate'],
     notes:['No. The customer placed an order but hasn’t paid yet. The order total doesn’t count as sales.','Yes. Add the actual amount paid to sales for the day the payment cleared.','Count it once. Use the order ID to ignore duplicate payment notifications.']
   },
   new:{
-    title:'How is Smart Search DAU defined?',metric:'Smart Search DAU',
+    title:'How is Smart Search DAU defined?',metric:'What counts as daily use?',
     formula:'Unique accounts that saw results today',
     rule:'Count an account once per calendar day when search results appear.',
     steps:['Agree on what counts as active use.','Plan the events, write the code and verify tracking.','Build a daily activity dashboard as events arrive.'],
@@ -1007,7 +923,7 @@ const scenariosEn={
 };
 let current='have',record=0;
 const cases=all('.testcases button');
-const scenario=()=>locale.t(scenarios[current],scenariosEn[current]);
+const scenario=()=>t(scenarios[current],scenariosEn[current]);
 function selectCase(i) {
   record=i;
   const data=scenario();
@@ -1016,6 +932,12 @@ function selectCase(i) {
 }
 function renderScenario() {
   const data=scenario();
+  if(document.documentElement.classList.contains('flow-first')){
+    const copy=current==='new'
+      ?t(['新功能上线，','日活怎么算？'],['Who used','search today?'])
+      :t(['周四的销售额','为什么降了？'],['Why did sales','dip on Thursday?']);
+    all('.intro-text h1 span').forEach((node,i)=>node.firstChild.data=copy[i]);
+  }
   one('.quick-demo h2').textContent=data.title;
   all('.mini-list li').forEach((li,i)=>li.textContent=data.steps[i]);
   one('#metric').textContent=data.metric;
@@ -1029,10 +951,14 @@ all('[data-path]').forEach(button=>button.onclick=()=>{
   if(current===path)return;
   current=path;
   record=0;
-  one('#'+path).classList.add('reveal');
+  all('[data-ledger]').forEach(panel=>panel.hidden=panel.dataset.ledger!==path);
   all('[data-path]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.path===path)));
   all('.steps').forEach(list=>list.hidden=list.id!==path);
   renderScenario();
+});
+one('.tracking-link').addEventListener('click',()=>one('.choices [data-path="new"]').click());
+one('.intro-text .jump').addEventListener('click',()=>{
+  if(!document.documentElement.classList.contains('flow-first'))one('.choices [data-path="have"]').click();
 });
 const modal=one('dialog'),full=one('.big img'),big=one('.big'),zoom=one('#zoom');
 let previousBoard;
@@ -1071,7 +997,12 @@ all('.board').forEach(button=>button.onclick=()=>{
 zoom.onclick=()=>setZoom(!big.classList.contains('original'));
 one('.close').onclick=()=>modal.close();
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
-modal.onclose=()=>{setZoom(false);previousBoard?.focus({preventScroll:true})};
+modal.onclose=()=>{
+  const last=previousBoard;
+  previousBoard=null;
+  setZoom(false);
+  last?.focus({preventScroll:true});
+};
 const video=one('.signature video'), motion=one('#motion');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 function showMotionControl(){
@@ -1105,36 +1036,122 @@ if('IntersectionObserver' in window){
 reduced.addEventListener('change',()=>{if(reduced.matches)video.pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause()});
 
-const days=all('.days button');
-const story=['本周一销售额略低于上周同期。可以把两周的渠道结构放在一起比较。','本周二与上周二的销售额均较周一回升。','本周三销售额开始回落，与上周同期的差距扩大。',one('.insight p').textContent,'本周五销售额回升，与上周五的差距开始缩小。','本周六销售额继续恢复，关注推广渠道的支付订单量是否同步回升。','本周日销售额达到本周最高点，仍低于上周日。可以把整周的变化整理成报告。'];
-const storyEn=[
-  'Monday’s sales were slightly below last Monday’s. Compare the channel mix across the two weeks.',
-  'Sales rose from Monday to Tuesday in both weeks.',
-  'Sales fell on Wednesday, widening the gap from last week.',
-  'Thursday had the largest gap from last week. Sales from paid channels fell sharply. Check how many orders were paid.',
-  'Sales picked up on Friday, narrowing the gap from last Friday.',
-  'Sales continued to recover on Saturday. Did order volume from paid channels rise too?',
-  'Sunday was the strongest day this week, though sales still trailed last Sunday. Summarize the week in a report.'
-];
-let weekday=3;
-const renderStory=()=>{one('.insight p').textContent=t(story,storyEn)[weekday]};
-days.forEach((b,i)=>b.onclick=()=>{
-  weekday=i;
-  days.forEach(day=>day.setAttribute('aria-pressed',String(day===b)));
-  const x=40+80*i;
-  one('#point-last').setAttribute('cx',x);
-  one('#point-last').setAttribute('cy',[70,55,61,66,60,52,49][i]);
-  one('#point-now').setAttribute('cx',x);
-  one('#point-now').setAttribute('cy',[89,80,107,188,112,81,74][i]);
-  one('#guide').setAttribute('d','M'+x+' 15V215');
-  renderStory();
+
+// A single set of illustrative payments feeds the hero and the day-by-day view.
+// The array index represents Mon–Sun and the values are amounts paid in yuan.
+const sampleSales = {
+  paid: {
+    last: [24600, 27300, 25600, 27000, 25800, 27800, 28800],
+    now:  [24000, 25800, 23000, 18900, 24400, 26900, 27600]
+  },
+  organic: {
+    last: [21000, 21600, 21400, 21000, 21500, 21300, 20900],
+    now:  [20900, 21300, 20900, 20700, 21200, 20900, 20700]
+  }
+};
+sampleSales.all = {};
+for (const period of ['last','now']) {
+  sampleSales.all[period]=sampleSales.paid[period].map((n,i)=>n+sampleSales.organic[period][i]);
+}
+const number = n=>n.toLocaleString('en-US');
+const money = n=>'¥'+number(n);
+const thu = 3;
+const loss = (name,i=thu)=>sampleSales[name].last[i]-sampleSales[name].now[i];
+const amount = n=>t(number(n)+' 元',money(n));
+const legend = {
+  all:()=>t(['比上周四少了 '+amount(loss('all'))+'，','推广渠道占了 '+amount(loss('paid'))+'。'],'Sales fell by '+money(loss('all'))+' from last Thursday. Paid channels accounted for '+money(loss('paid'))+' of the drop.'),
+  paid:()=>t(['客单价仍是 90 元，订单少了 90 笔，','销售额少了 '+amount(loss('paid'))+'。'],'Paid channels lost '+money(loss('paid'))+' in sales. There were 90 fewer paid orders at the same ¥90 average.'),
+  organic:()=>t(['自然渠道只少了 '+amount(loss('organic'))+'。','主要差额来自推广渠道。'],'Organic sales were down just '+money(loss('organic'))+'. Most of the shortfall came from paid channels.')
+};
+const channelButtons=all('[data-channel]');
+let channel='all';
+// Monotonic cubic interpolation keeps each segment between its two data points.
+function trend(values, reverse=false) {
+  const delta=values.slice(1).map((n,i)=>n-values[i]);
+  const slopes=values.map((_,i)=>{
+    if(i===0)return delta[0];
+    if(i===values.length-1)return delta[i-1];
+    const a=delta[i-1],b=delta[i];
+    return a*b<=0?0:2*a*b/(a+b);
+  });
+  const sign=reverse?-1:1;
+  const start=reverse?values.length-1:0;
+  let d=(reverse?'L':'M')+(30+90*start)+' '+values[start];
+  for(let n=0;n<delta.length;n++){
+    const i=start+n*sign, x=30+90*i, j=i+sign;
+    d+=' C'+(x+30*sign)+' '+(values[i]+sign*slopes[i]/3).toFixed(2)+' '+
+      (x+60*sign)+' '+(values[j]-sign*slopes[j]/3).toFixed(2)+' '+(x+90*sign)+' '+values[j];
+  }
+  return d;
+}
+function plotChannel() {
+  const series=sampleSales[channel], graph=one('.chart-space');
+  const y0=channel==='organic'?122:71;
+  const y=n=>y0+(series.last[thu]-n)*.015;
+  const before=series.last.map(y), current=series.now.map(y);
+  const d=trend(current),gap=d+trend(before,true)+'Z';
+  one('.current-line').setAttribute('d',d);
+  one('.compare-line').setAttribute('d',trend(before));
+  one('.tint').setAttribute('d',gap);
+  one('.hatch').setAttribute('d',gap);
+  one('.thursday').setAttribute('d','M300 '+before[thu]+'V'+current[thu]);
+  graph.style.setProperty('--last',before[thu]/264*100+'%');
+  graph.style.setProperty('--now',current[thu]/264*100+'%');
+  graph.classList.toggle('near',channel==='organic');
+  one('.was b').textContent=money(series.last[thu]);
+  one('.now b').textContent=money(series.now[thu]);
+  channelButtons.forEach(button=>{
+    const on=button.dataset.channel===channel;
+    button.setAttribute('aria-pressed',String(on));
+    if(on) graph.setAttribute('aria-label',button.textContent+t('实付销售额，上周四 '+amount(series.last[thu])+'，本周四 '+amount(series.now[thu])+'。',' sales. Last Thursday '+money(series.last[thu])+', this Thursday '+money(series.now[thu])+'.'));
+  });
+  const answer=legend[channel]();
+  if(Array.isArray(answer)){
+    one('#answer').replaceChildren(...answer.map(phrase=>{
+      const part=document.createElement('span');
+      part.textContent=phrase;
+      return part;
+    }));
+  }else one('#answer').textContent=answer;
+}
+channelButtons.forEach(button=>button.onclick=()=>{
+  if(channel===button.dataset.channel)return;
+  channel=button.dataset.channel;
+  plotChannel();
 });
+
+const days=all('.days button');
+let weekday=thu;
+days.forEach((btn,i)=>{
+  const pair=document.createElement('span');
+  pair.className='pair';
+  pair.setAttribute('aria-hidden','true');
+  for (const period of ['now','last']) {
+    const bar=document.createElement('i');
+    bar.style.height=sampleSales.all[period][i]/54000*100+'%';
+    pair.append(bar);
+  }
+  btn.prepend(pair);
+  btn.onclick=()=>{weekday=i;renderStory()};
+});
+function renderStory() {
+  const i=weekday,a=sampleSales.all;
+  const label=days[i].textContent.trim();
+  const name=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i];
+  days.forEach((day,j)=>day.setAttribute('aria-pressed',String(i===j)));
+  one('#value-now').textContent=money(a.now[i]);
+  one('#value-last').textContent=money(a.last[i]);
+  const zh=label+'实付 '+amount(a.now[i])+'，上周同期 '+amount(a.last[i])+'。少卖的 '+amount(loss('all',i))+' 中，推广渠道占 '+amount(loss('paid',i))+'。';
+  const en=name+' sales were '+money(a.now[i])+', down from '+money(a.last[i])+' last week. Paid channels accounted for '+money(loss('paid',i))+' of the '+money(loss('all',i))+' drop.';
+  one('.insight p').textContent=t(zh,en);
+}
+
 
 // Keep the reader's place when one language takes more lines than the other.
 function bookmark() {
   if (scrollY<8) return null;
   const focusLine=header.offsetHeight+Math.min(67,innerHeight*.09);
-  const anchors=all('.chapter,.intro-text,.art,.quick-demo,.section-head,.choices button,.steps li,.definition,.try,.semantic-copy h2,.semantic-copy h3,.reg-title,.handoff>div,.gallery-text h2,.works,.outputs,.examples>div,.examples .board,details,.outro,.foot');
+  const anchors=all('.chapter,.intro-text,.art,.quick-demo,.choices,.steps h2,.steps p,.definition,.semantic-copy h2,.semantic-copy h3,.reg-title,.handoff>div,.gallery-text h2,.works,.outputs,.examples>div,.examples .board,details,.outro,.foot');
   let anchor=null,delta=Infinity,previous=0;
   for(const node of anchors){
     const box=node.getBoundingClientRect();
@@ -1155,6 +1172,7 @@ locale.init({
   render() {
     toggleMenu(nav.classList.contains('visible'));
     renderScenario();
+    plotChannel();
     renderStory();
     renderZoomLabel();
     renderBoard();
@@ -1169,7 +1187,7 @@ locale.init({
 </script>
 <style>
 :root{--logo:url('assets/mark.webp?v=098ee2614bcf')}
-@font-face{font-family:axirowTitle;src:url('assets/brand.woff2?v=98c7ec1ed594') format('woff2');font-weight:690;font-display:swap}
+@font-face{font-family:axirowTitle;src:url('assets/brand.woff2?v=29f2fbb13adc') format('woff2');font-weight:690;font-display:swap}
 </style>
 <!-- Noto Sans SC, font subset.
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
