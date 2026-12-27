@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-en="Domery · AI for data collection and analysis">Domery · 全链路数据 AI 助手</title>
+<meta name="description" content="Domery 是全链路数据 AI 助手。已有数据，直接提问分析和生成报告。还没采集，从埋点设计、代码生成和回流验证开始。团队共享指标口径，按权限使用数据。" data-en-content="Why did sales dip on Thursday? See how Domery compares sales by channel, plans tracking and prepares your weekly report.">
+<meta name="theme-color" content="#fdfcf9">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="assets/domery.svg?v=585d66629e32">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="Domery">
+<meta property="og:title" content="Domery · 全链路数据 AI 助手">
+<meta property="og:description" content="用一组模拟订单，看看 Domery 怎样按渠道分析销售变化、设计埋点和生成周报。">
+<link rel="canonical" href="https://eigbit.github.io/domery/">
+<meta property="og:url" content="https://eigbit.github.io/domery/">
+<meta property="og:image" content="https://eigbit.github.io/domery/assets/orders.webp?v=ef3abceecf5f">
+<meta property="og:image:width" content="1536">
+<meta property="og:image:height" content="1024">
+<meta name="twitter:card" content="summary_large_image">
+<script>'use strict';
+// The domestic edition opens in Chinese until a language is explicitly selected.
+const locale = (() => {
+  const root = document.documentElement;
+  const key = 'domery.home.language';
+  const normalize = value => /^(zh|en)(-|$)/i.exec(value || '')?.[1]?.toLowerCase();
+  function readPreference() {
+    try { return normalize(localStorage.getItem(key)); } catch { return null; }
+  }
+  function detect() {
+    const explicit = normalize(new URL(location.href).searchParams.get('lang'));
+    return explicit || readPreference() || 'zh';
+  }
+  let current = detect();
+  const t = (zh,en) => current === 'en' ? en : zh;
+  const setLang = () => { root.lang = t('zh-CN','en'); };
+  setLang();
+  function init({render, bookmark}) {
+    const select = selector => [...document.querySelectorAll(selector)];
+    const narrow = matchMedia('(max-width:760px)');
+    const buttons = select('button.language');
+    // Bind only direct text nodes. Nested icons, links, listeners and disclosure state survive.
+    const labels = select('[data-en]').map(el => {
+      const node = Array.from(el.childNodes).find(n => n.nodeType === 3 && n.data.trim());
+      return {node, zh:node.data, en:el.dataset.en, short:el.dataset.short};
+    });
+    const attributes = [];
+    for (const [name,attribute] of [['label','aria-label'],['alt','alt'],['content','content'],['src','src']]) {
+      for (const el of select('[data-en-'+name+']')) {
+        attributes.push({el,attribute,zh:el.getAttribute(attribute),en:el.getAttribute('data-en-'+name)});
+      }
+    }
+    function writeText({node, zh, en, short}) {
+      const value = t(zh, narrow.matches && short ? short : en);
+      if (node.data !== value) node.data = value;
+    }
+    narrow.addEventListener('change', () => labels.filter(item => item.short).forEach(writeText));
+    function change(lang,manual=false) {
+      const restore = manual && bookmark ? bookmark() : null;
+      current = lang;
+      setLang();
+      labels.forEach(writeText);
+      attributes.forEach(({el,attribute,zh,en})=>{
+        const value=t(zh,en);
+        if (el.getAttribute(attribute)!==value) el.setAttribute(attribute,value);
+      });
+      for (const button of buttons) {
+        button.lang = t('en','zh-CN');
+        button.querySelector('span').textContent = t('English','中文');
+        button.querySelector('.short').textContent = t('EN','中文');
+        button.title = t('Switch to English','切换至中文');
+        button.setAttribute('aria-description',button.title);
+        button.hidden = false;
+      }
+      render();
+      if (manual) {
+        try { localStorage.setItem(key, current); } catch {}
+        try {
+          const url=new URL(location.href);
+          url.searchParams.set('lang',current);
+          history.replaceState(history.state,'',url);
+        } catch {} // Local file previews can disallow changes to the URL.
+      }
+      if (restore) restore();
+    }
+    buttons.forEach(button=>{button.onclick=()=>change(t('en','zh'),true);});
+    addEventListener('popstate',()=>{
+      const next=detect();
+      if(next!==current)change(next);
+    });
+    change(current);
+  }
+  return {init,t,get language(){return current;}};
+})();
+</script>
+<style>@font-face{font-family:DomeryTitle;font-weight:690;font-style:normal;font-display:swap;src:url("assets/heading.woff2?v=d4b1bdcfa15f") format("woff2")}
+@font-face{font-family:Archivo;font-weight:400 800;font-style:normal;font-display:swap;src:url("assets/archivo.woff2?v=872a67b28e55") format("woff2")}
+*{box-sizing:border-box}
+:root{--paper:#fdfcf9;--ink:#182248;--blue:#303b78;--orange:#e85c23;--text:#49536c;--rule:#d9dfeb;--white:#fff;--soft:#f1f4fb;--accent:#a73b13;--muted:#606b83;--head:DomeryTitle,Archivo,"PingFang SC","Microsoft YaHei",sans-serif;--nav:86px;--ease:cubic-bezier(.16,1,.3,1);scroll-behavior:smooth;scroll-padding-top:var(--nav);scrollbar-color:#9ea9c7 var(--paper);caret-color:var(--blue)}
+body,h1,h2,h3,p,figure,ol{margin:0}
+body{color:var(--ink);background:var(--paper);font:16px/1.68 Archivo,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+::selection{background:#ffdbbd;color:var(--ink)}
+a,button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;text-underline-offset:.28em;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none}
+button{background:none;border:0;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #b74010;outline-offset:5px;border-radius:4px}
+img{display:block;width:100%;height:auto}
+svg:where(:not(.lockup,.hero-graph,.answer-mark svg)){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+.icons{position:absolute;width:0;height:0;overflow:hidden}
+.skip{position:fixed;top:-200px;left:12px;z-index:99;padding:12px;background:var(--white)}
+.skip:focus{top:10px}
+.wrap{width:min(1200px,87vw);margin-inline:auto}
+.mast{position:sticky;top:0;z-index:5;background:var(--paper)}
+.mast.scrolled{box-shadow:0 1px 0 #14224a1a}
+.headrow,.foot,.actions,.tools,.tools>div,.demo-h,.jump,.trial,.brand,.menu,.close{display:flex;align-items:center}
+.headrow{height:var(--nav);justify-content:space-between}
+.brand{flex:none;width:clamp(268px,23.2vw,308px);min-height:44px}
+.lockup{width:100%;height:auto;display:block;overflow:visible}
+/* Two equally sized marks with a 28-unit separator on a 298.72-unit grid. */
+.brand .lockup{flex:none;width:45.31333%}
+.brand .brand-dot{width:9.37334%}
+html:lang(en) .beacon-zh,html:not(:lang(en)) .beacon-en{display:none}
+.mast nav{display:flex;align-items:center;gap:clamp(28px,3.24vw,58px);font-size:15px;font-weight:500}
+.mast nav a{display:flex;align-items:center;min-height:44px}
+.trial,.jump,summary,.demo-h{font-weight:600}
+.trial{white-space:nowrap;gap:22px;width:fit-content;min-height:55px;justify-content:center;border-radius:50px;padding:0 27px 0 31px;background:var(--blue);color:var(--white);font-size:17px;transition:background .2s}
+.trial svg{width:23px;height:23px;transition:transform .35s var(--ease)}
+.compact{font-size:15px;min-height:43px;padding:0 23px}
+.menu{display:none}
+
+/* Type and editorial layout */
+.head-actions{display:flex;align-items:center;gap:clamp(18px,2.2vw,30px)}
+.head-actions .compact,.mast nav a{white-space:nowrap}
+.intro-text,.art,.definition,.steps,.semantic-copy,.outputs,.registry{min-width:0}
+h1,h2{font-family:var(--head);font-weight:690;letter-spacing:-.032em;text-wrap:balance}
+h1{font-size:clamp(50px,5.35vw,76px);line-height:1.21;margin-left:-.03em}
+h2{font-size:clamp(32px,3.1vw,44px);line-height:1.3}
+h3{line-height:1.4;letter-spacing:-.015em;font-weight:600}
+h4{margin:0;font-size:16px}
+p{color:var(--text);text-wrap:pretty}
+small{font-size:14px;font-weight:450;color:var(--muted);line-height:1.45}
+.actions{gap:28px;margin-top:34px}
+.jump{white-space:nowrap;gap:8px;min-height:44px;font-size:16px}
+.jump svg{width:18px;height:18px}
+.hero-row,.work-row,.team-row,.gallery-row,.faq-row{display:grid;align-items:center}
+.hero{overflow:hidden;overflow:clip;isolation:isolate}
+.hero-row{grid-template-columns:43% 54%;gap:3%;align-items:start;padding-top:clamp(70px,6vw,100px)}
+.intro-text{position:relative;z-index:1}
+.intro-text p{text-wrap:pretty;font-size:clamp(16px,1.27vw,18px);max-width:24em;line-height:1.78;margin-top:26px}
+html:lang(zh) .intro-text .lead{display:block}
+.tracking-link{white-space:nowrap;text-decoration:underline;color:var(--blue);text-decoration-color:#8690b4;text-decoration-thickness:1px;text-underline-offset:.24em}
+.tracking-link:hover,.tracking-link:focus-visible{color:var(--accent);text-decoration-color:currentColor}
+.chapter{padding:clamp(76px,7.7vw,114px) 0}
+.workflow,.faq{background:var(--white)}
+.work-row,.team-row{grid-template-columns:41% 51%;justify-content:space-between}
+
+/* The same channel selection drives the two lines, amount labels and analysis. */
+.art{container-type:inline-size}
+.plot-meta,.channels,.reading,.choices,.demo-h,.reg-title,.slide-bar{display:flex;align-items:center}
+.plot-meta,.reg-title,.demo-h{justify-content:space-between}
+.plot-meta{border-bottom:1px solid var(--rule)}
+.channels,.choices,.slide-bar{gap:clamp(20px,2.1vw,32px)}
+.channels button,.choices button,.slide-bar button{position:relative;padding:10px 0 13px;color:var(--text);font-size:16px;line-height:1.5;min-height:44px;font-weight:500}
+.channels button:after,.choices button:after,.slide-bar button:after{content:"";position:absolute;left:0;bottom:-1px;right:0;height:2px;background:var(--orange);transform:scaleX(0);transition:transform .22s var(--ease)}
+:is(.channels,.choices,.slide-bar) [aria-pressed=true]{font-weight:600;color:var(--blue)}
+:is(.channels,.choices,.slide-bar) [aria-pressed=true]:after{transform:scaleX(1)}
+.chart-space{position:relative;--last:23.75%;--now:62.34%;height:clamp(255px,55cqw,378px);margin-top:21px}
+.hero-graph{display:block;width:100%;height:100%;overflow:visible;stroke:none;fill:none;pointer-events:none}
+.hero-graph path{vector-effect:non-scaling-stroke}
+.rulings{stroke:#cdd3e4;stroke-dasharray:1 6;stroke-linecap:round;stroke-width:1.4}
+.sea{fill:var(--blue)}
+.contours{stroke:url(#ink);stroke-width:1.05}
+.compare-line{stroke:#7b89b6;stroke-dasharray:5 6;stroke-width:2.3;stroke-linecap:round}
+.thursday{stroke:var(--orange);stroke-dasharray:2 5;stroke-width:1.7;stroke-linecap:round}
+.quote,.pin{position:absolute;left:50%;top:var(--level);pointer-events:none}
+.was{--level:var(--last);--tone:var(--blue)}
+.now{--level:var(--now);--tone:var(--white)}
+.pin{width:12px;height:12px;border:2px solid var(--paper);border-radius:50%;background:var(--tone);transform:translate(-50%,-50%)}
+.pin.now{width:23px;height:23px;background:var(--orange);border-width:3px}
+.chart-space.near .pin{width:14px;height:14px;border-width:1.5px}
+.chart-space.near .pin.was{clip-path:inset(0 0 40%)}
+.chart-space.near .pin.now{clip-path:inset(40% 0 0)}
+.quote{display:flex;align-items:center;gap:8px;transform:translate(-50%,19px);white-space:nowrap;line-height:1.2;color:var(--tone);font-size:14px;font-weight:500}
+.quote.was{background:var(--paper);padding-inline:4px;transform:translate(-50%,calc(-100% - 13px))}
+.quote b{font:650 clamp(18px,4.2cqw,26px)/1.1 Archivo,"Helvetica Neue",sans-serif;letter-spacing:-.026em}
+.quote.now b{font-weight:690}
+.weekday-labels{position:relative;width:105%;margin-left:-2.5%;margin-top:-23px;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:#d5ddff;font-size:14px}
+.weekday-labels span:nth-child(4){font-weight:650;color:#fff}
+.reading{position:relative;justify-content:flex-start;align-items:flex-start;gap:13px;text-align:left;min-height:5em;margin-top:23px;padding:21px 0 47px;border-top:1px solid #ffffff40;background:var(--blue) padding-box}
+.answer-mark{flex:none;width:31px;margin-top:1px}
+.answer-mark svg{display:block;fill:#fff}
+.answer-mark .sun{fill:#ff9259}
+.reading p span{display:inline-block}
+.reading p{color:white;text-wrap:pretty;font-size:clamp(16px,2.9cqw,18px);line-height:1.68;font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+ .hero-graph path:not(.rulings){transition:d .48s var(--ease)}
+ .pin,.quote{transition:top .48s var(--ease)}
+}
+
+/* The follow-up question sits alongside its supporting records. */
+.workflow{padding-top:clamp(56px,5vw,80px)}
+.choices{border-bottom:1px solid var(--rule);gap:36px}
+.choices button{white-space:nowrap;font-size:19px;padding:10px 0 16px}
+.work-row{align-items:start;margin-top:47px}
+.steps p,.semantic-copy p,.gallery-text>p{font-size:clamp(16px,1.18vw,17px);line-height:1.82;margin-top:21px}
+.steps p+p{margin-top:13px}
+.ledger .demo-h{margin-bottom:13px}
+.demo-h h3,.reg-title h3{font-size:21px;font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:16px}
+th,td{padding:13px 0 13px 6px;line-height:1.45;border-bottom:1px solid var(--rule);font-weight:500}
+th:first-child{padding-left:0;text-align:left}
+thead th{color:var(--text);font-weight:450;font-size:14px}
+tbody tr:last-child>*{font-weight:600}
+.negative{color:var(--accent)}
+code{font:.92em/1.6 Menlo,Consolas,monospace}
+.events :is(th,td):nth-child(2){text-align:left}
+.events code{font-size:.86em;color:var(--text)}
+summary{position:relative;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:22px;line-height:1.5;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";display:block;width:1em;height:1em;flex:none;background:linear-gradient(currentColor 0 0) center/94% 1.6px no-repeat,linear-gradient(currentColor 0 0) center/1.6px 94% no-repeat}
+details[open]>summary:after{background-size:94% 1.6px,0 0}
+.calculator summary{font-size:15px;min-height:54px;color:var(--accent);font-weight:600}
+.formula{font-weight:600;margin:4px 0 3px;font-size:18px}
+.rule,#decision{font-size:15px}
+.testcases{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0 12px}
+.testcases button{border:1px solid #c9d1e7;border-radius:8px;padding:5px 16px;min-height:40px;font-size:14px}
+.testcases button[aria-pressed=true]{background:#edf0ff;border-color:#6673a1;color:#262f67;font-weight:600}
+#decision{min-height:3.4em}
+.team{background:#232f65;color:var(--paper)}
+.semantic-copy p{color:#e1e6fa;font-size:16px}
+.semantic-copy h3{color:#ffc28f;font-size:19px;margin:25px 0 0}
+.semantic-copy h3+p{margin-top:6px}
+.reg-title{gap:12px;padding-bottom:22px}
+.reg-title svg{color:#ffc28f;width:25px;height:25px}
+.reg-title small{margin-left:auto;color:#cdd6fa}
+.handoff{margin:0}
+.handoff>div{display:grid;grid-template-columns:7em 1fr;align-items:baseline;padding:22px 0;gap:10px;line-height:1.8;border-top:1px solid #ffffff2e}
+.handoff>div:last-child{padding-bottom:0}
+.handoff dt{font-weight:600;color:#ffc28f}
+.handoff dd{margin:0;text-wrap:pretty}
+.handoff code{color:#c6d7ff}
+
+
+/* One weekly report, four ways of reading it. */
+.gallery-row{grid-template-columns:36% 56%;justify-content:space-between}
+.works{margin-top:32px;border-top:1px solid var(--rule)}
+.works button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;min-height:64px;padding:13px 0;border-bottom:1px solid var(--rule);text-align:left}
+.works button>span{display:flex;align-items:baseline;gap:17px}
+.works b{font-size:18px;font-weight:600}
+.works em{color:var(--text);font-size:15px;font-style:normal}
+.works svg{width:21px;height:21px;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .3s var(--ease)}
+.works button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.works button[aria-pressed=true] svg{opacity:1;transform:none}
+.outputs{display:grid;align-content:center;min-height:clamp(445px,39vw,554px)}
+@media(min-width:761px){
+ /* Reserve the illustrated report's height so switching formats keeps the selector still. */
+ .outputs>[data-result]{grid-area:1 / 1;align-self:center;min-width:0}
+ .outputs>[data-result][hidden]{display:block!important;visibility:hidden;pointer-events:none}
+}
+.poster{position:relative;container-type:inline-size}
+.poster img{background:#26366d}
+/* Trim only the empty blue margins in narrow layouts. The viewer keeps the full frame. */
+@container (max-width:470px){.poster img{aspect-ratio:1.28;object-fit:cover}}
+.poster figcaption{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:10px}
+.poster p{font-size:15px;line-height:1.6;text-wrap:balance}
+.poster-zoom{display:flex;align-items:center;gap:7px;flex:none;min-height:44px;font-size:14px;font-weight:600;color:var(--blue);cursor:zoom-in}
+.poster-zoom:after{content:"";position:absolute;inset:0}
+.poster-zoom svg{width:17px;height:17px}
+.poster-zoom:is(:hover,:focus-visible){color:var(--accent)}
+.sample,.sheet{background:var(--white);padding:6.55%;border:1px solid var(--rule)}
+.chart-key,.daily-values,.chart-key span,.folio,.split-labels{display:flex;align-items:center}
+.chart-key{gap:18px;font-size:14px;color:var(--text);margin:24px 0 5px}
+.chart-key span{gap:7px}
+.chart-key span:not(:last-child):before{content:"";display:block;height:10px;width:10px;background:#8b98c2}
+.chart-key span:first-child:before{background:#303b78}
+.chart-key span:last-child{margin-left:auto}
+.daily-values{gap:17px;font-size:clamp(21px,2.1vw,29px);line-height:1.2;letter-spacing:-.02em}
+.daily-values b{color:var(--blue)}
+.daily-values span{color:#59688a}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:22px 0 14px;border-bottom:1px solid var(--rule)}
+.days button{color:var(--text);font-size:14px;padding:0 0 12px}
+.days button .pair{display:flex;align-items:flex-end;justify-content:center;gap:5%;height:clamp(118px,11.5vw,162px);border-bottom:1px solid var(--rule);margin-bottom:9px}
+.pair i{display:block;width:23%;max-width:24px;background:#303b78}
+.pair i+i{background:#8b98c2}
+.days button:not([aria-pressed=true]) i{opacity:.45}
+.days button[aria-pressed=true]{color:var(--blue);font-weight:600;box-shadow:0 2px 0 currentColor}
+.insight p{min-height:3.36em;color:var(--ink);line-height:1.68}
+.slides{container-type:inline-size}
+.slide{color:#fffaf5;background:var(--ink);padding:5.5% 6.25%;width:100%;aspect-ratio:16/9}
+.folio,.split-labels{font-size:14px;line-height:1.4;justify-content:space-between;gap:6px}
+.slide .folio,.split-labels{font-size:clamp(12px,2.6cqw,16px)}
+.slide h3{margin:6.3cqw 0;font:690 5.65cqw/1.32 var(--head);letter-spacing:-.03em}
+.split-chart{height:4.9cqw;background:#9ba7d6}
+.split-chart i{display:block;width:96.4286%;height:100%;background:#ff955f}
+.split-labels{margin-top:1.4cqw}
+.split-labels span:first-child{color:#ffc28f}
+.next-slide{background:#e8edff;color:var(--ink)}
+.next-slide h3{margin:6.1cqw 0 3.55cqw}
+.next-slide ol{font-size:3.25cqw;padding-left:1.35em;line-height:1.95}
+.next-slide li::marker{font-weight:600;color:var(--blue)}
+.slide-bar{justify-content:center;margin-top:12px}
+.slide-bar button{font-size:15px;padding-inline:7px}
+.sheet .folio{padding-bottom:12px;border-bottom:1px solid var(--rule);color:var(--text)}
+.sheet h3{margin:21px 0 12px;font:690 clamp(24px,2vw,30px)/1.25 var(--head);letter-spacing:-.03em}
+.sheet h4{margin-top:15px}
+.sheet p{font-size:15px;line-height:1.8}
+.report-strip{display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:5px 15px;margin:23px 0;color:var(--ink);font-size:15px;text-align:right}
+.report-strip b{text-align:left;font-weight:500}
+.report-strip i{height:12px;background:#303b78}
+.report-strip i:last-of-type{width:3.7037%;background:#8b98c2}
+.examples{margin-top:84px;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 2.5%;align-items:start}
+.examples>div{grid-column:1/-1;display:flex;align-items:baseline;gap:20px;margin-top:34px}
+.examples h3{font-size:24px}
+.examples p{font-size:15px}
+.board{display:grid;align-items:center;grid-template-columns:1fr 22px;width:100%;gap:14px 10px;cursor:zoom-in;text-align:left}
+.board img{grid-column:1/-1;box-shadow:0 2px 14px #19246509;outline:1px solid #19246410;outline-offset:-1px}
+.board b{font-weight:600}
+.board svg{width:20px;height:20px}
+.faq-row{grid-template-columns:32% 64%;gap:4%;align-items:start}
+.questions details{border-bottom:1px solid var(--rule)}
+.questions details:first-child{border-top:1px solid var(--rule)}
+.questions summary{padding:22px 0;font-size:18px;font-weight:550}
+.questions details[open] summary{color:var(--accent)}
+.questions p{font-size:16px;line-height:1.85;margin:0 3em 23px 0;max-width:39em}
+
+.outro{background:var(--paper)}
+.outro-row{display:flex;align-items:center;justify-content:space-between;padding:100px 0}
+.outro h2{font-size:clamp(36px,3.72vw,55px)}
+.outro .trial{margin-top:28px}
+.outro-row>div:first-child{max-width:49%}
+.signature{width:44%}
+.signature :is(.sun,.ray){transform-box:fill-box;transform-origin:center;animation:swim 6.8s cubic-bezier(.4,0,.36,1) infinite paused}
+.signature .sun{animation-name:orbit;animation-timing-function:ease-in-out}
+.signature.moving :is(.sun,.ray){animation-play-state:running}
+@keyframes swim{
+  0%,8%,88%,100%{transform:translateY(0) rotate(0)}
+  22%{transform:translateY(-12px) rotate(-5deg)}
+  44%{transform:translateY(7px) rotate(2deg)}
+  66%{transform:translateY(-6px) rotate(-1deg)}
+}
+@keyframes orbit{
+  0%,8%,91%,100%{transform:translate(0,0)}
+  23%{transform:translate(9px,-17px)}
+  45%{transform:translate(19px,14px)}
+  69%{transform:translate(-6px,-7px)}
+}
+footer{background:var(--paper)}
+.foot{padding:30px 0;gap:24px;border-top:1px solid var(--rule);font-size:14px;color:var(--text)}
+.foot .jump{margin-left:auto;font-size:14px}
+.foot svg{transform:rotate(180deg)}
+body:has(dialog[open]){overflow:hidden}
+dialog{width:96vw;height:94vh;height:94dvh;max-height:none;max-width:none;padding:0;border:none;border-radius:12px;color:var(--ink);background:var(--white)}
+dialog::backdrop{background:#10193ce6}
+.tools{height:64px;padding:0 16px 0 22px;justify-content:space-between;gap:15px}
+.tools>div{gap:16px;font-size:15px;flex-shrink:0}
+.close,#zoom{justify-content:center;min-height:44px;min-width:44px}
+.big{height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;background:#e8ecf6;outline-offset:-4px}
+.big img{width:100%;height:100%;object-fit:contain}
+.big.original img{width:auto;height:auto;max-width:none;margin:auto}
+
+.language{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 3px;font:600 14px/1.3 Archivo,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);white-space:nowrap;flex:none;cursor:pointer}
+.language[hidden],.language .short{display:none}
+.language svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.65;fill:none}
+.language:hover{color:var(--accent)}
+@media(max-width:760px){
+ .language{gap:5px;font-size:14px}
+ .language span:not(.short){display:none}
+ .language .short{display:inline}
+ .language svg{width:16px;height:16px}
+}
+@media print{.language{display:none!important}}
+/* Bilingual type scales. The localized controls share one responsive layout. */
+:root:lang(en){--head:Archivo,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+html:lang(en) body{font-family:var(--head)}
+html:lang(en) .headrow nav{gap:clamp(20px,2vw,36px)}
+html:lang(en) h1{font-size:clamp(39px,4.48vw,63px);letter-spacing:-.037em;line-height:1.1;text-wrap:initial;font-weight:700}
+html:lang(en) h2{line-height:1.18;letter-spacing:-.035em}
+html:lang(en) .intro-text p{max-width:24em;line-height:1.62;margin-top:22px}
+html:lang(en) :is(.steps,.team,.questions,.gallery-text) p{line-height:1.67}
+html:lang(en) .handoff>div{line-height:1.65;grid-template-columns:7.5em 1fr}
+html:lang(en) .slide h3{font-size:5.12cqw}
+html:lang(en) .reg-title{gap:8px}
+html:lang(en) .works b{letter-spacing:-.02em}
+html:lang(en) .board b{line-height:1.35}
+@media(hover:hover){
+ .mast nav a:hover,.jump:hover,summary:hover,.works button:hover,.tools button:hover,.board:hover,:is(.channels,.choices,.slide-bar) button:hover,.days button:hover{color:var(--accent)}
+ .trial:hover{background:var(--ink)}
+ .trial:hover svg{transform:translateX(4px)}
+ .works button:hover svg{opacity:1;transform:none}
+ .days button:hover i{opacity:.85}
+ .testcases button:hover{border-color:var(--accent)}
+}
+@media(max-width:1130px){
+ .wrap{width:90vw}
+ .brand{width:clamp(248px,24.7vw,275px)}
+ .mast nav{gap:2.1vw}
+ .head-actions{gap:16px}
+ .hero-row{padding-top:54px}
+ .hero .actions{gap:18px}
+ .intro-text p{max-width:21em}
+ .art small{font-size:13px}
+ .channels{gap:20px}
+ .work-row,.team-row{grid-template-columns:42% 52%}
+ .gallery-row{grid-template-columns:37% 57%}
+ .handoff>div{grid-template-columns:5em 1fr}
+ .works button>span{gap:12px}
+ .works b{font-size:17px}
+ .works em{font-size:14px}
+ .faq-row{grid-template-columns:26% 70%}
+}
+@media(min-width:761px) and (max-width:1080px){
+ .hero .trial:not(.compact){padding:0 16px 0 20px;gap:11px;font-size:15px;min-height:50px}
+ .hero .jump{font-size:14px;gap:6px}
+}
+@media(max-width:990px){
+ :root{--nav:74px}
+ .wrap{width:91vw}
+ .mast nav{font-size:14px;gap:1.9vw}
+ .mast .language span:not(.short){display:none}
+ .mast .language .short{display:inline}
+ .mast .compact{padding-inline:16px}
+ .head-actions{gap:13px}
+ .brand{width:clamp(226px,26vw,254px)}
+ html:lang(en) .headrow nav{gap:1.65vw}
+ h1{font-size:5.75vw}
+ h2{font-size:3.65vw}
+ .hero-row{gap:3%;grid-template-columns:44% 53%}
+ .intro-text p,html:lang(en) .intro-text p{font-size:16px;line-height:1.72;margin-top:20px}
+ html:lang(en) h1{font-size:4.7vw}
+ .actions{margin-top:26px}
+ .trial:not(.compact){gap:14px;font-size:16px;min-height:50px;padding:0 20px 0 24px}
+ .jump{font-size:15px}
+ .channels{gap:1.9vw}
+ .channels button{font-size:14px}
+ .chart-space{height:65cqw}
+ .reading{margin-top:18px;padding-top:15px;gap:10px}
+ .reading p{font-size:15px}
+ .answer-mark{width:26px}
+ .work-row,.team-row{grid-template-columns:43% 52%}
+ .steps p,.semantic-copy p,.gallery-text>p{font-size:15px}
+ .handoff>div,html:lang(en) .handoff>div{gap:6px;font-size:15px;grid-template-columns:1fr;padding:14px 0}
+ .reg-title{padding-bottom:16px}
+ .reg-title h3,.demo-h h3{font-size:19px}
+ .reg-title svg{width:21px;height:21px}
+ .reg-title small{font-size:13px}
+ .gallery-row{grid-template-columns:37% 58%}
+ .works button{min-height:54px;padding:12px 0}
+ html:lang(en) .works em{display:none}
+ .poster p{font-size:14px}
+ .examples{margin-top:60px}
+ .examples b{font-size:15px}
+ .outputs{min-height:405px}
+ .questions summary{font-size:17px}
+ .outro-row{padding:80px 0}
+ .outro h2{font-size:4vw}
+ th,td{font-size:15px}
+ .testcases button{padding:5px 11px}
+ .days button{font-size:13px}
+ .sample,.sheet{padding:6%}
+}
+@media(min-width:761px) and (max-width:840px){
+ .mast .brand{width:27.5vw}
+ .mast nav{font-size:13px;gap:13px}
+ .mast .compact{font-size:13px;padding-inline:15px}
+ .head-actions{gap:8px}
+ .hero .actions{gap:13px}
+ .channels{gap:14px}
+ .art small{font-size:12px}
+ .reading p{font-size:14px}
+ .hero .trial:not(.compact){padding:0 14px 0 17px;gap:9px;font-size:15px}
+ .hero .jump{font-size:14px;gap:4px}
+ .works em{font-size:13px}
+ .works b{font-size:16px}
+ .sheet .report-strip{font-size:14px}
+ .reg-title h3{font-size:18px}
+ .reg-title small{font-size:12px}
+ .team-row{align-items:start}
+}
+@media(max-width:760px){
+ :root{--nav:66px}
+ .wrap{width:min(88.5vw,550px)}
+ .headrow{width:90vw}
+ .mast .brand{width:min(268px,calc(100% - 213px))}
+ .mast nav{display:none;position:absolute;left:0;right:0;top:100%;padding:8px 6vw 20px;background:var(--paper);box-shadow:0 20px 22px -14px #212e5a24}
+ .mast nav.visible{display:block}
+ .mast nav a{border-top:1px solid var(--rule);padding:12px 0;font-size:16px}
+ .mast nav a:focus:not(:focus-visible){outline:none}
+ .head-actions{margin-left:auto;gap:13px}
+ .mast .compact{min-height:40px;font-size:14px;padding-inline:16px}
+ .menu{display:flex;min-width:44px;min-height:44px;justify-content:end}
+ .menu svg{height:24px;width:24px}
+ .hero-row,.work-row,.team-row,.gallery-row,.faq-row{grid-template-columns:minmax(0,1fr);gap:36px}
+ .hero-row{padding-top:40px;gap:32px}
+ .hero .trial:not(.compact){padding:0 20px 0 24px;gap:12px}
+ h1{font-size:clamp(42px,12.2vw,66px);line-height:1.16}
+ h2{font-size:clamp(29px,8.2vw,38px)}
+ html:lang(en) h1{font-size:clamp(35px,10.25vw,60px)}
+ html:lang(en) h2{font-size:clamp(30px,8.2vw,38px)}
+ .intro-text p,html:lang(en) .intro-text p{max-width:28em;font-size:16px;line-height:1.69;margin-top:18px}
+ html:lang(en) .intro-text p{line-height:1.57}
+ .actions{margin-top:23px}
+ .hero .actions{gap:25px}
+ .jump{font-size:15px;gap:5px}
+ .channels{gap:clamp(14px,4vw,24px)}
+ .channels button,.slide-bar button{font-size:15px}
+ .chart-space{height:clamp(214px,64cqw,325px);margin-top:9px}
+ .quote,.weekday-labels,.art small{font-size:13px}
+ .quote b{font-size:17px}
+ .pin.now{width:14px;height:14px}
+ .pin.was{width:12px;height:12px}
+ .reading{min-height:4.35em;margin-top:16px;padding:16px 0 31px}
+ .reading p{font-size:15px}
+ .chapter{padding:60px 0}
+ .workflow{padding-top:35px}
+ .choices{gap:clamp(17px,5.5vw,30px)}
+ .choices button{font-size:min(4.75vw,17px);padding-bottom:13px}
+ .work-row{margin-top:32px;gap:30px}
+ .steps p,.semantic-copy p,.gallery-text>p{font-size:16px;line-height:1.78;margin-top:16px}
+ .steps p+p{margin-top:10px}
+ .semantic-copy h3{margin-top:23px}
+ .semantic-copy h3+p{margin-top:5px}
+ .handoff>div{grid-template-columns:5em 1fr;gap:8px;padding:17px 0}
+ .reg-title{gap:9px}
+ .testcases{gap:7px}
+ .testcases button{font-size:14px;padding:6px 11px}
+ .gallery-row{gap:23px}
+ .works{border:0;display:flex;justify-content:space-between;gap:6px;margin-top:22px;border-bottom:1px solid var(--rule)}
+ .works button{width:auto;min-height:44px;padding:10px 0;justify-content:center;border:none}
+ .works button[aria-pressed=true]{box-shadow:0 2px 0 currentColor}
+ .works b{font-size:15px}
+ .works em,.works svg{display:none}
+ .outputs{min-height:0;align-self:start}
+ .poster figcaption{gap:12px;padding-top:12px}
+ .poster-zoom{gap:5px;font-size:13px}
+ .sample,.sheet{padding:6%}
+ .sheet .report-strip{font-size:14px}
+ .chart-key{font-size:13px;gap:13px}
+ .chart-key span{gap:4px}
+ .days .pair i{width:26%}
+ .insight p{font-size:14px;min-height:5em}
+ .slide .folio,.split-labels{font-size:clamp(11px,3.1cqw,14px)}
+ .next-slide ol{font-size:3.68cqw}
+ .sheet h3{font-size:23px}
+ .examples{margin-top:44px;grid-template-columns:1fr;gap:20px}
+ .examples>div{display:block;margin-top:26px}
+ .examples h3{font-size:22px}
+ .examples>div p{margin-top:4px;font-size:14px}
+ .examples .board{grid-template-columns:35% 1fr 20px;gap:16px}
+ .examples .board img{grid-column:auto}
+ .questions summary{padding:19px 0;font-size:16px;gap:14px}
+ .questions p{margin:0 18px 20px 0;font-size:15px}
+ .faq-row{gap:26px}
+ .outro-row{padding:62px 0;align-items:start;flex-direction:column;gap:42px}
+ .outro h2{font-size:clamp(25px,7.2vw,40px)}
+ .outro-row>div:first-child{max-width:100%}
+ .outro .trial{margin-top:24px}
+ .signature{width:96%;align-self:center}
+ .foot{padding:20px 0;gap:14px;font-size:13px;flex-wrap:wrap}
+ .foot .jump{font-size:13px}
+ .tools{height:auto;min-height:56px;gap:7px;padding:0 6px 0 13px}
+ .tools>div{gap:9px}
+ .tools b{line-height:1.28;font-size:14px}
+ .tools .language{padding:0}
+ .tools .language svg{display:none}
+ .tools #zoom{font-size:13px;white-space:nowrap}
+ dialog[open]{display:flex;flex-direction:column}
+ dialog .big{height:auto;flex:1;min-height:0}
+}
+@media(max-width:400px){
+ .art small{font-size:12px}
+ .channels button{font-size:14px}
+ .mast .compact{padding-inline:14px}
+ .head-actions{gap:10px}
+ .steps p,.semantic-copy p,.gallery-text>p{font-size:15.5px}
+ html:lang(en) .choices{gap:17px}
+ .testcases button{padding:6px 10px}
+ html:lang(en) .foot span{flex:1;line-height:1.4}
+}
+@media(max-width:480px){
+ .headrow{width:calc(100% - 26px)}
+ .mast .brand{width:min(232px,calc(100% - 159px))}
+ .mast .language{min-width:34px;padding-inline:1px}
+ .mast .language svg{display:none}
+ .mast .compact{padding-inline:11px;font-size:13px}
+ .head-actions{gap:6px}
+ .menu{min-width:36px}
+}
+@media(max-width:379px){
+ .mast .brand{width:116px;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px}
+ .brand .lockup{width:100%}
+ .brand .brand-dot{display:none}
+}
+@media(max-width:365px){
+ .mast .compact{padding:0 11px;font-size:13px;min-height:38px}
+ .mast .language{min-width:38px}
+ .mast .language svg{display:none}
+ .hero .trial:not(.compact){gap:8px;padding-inline:14px;font-size:15px}
+ html:lang(en) .hero .jump{font-size:13px}
+ html:lang(en) .hero .actions{gap:14px}
+ .head-actions{gap:6px}
+ .menu{min-width:38px}
+ .hero-row{padding-top:31px;gap:28px}
+ .hero .actions{gap:16px}
+ .trial:not(.compact){padding:0 16px 0 20px;gap:9px}
+ .hero .jump{font-size:14px}
+ .channels{gap:12px}
+ .channels button,.art .weekday-labels{font-size:13px}
+ .art small{font-size:11px}
+ .works b{font-size:min(4.45vw,15px)}
+ .quote{gap:5px;font-size:12px}
+ .quote b{font-size:16px}
+ .testcases button{font-size:13px;padding:6px 8px}
+ .tools>div{gap:4px}
+ .tools b{font-size:13px}
+ .reg-title h3,.demo-h h3{font-size:17px}
+ .reg-title svg{display:none}
+ .sample .demo-h small{font-size:12px}
+ .examples .board{gap:11px}
+ th,td,thead th{font-size:13px}
+ .foot{gap:9px;font-size:12px}
+ .foot .jump{font-size:12px}
+}
+@supports selector(dialog:has(.big)){
+ dialog.illustration{--image-ratio:1.5;--fit-height:64vw}
+ dialog:has(.big:not(.original)){width:min(96vw,max(510px,(94dvh - 64px)*var(--image-ratio,1.18938)));height:min(94dvh,calc(var(--fit-height,80.715vw) + 64px))}
+ @media(max-width:760px){dialog:has(.big:not(.original)){height:min(85dvh,calc(var(--fit-height,80.715vw) + 56px));width:96vw}}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{scroll-behavior:auto}
+ *,*:before,*:after{animation:none!important;transition:none!important}
+}
+@media print{
+ :root{--nav:50px}
+ *{print-color-adjust:exact}
+ .mast{position:relative}
+ .mast nav,.menu,.actions,.trial,.foot .jump{display:none}
+ .hero-row,.chapter,.outro-row{padding:30px 0}
+ .hero-row,.work-row,.team-row,.gallery-row,.examples,.questions details,.outro{break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+</svg>
+<a href="#intro" class="skip" data-en="Skip to content">跳到正文</a>
+<header class="mast">
+<div class="wrap headrow">
+<a class="brand" href="#top" aria-label="腾讯灯塔 · Domery 首页" data-en-label="Beacon · Domery home"><svg xmlns="http://www.w3.org/2000/svg" class="lockup beacon" aria-hidden="true" viewBox="0 0 135.36 29.52"><g class="lighthouse" transform="translate(-1.57 -.77) scale(1.36525)"><path d="M1.36328 12.0496C1.36328 6.20739 6.1271 1.46924 12.0009 1.46924C17.8748 1.46924 22.6386 6.20739 22.6386 12.0496C22.6386 12.2132 22.6335 12.3759 22.6263 12.5378C22.6183 12.6965 22.6072 12.8544 22.5928 13.0114C22.5797 13.1555 22.563 13.2984 22.5442 13.4408C22.5428 13.4514 22.5414 13.462 22.5401 13.4726C22.5387 13.4832 22.5374 13.4937 22.5359 13.5043C22.5177 13.637 22.4963 13.7685 22.4731 13.8995C22.4676 13.93 22.4623 13.9606 22.4568 13.9908C22.4333 14.1166 22.4076 14.2414 22.3798 14.3657C22.372 14.3999 22.3641 14.434 22.3559 14.468C22.3274 14.5896 22.2972 14.7105 22.2644 14.8302C22.2578 14.8554 22.2504 14.8804 22.2431 14.9054C22.2404 14.9146 22.2377 14.9238 22.2351 14.933C22.2011 15.0529 22.166 15.1723 22.128 15.2905C22.1236 15.3037 22.1191 15.3167 22.1146 15.3298C22.1096 15.3445 22.1045 15.3592 22.0996 15.374C21.9732 15.7546 21.8252 16.1254 21.6579 16.4856C21.6507 16.5012 21.6437 16.5168 21.6367 16.5324C21.6277 16.5526 21.6186 16.5728 21.6091 16.5928C21.5777 16.6585 21.5446 16.7229 21.5115 16.7873C21.5038 16.8023 21.4961 16.8173 21.4884 16.8323C21.4793 16.85 21.4703 16.8678 21.4613 16.8856C21.4364 16.9345 21.4116 16.9835 21.3856 17.0318C21.3558 17.0875 21.3245 17.1425 21.2933 17.1974C21.2854 17.2113 21.2774 17.2252 21.2696 17.2392C21.2277 17.3131 21.1856 17.3871 21.1419 17.4599C21.1043 17.5227 21.0654 17.5846 21.0266 17.6466C20.9776 17.7245 20.928 17.8021 20.877 17.8787C20.8398 17.9348 20.8018 17.9904 20.7637 18.0456C20.7071 18.1274 20.6492 18.2082 20.5901 18.2883C20.5821 18.2991 20.5742 18.3099 20.5663 18.3206C20.5383 18.3587 20.5102 18.3967 20.4817 18.4343C20.415 18.5218 20.3466 18.6076 20.2774 18.6927C20.2455 18.732 20.2142 18.7717 20.1818 18.8104C20.0977 18.9109 20.0116 19.0095 19.9238 19.1067C19.9156 19.1159 19.9074 19.1252 19.8993 19.1345C19.8878 19.1478 19.8763 19.161 19.8644 19.1739C19.7537 19.2946 19.6405 19.4131 19.5241 19.5287L14.4159 17.7149L14.309 16.0462L4.48779 19.5381C4.37289 19.4241 4.26075 19.3071 4.15119 19.188C4.13673 19.1723 4.12242 19.1564 4.10816 19.1405C4.10127 19.1329 4.09441 19.1252 4.08754 19.1176C4.00176 19.0226 3.91784 18.9262 3.83561 18.8282L3.82512 18.8158C3.80549 18.7926 3.78592 18.7695 3.76672 18.7461C3.66811 18.6262 3.57119 18.5048 3.47798 18.3807L3.4768 18.3792C3.38376 18.2554 3.2941 18.1289 3.2063 18.0011C3.18756 17.9735 3.1691 17.9457 3.15064 17.9178C3.14449 17.9085 3.13834 17.8992 3.13217 17.89C3.07088 17.7981 3.01111 17.7051 2.95252 17.6113C2.94815 17.6043 2.94378 17.5972 2.9394 17.5902C2.91639 17.5531 2.89335 17.5159 2.87079 17.4785C2.80882 17.3755 2.74871 17.2713 2.69029 17.166C2.68353 17.1539 2.67662 17.142 2.6697 17.1301C2.65933 17.1122 2.64895 17.0943 2.63913 17.0761C2.63059 17.0604 2.62256 17.0445 2.6145 17.0285C2.60774 17.0151 2.60097 17.0016 2.59387 16.9883C2.52768 16.864 2.46268 16.7389 2.40138 16.6114C2.39285 16.5938 2.38488 16.5759 2.37691 16.558C2.37037 16.5433 2.36383 16.5285 2.35698 16.514C2.29788 16.3879 2.23979 16.2611 2.18542 16.1323C2.17945 16.118 2.17386 16.1036 2.16827 16.0891C2.16327 16.0762 2.15827 16.0633 2.153 16.0505C2.09711 15.9141 2.04274 15.7772 1.99242 15.6384C1.98922 15.6294 1.98622 15.6203 1.98322 15.6113C1.98022 15.6023 1.97723 15.5933 1.97402 15.5843C1.92083 15.4348 1.86984 15.2838 1.82323 15.131C1.82205 15.1271 1.82096 15.1231 1.81986 15.1191C1.81876 15.1151 1.81766 15.1111 1.81648 15.1072C1.61301 14.4342 1.47456 13.7334 1.40921 13.0114C1.39486 12.8544 1.38355 12.6965 1.37561 12.5378C1.36835 12.3759 1.36328 12.2132 1.36328 12.0496ZM5.13086 20.1241C5.13356 20.1264 5.13627 20.1287 5.13898 20.131L5.13982 20.1316C5.14353 20.1347 5.14708 20.138 5.15113 20.1411C5.26882 20.24 5.38938 20.3359 5.51146 20.4297C5.51855 20.4351 5.5256 20.4407 5.53265 20.4463C5.5397 20.4519 5.54675 20.4575 5.55384 20.4628C5.67711 20.5564 5.8029 20.6469 5.93021 20.7351C5.93593 20.7391 5.94157 20.7431 5.94719 20.7472C5.95635 20.7537 5.96548 20.7603 5.97479 20.7666C6.10194 20.8538 6.23145 20.9376 6.36247 21.0196C6.37081 21.0247 6.37906 21.03 6.38733 21.0353C6.39515 21.0403 6.40298 21.0454 6.41094 21.0503C6.54315 21.1319 6.67772 21.21 6.81382 21.2857C6.82282 21.2907 6.83172 21.2959 6.84064 21.3011C6.8481 21.3054 6.85558 21.3097 6.86312 21.314C6.91743 21.3438 6.9723 21.3726 7.02722 21.4015L7.04531 21.411C7.04852 21.4127 7.0519 21.4142 7.05494 21.4159C7.0757 21.4108 7.09647 21.4057 7.11723 21.4007C7.138 21.3957 7.15878 21.3906 7.17955 21.3855C8.72505 21.0103 10.3393 20.8098 12.0009 20.8098C13.6613 20.8098 15.2746 21.01 16.8191 21.385C16.8309 21.3878 16.8427 21.3907 16.8545 21.3935C16.8853 21.4009 16.9162 21.4082 16.947 21.4159C16.9487 21.4149 16.9506 21.414 16.9524 21.4131C16.953 21.4128 16.9536 21.4125 16.9542 21.4122C17.0229 21.3761 17.0913 21.3397 17.159 21.3022C17.1674 21.2976 17.1756 21.2929 17.1838 21.2882C17.1889 21.2852 17.1939 21.2823 17.199 21.2794C17.337 21.2024 17.4733 21.1228 17.6072 21.04C17.6134 21.0362 17.6195 21.0322 17.6257 21.0283C17.6318 21.0243 17.6379 21.0204 17.6441 21.0165C17.7772 20.9334 17.9086 20.8479 18.0377 20.7592C18.0504 20.7505 18.0627 20.7414 18.0754 20.7325C18.2032 20.6439 18.3292 20.553 18.4528 20.4591C18.462 20.4521 18.4711 20.4449 18.4802 20.4377C18.4847 20.4341 18.4892 20.4305 18.4938 20.4269C18.6149 20.3342 18.7341 20.2391 18.8508 20.1412C18.8546 20.1382 18.8582 20.1347 18.8621 20.1316C18.8634 20.1305 18.8655 20.1288 18.8668 20.1277C16.7026 19.4358 14.3928 19.0606 11.9932 19.0606C9.59801 19.0606 7.29184 19.4345 5.13086 20.1241ZM10.2508 10.7872L10.1631 12.2103L14.0088 10.7878L14.4351 10.6292V10.6234V9.77759H13.9465L13.7631 6.80608L13.3927 6.45693L12.8061 5.90427L12.3404 4.03367L12.2936 4.03201C12.2252 4.02954 12.1569 4.02707 12.0879 4.02707C12.0546 4.02707 12.0214 4.02821 11.9882 4.02934C11.9656 4.03012 11.9428 4.03089 11.92 4.0313L11.4544 5.90427L10.8875 6.43798L10.4961 6.80642L10.3131 9.77759H9.82118V10.6234V10.6292L10.2473 10.7872H10.2508ZM7.03242 10.9318C7.03242 11.8987 7.30375 12.8 7.77094 13.5619L7.09429 14.0004C6.54923 13.1116 6.23297 12.06 6.23297 10.9318C6.23297 9.80366 6.54923 8.75176 7.09429 7.86297L7.77094 8.30144C7.30375 9.06333 7.03242 9.96496 7.03242 10.9318ZM18.0253 10.9319C18.0253 12.0603 17.7085 13.1119 17.1636 14.0007L16.4873 13.5622C16.9543 12.8003 17.2258 11.8988 17.2258 10.9319C17.2258 9.96522 16.9543 9.06359 16.4873 8.3017L17.1636 7.86323C17.7085 8.75202 18.0253 9.80392 18.0253 10.9319ZM9.98999 13.651L9.83788 16.0351L9.83755 16.0413L9.82118 16.3019L10.1909 16.1696L10.1925 16.1691L10.2015 16.1658L14.1788 14.7426L14.0172 12.2102L9.98999 13.651Z" fill-rule="evenodd" clip-rule="evenodd" fill="#303B78"/></g><g class="beacon-zh" transform="translate(-4.082 -.198) scale(1.2465)"><path d="M47.4 9.79998H50.48L50.86 8.23998H45.5C45.62 7.93998 45.76 7.63998 45.86 7.31998H50.24L50.62 5.71998H49.14C49.52 4.95998 49.86 4.15998 50.16 3.31998H48.06C47.8 4.11998 47.48 4.97998 47.12 5.71998H46.34C46.54 4.85998 46.64 3.95998 46.7 2.97998H44.58C44.52 3.95998 44.42 4.81998 44.22 5.71998H43.5C43.32 4.85998 43.16 4.11998 43.02 3.31998H40.92L41.4 5.71998H40.02L39.7 7.31998H43.72C43.6 7.63998 43.46 7.95998 43.3 8.23998H39.54L39.22 9.79998H42.24C41.42 10.58 40.2 11.2 38.88 11.56L38.46 13.56C39.1 13.42 39.76 13.2 40.4 12.92L39.76 16.2H46.58C46.86 16.2 46.98 16.32 46.92 16.6L46.36 19.34H42.48L42.84 20.96H48.26C48.6 19.16 48.96 17.1 49.2 15.58C49.34 14.74 48.86 14.62 48.16 14.62H47.18L47.66 12.5C48.4 12.98 49.24 13.36 50.18 13.56L50.7 11.8C49.64 11.54 47.92 10.74 47.4 9.79998ZM38.38 3.49998H34.58L32.6 14.58C32.14 16.88 31.6 19 31 20.96H33C33.52 19.14 34.06 17 34.52 14.7H35.88L34.7 20.96H36.74L39.64 4.65998C39.8 3.67998 39.4 3.49998 38.38 3.49998ZM37.58 5.57998L37.08 8.23998H35.68L36.22 5.19998H37.22C37.52 5.19998 37.64 5.25998 37.58 5.57998ZM45.32 9.79998C45.56 10.32 45.88 10.82 46.26 11.26H43.16C43.74 10.8 44.22 10.3 44.58 9.79998H45.32ZM36.18 13.06H34.82L35.38 9.85998H36.78L36.18 13.06ZM42.16 14.62L42.38 13.42L41.44 12.78H45.52L45.12 14.62H42.16ZM45.72 17H38.18L38.46 18.56H45.36L45.72 17Z" fill="#1E304A"/>
+<path d="M58.2395 7.31987L57.3995 3.11987H55.3195C55.5595 4.51987 55.8195 5.91987 56.0595 7.31987H58.2395ZM68.8395 3.29987H59.2995L59.6995 5.05987H67.0795C67.5395 5.05987 67.7595 5.11987 67.6595 5.63987C67.4195 6.87987 67.1595 8.33987 66.8795 9.95987H63.6795L64.1795 7.11987L62.2395 5.67987L61.4795 9.95987H58.7795L58.4395 11.6599H61.1795L59.5795 20.7999H61.7795L63.3795 11.6599H66.5795C66.1195 14.2999 65.5995 17.3399 64.9795 20.7999H69.2995L70.0195 18.9399H67.5395C68.3595 14.3999 69.2595 9.23987 70.0795 4.65987C70.2595 3.65987 70.0595 3.29987 68.8395 3.29987ZM57.5995 8.37987H53.3195L53.0195 10.1399H55.0795L53.0595 21.0399C54.9395 19.8999 56.7995 18.6199 58.2395 17.4599L58.7195 14.8599C57.8395 15.5599 56.8995 16.3199 56.0795 16.9199L57.5995 8.37987Z" fill="#1E304A"/>
+<path d="M77.0609 13.76C77.9809 10.48 78.1609 7.43998 78.4209 2.97998H76.3009C76.1609 6.97998 75.9009 9.79998 75.3209 12.28C74.6009 15.3 73.1809 18.48 71.4609 20.96H74.0409C75.0009 19.28 75.9209 17.36 76.7209 14.9C76.7609 16.88 76.8409 19.08 77.0009 20.96H79.1009C78.8409 18.48 78.6809 15.74 78.6209 13.76H77.0609ZM91.6209 3.93998H81.7409L81.4209 5.83998H85.7809L83.9009 19.06H80.3809L80.9009 20.96H85.8609L87.9609 5.83998H91.3209L91.6209 3.93998ZM75.2609 11.72C75.1609 9.65998 75.1209 7.73998 75.1409 5.55998H73.3409C73.3009 7.69998 73.3209 9.59998 73.4009 11.72H75.2609ZM79.2409 5.55998C78.9409 7.63998 78.5809 9.57998 78.0409 11.72H79.9609C80.4009 9.83998 80.8009 7.71998 81.1409 5.55998H79.2409Z" fill="#1E304A"/>
+<path d="M108.802 4.45996L109.002 2.95996H106.882L106.682 4.45996H103.842L104.062 2.95996H101.942L101.722 4.45996H99.4017L99.1617 6.17996H101.462L101.302 7.25996H103.442L103.602 6.17996H106.442L106.282 7.25996H108.422L108.562 6.17996H111.062L111.302 4.45996H108.802ZM96.4217 15.06L97.2417 9.07996H99.0617L99.2817 7.31996H97.5017L98.0617 3.23996H95.9217L95.3417 7.31996H93.3617L93.1417 9.07996H95.1017L94.1217 15.98C93.4217 16.26 92.7217 16.52 91.9817 16.78L91.7617 18.8C94.1617 17.94 96.2017 17.1 98.1817 16.22L98.4217 14.18C97.7417 14.48 97.0817 14.78 96.4217 15.06ZM107.162 7.83996H101.902C100.862 9.41996 99.3217 11.42 97.5417 13.36H100.082C100.502 12.86 100.922 12.34 101.322 11.82L101.162 13.06H107.302L107.462 11.84C107.662 12.32 107.882 12.84 108.122 13.36H110.422C109.562 11.6 108.802 9.89996 108.242 8.51996C108.022 7.97996 107.782 7.83996 107.162 7.83996ZM101.662 11.4L103.062 9.49996H106.262C106.462 9.49996 106.562 9.55996 106.622 9.73996L107.282 11.4H101.662ZM107.342 14.34H99.2817L98.3217 20.96H107.762L108.502 15.68C108.642 14.7 108.362 14.34 107.342 14.34ZM106.222 16.28L105.802 19.24H100.762L101.222 16.02H106.022C106.182 16.02 106.262 16.08 106.222 16.28Z" fill="#1E304A"/></g><g class="beacon-en" transform="translate(34.06 3.44)">
+<g fill="#1E304A" transform="translate(-1.58 19.6)">
+  <path transform="translate(0)" d="M2.082 0L2.082-19.234L13.504-19.234C14.504-19.234 15.41-19.035 16.215-18.641C17.023-18.246 17.66-17.695 18.133-16.984C18.605-16.277 18.844-15.449 18.844-14.504C18.844-13.684 18.699-12.973 18.414-12.375C18.125-11.777 17.742-11.293 17.266-10.914C16.785-10.539 16.254-10.258 15.668-10.066L15.668-9.953C16.355-9.805 16.977-9.531 17.527-9.141C18.082-8.746 18.52-8.227 18.844-7.582C19.172-6.934 19.332-6.148 19.332-5.219C19.332-4.102 19.074-3.152 18.555-2.375C18.035-1.598 17.344-1.008 16.477-0.605C15.609-0.203 14.637 0 13.555 0ZM6.879-3.738L12.367-3.738C12.98-3.738 13.477-3.918 13.859-4.285C14.246-4.648 14.438-5.211 14.438-5.969C14.438-6.383 14.355-6.746 14.191-7.066C14.023-7.383 13.781-7.633 13.457-7.809C13.133-7.984 12.73-8.07 12.254-8.07L6.879-8.07ZM6.879-11.543L11.914-11.543C12.352-11.543 12.723-11.633 13.02-11.809C13.32-11.984 13.551-12.227 13.711-12.539C13.871-12.852 13.953-13.215 13.953-13.633C13.953-14.262 13.77-14.75 13.406-15.094C13.043-15.441 12.578-15.613 12.016-15.613L6.879-15.613ZM6.879-11.543"/>
+  <path transform="translate(20.11)" d="M8.766 0.336C7.113 0.336 5.715 0.063 4.563-0.488C3.414-1.039 2.539-1.883 1.941-3.02C1.344-4.16 1.043-5.613 1.043-7.375C1.043-9.137 1.34-10.582 1.938-11.719C2.531-12.852 3.391-13.695 4.516-14.254C5.645-14.813 7.012-15.09 8.617-15.09C10.188-15.09 11.516-14.82 12.598-14.285C13.676-13.746 14.496-12.918 15.055-11.801C15.609-10.684 15.891-9.242 15.891-7.473L15.891-6.492L5.484-6.492C5.504-5.684 5.621-5 5.836-4.438C6.055-3.875 6.398-3.453 6.871-3.172C7.34-2.887 7.961-2.746 8.73-2.746C9.188-2.746 9.594-2.805 9.949-2.914C10.305-3.027 10.605-3.191 10.852-3.406C11.098-3.621 11.285-3.887 11.41-4.199C11.539-4.512 11.602-4.863 11.602-5.254L15.887-5.254C15.887-4.348 15.723-3.543 15.395-2.844C15.066-2.145 14.594-1.559 13.973-1.09C13.352-0.621 12.602-0.266 11.727-0.023C10.848 0.215 9.863 0.336 8.766 0.336ZM5.523-8.988L11.395-8.988C11.395-9.504 11.332-9.949 11.207-10.324C11.086-10.703 10.906-11.016 10.676-11.266C10.445-11.516 10.164-11.699 9.836-11.816C9.508-11.934 9.133-11.992 8.715-11.992C8.047-11.992 7.488-11.879 7.039-11.652C6.59-11.426 6.246-11.094 6.008-10.652C5.77-10.211 5.605-9.656 5.523-8.988ZM5.523-8.988"/>
+  <path transform="translate(36.657)" d="M5.758 0.336C5.188 0.336 4.613 0.273 4.035 0.152C3.461 0.031 2.938-0.18 2.461-0.48C1.984-0.785 1.602-1.207 1.32-1.746C1.035-2.289 0.895-2.977 0.895-3.805C0.895-4.848 1.117-5.707 1.563-6.383C2.012-7.059 2.648-7.586 3.484-7.965C4.316-8.344 5.32-8.609 6.5-8.766C7.68-8.918 9.004-8.992 10.465-8.992L10.465-9.996C10.465-10.414 10.387-10.77 10.227-11.066C10.07-11.359 9.824-11.59 9.496-11.758C9.168-11.922 8.73-12.004 8.176-12.004C7.664-12.004 7.227-11.941 6.863-11.816C6.504-11.688 6.234-11.52 6.059-11.301C5.883-11.082 5.793-10.824 5.793-10.531L5.793-10.266L1.504-10.266C1.488-10.352 1.477-10.434 1.477-10.508C1.477-10.586 1.477-10.676 1.477-10.777C1.477-11.656 1.746-12.418 2.285-13.066C2.824-13.711 3.598-14.211 4.602-14.563C5.605-14.914 6.805-15.09 8.203-15.09C9.543-15.09 10.711-14.922 11.703-14.586C12.695-14.25 13.469-13.734 14.023-13.039C14.578-12.344 14.855-11.449 14.855-10.352L14.855-3.938C14.855-3.613 14.945-3.359 15.125-3.18C15.301-3 15.523-2.91 15.793-2.91L16.73-2.91L16.73-0.164C16.523-0.063 16.207 0.043 15.781 0.156C15.352 0.266 14.84 0.32 14.246 0.32C13.645 0.32 13.113 0.242 12.652 0.09C12.191-0.066 11.813-0.285 11.516-0.578C11.219-0.867 11.008-1.207 10.891-1.598L10.711-1.598C10.363-1.227 9.957-0.891 9.488-0.598C9.02-0.305 8.48-0.074 7.867 0.09C7.258 0.254 6.555 0.336 5.758 0.336ZM7.363-2.773C7.82-2.773 8.238-2.84 8.621-2.977C9.004-3.117 9.328-3.305 9.602-3.547C9.875-3.789 10.086-4.082 10.238-4.43C10.391-4.777 10.465-5.152 10.465-5.563L10.465-6.52C9.414-6.52 8.504-6.445 7.73-6.297C6.961-6.145 6.367-5.91 5.953-5.59C5.539-5.27 5.332-4.848 5.332-4.328C5.332-3.973 5.418-3.68 5.586-3.449C5.754-3.219 5.992-3.047 6.297-2.938C6.605-2.828 6.957-2.773 7.363-2.773ZM7.363-2.773"/>
+  <path transform="translate(53.127)" d="M8.508 0.336C6.922 0.336 5.57 0.055 4.461-0.504C3.352-1.063 2.504-1.914 1.918-3.055C1.336-4.199 1.043-5.641 1.043-7.375C1.043-9.133 1.34-10.582 1.926-11.719C2.516-12.859 3.367-13.707 4.477-14.266C5.59-14.824 6.934-15.102 8.508-15.102C9.555-15.102 10.508-14.98 11.367-14.738C12.23-14.496 12.977-14.129 13.613-13.629C14.246-13.133 14.734-12.5 15.074-11.738C15.418-10.973 15.586-10.07 15.586-9.027L11.242-9.027C11.242-9.672 11.141-10.199 10.934-10.617C10.73-11.031 10.422-11.34 10.012-11.547C9.602-11.754 9.094-11.859 8.48-11.859C7.781-11.859 7.207-11.707 6.77-11.402C6.328-11.098 6.004-10.648 5.797-10.055C5.586-9.461 5.484-8.727 5.484-7.852L5.484-6.875C5.484-6.016 5.59-5.289 5.801-4.695C6.012-4.098 6.348-3.648 6.805-3.348C7.266-3.047 7.863-2.895 8.605-2.895C9.223-2.895 9.738-3 10.152-3.207C10.566-3.414 10.883-3.73 11.102-4.16C11.324-4.586 11.434-5.117 11.434-5.75L15.586-5.75C15.586-4.742 15.418-3.852 15.074-3.086C14.734-2.32 14.25-1.684 13.621-1.18C12.992-0.676 12.242-0.297 11.375-0.043C10.508 0.211 9.555 0.336 8.508 0.336ZM8.508 0.336"/>
+  <path transform="translate(69.456)" d="M8.734 0.336C7.105 0.336 5.719 0.059 4.574-0.5C3.43-1.059 2.555-1.91 1.949-3.055C1.348-4.195 1.043-5.637 1.043-7.375C1.043-9.133 1.348-10.582 1.949-11.715C2.555-12.848 3.43-13.695 4.574-14.254C5.719-14.813 7.105-15.09 8.734-15.09C10.371-15.09 11.762-14.813 12.906-14.254C14.051-13.695 14.926-12.848 15.527-11.715C16.133-10.582 16.434-9.133 16.434-7.375C16.434-5.637 16.133-4.195 15.527-3.055C14.926-1.91 14.051-1.059 12.906-0.5C11.762 0.059 10.371 0.336 8.734 0.336ZM8.734-2.91C9.504-2.91 10.129-3.059 10.609-3.359C11.086-3.66 11.434-4.105 11.652-4.695C11.871-5.285 11.98-6.012 11.98-6.875L11.98-7.863C11.98-8.73 11.871-9.461 11.652-10.055C11.434-10.648 11.086-11.094 10.609-11.395C10.129-11.695 9.504-11.844 8.734-11.844C7.961-11.844 7.336-11.695 6.863-11.395C6.391-11.094 6.043-10.648 5.824-10.055C5.605-9.461 5.496-8.73 5.496-7.863L5.496-6.875C5.496-6.012 5.605-5.285 5.824-4.695C6.043-4.105 6.391-3.66 6.863-3.359C7.336-3.059 7.961-2.91 8.734-2.91ZM8.734-2.91"/>
+  <path transform="translate(86.534)" d="M1.738 0L1.738-14.754L5.371-14.754L5.688-12.672L5.879-12.672C6.238-13.18 6.66-13.617 7.141-13.977C7.621-14.34 8.164-14.613 8.77-14.805C9.375-14.996 10.02-15.09 10.703-15.09C11.742-15.09 12.625-14.898 13.352-14.52C14.082-14.137 14.637-13.559 15.027-12.785C15.414-12.008 15.609-11.02 15.609-9.813L15.609 0L11.203 0L11.203-9.156C11.203-9.578 11.152-9.941 11.051-10.238C10.949-10.539 10.801-10.789 10.609-10.988C10.418-11.188 10.18-11.336 9.895-11.434C9.613-11.531 9.289-11.578 8.926-11.578C8.387-11.578 7.906-11.449 7.484-11.188C7.066-10.93 6.734-10.578 6.492-10.137C6.25-9.695 6.129-9.191 6.129-8.617L6.129 0ZM1.738 0"/>
+</g>
+</g></svg><svg aria-hidden="true" class="lockup brand-dot" viewBox="0 0 28 29.52"><circle cx="14" cy="14.76" r="2" fill="#303844"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 164" fill="#303b78" stroke="none" class="lockup" aria-hidden="true">
+<g transform="translate(0 5) scale(.60) translate(-133 -68)">
+  <g class="ray" fill-rule="evenodd">
+    <path d="M135.7 229.1c.2-7.3 6.8-13.4 15.7-18.7C201 181.5 223 150.2 237.7 97.2c3.7-15.9 12.2-24.5 22.7-24.5 13.2 0 20.8 12.4 27.1 25.4C298.6 123 305 140 327.3 153.6c15.4 9.3 35.8 14.6 55.4 19 21.4 4.8 24.3 18.6 9.6 31.9-21.1 18.6-49 23.6-75.6 23.3-39.7-.4-70.8-9.6-109.2-6.1-20.4 1.9-37.1 8-52.7 13.6-11.1 4-19.3 1.4-19.1-6.2Z M219.8 174.7a12.1 12.1 0 0 1 24.2 0v17.1a12.1 12.1 0 0 1-24.2 0Z M277.8 169.2a12.1 12.1 0 0 1 24.2 0v17.1a12.1 12.1 0 0 1-24.2 0Z"/>
+    <path d="M166 251.7c51.6-19.8 119.6 12.4 184-7.8-29.9 17.2-45.7 36.3-58 64.3-8.1 18.4-27.7 19.7-40.3 5-26.4-32.2-47.4-47.4-85.7-61.5Z"/>
+  </g>
+  <circle class="sun" cx="350.6" cy="100.6" r="29.5" fill="#e85c23"/>
+</g>
+<g transform="translate(192 19)" fill="#202b5d" fill-rule="evenodd">
+  <path d="M0 2h40c34 0 54 20.5 54 53.5S74 109 40 109H0Zm23.1 21.1v64.8h16c20.2 0 31.2-11.6 31.2-32.4 0-20.7-11-32.4-31.2-32.4Z"/>
+  <path d="M143.8 28.5c24.9 0 42.4 17.2 42.4 41.3 0 23.9-17.5 41.5-42.4 41.5s-42.4-17.6-42.4-41.5c0-24.1 17.5-41.3 42.4-41.3Zm0 19.6c-12 0-20.1 9.1-20.1 21.7 0 12.6 8.1 21.9 20.1 21.9s20-9.3 20-21.9c0-12.6-8-21.7-20-21.7Z"/>
+  <path d="M196 30.6h21.5v9.8c5.3-7.5 12.4-11.9 23.5-11.9 11.4 0 19.2 4.9 23.8 13.6 6.1-8.6 15.2-13.6 26.6-13.6 17.9 0 28.2 11.3 28.2 31.1V109h-22.3V64c0-10.3-4.2-15.6-13.1-15.6-9 0-15.3 6.9-15.3 18.6v42h-22.2V64c0-10.1-4.4-15.6-13-15.6-9.5 0-15.5 7.3-15.5 18.6v42H196Z"/>
+  <path d="M408.9 76h-57.8c1.6 11.2 9 17.6 20.4 17.6 8.3 0 14.6-3.7 18.1-10.1l17.5 8.2c-6.7 12.8-19.1 19.6-36.7 19.6-24.8 0-41.8-16.8-41.8-41.4 0-23.6 17.6-41.4 40.9-41.4 23.7 0 39.7 16.8 39.7 40 0 2.6 0 4.5-.3 7.5Zm-57.3-14.5h35.5c-1.5-9.8-7.8-15.4-17.5-15.4s-16 5.6-18 15.4Z"/>
+  <path d="M418.5 30.6H440v13.7c4.3-10.1 12.8-15.2 23.6-15.2h2.7v21.6c-1.9-.3-3.9-.5-6.2-.5-12.4 0-19.4 8.1-19.4 21.4V109h-22.2Z"/>
+  <path transform="translate(471)" d="M0 30.6h24.3L43.6 82 62 30.6h23.1l-33.4 84.2c-6.9 17.8-14.4 25.3-33.8 25.3H7.2v-18.9h9c8.3 0 11.6-2.4 14.8-10.1l1.3-3.1Z"/>
+</g></svg></a>
+<nav id="nav" aria-label="主导航" data-en-label="Main navigation"><a href="#workflow" data-en="Use cases">使用场景</a><a href="#team" data-en="Semantic layer">企业语义层</a><a href="#gallery" data-en="Visualizations">数据可视化</a><a href="#faq" data-en="FAQ">常见问题</a></nav>
+<div class="head-actions"><button class="language" type="button" lang="en" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span><span class="short">EN</span></button>
+<a href="https://domery.cn/ai-chat" class="trial compact" data-en="Try Domery" data-short="Try now">立即试用</a></div>
+<button class="menu" aria-controls="nav" aria-expanded="false" aria-label="打开导航"><svg><use href="#menu"/></svg></button>
+</div></header>
+<main>
+<section class="hero" id="intro">
+  <div class="wrap hero-row">
+    <div class="intro-text">
+      <h1><span data-en="Why did sales">周四的销售额</span><br><span data-en="dip on Thursday?">为什么降了？</span></h1>
+      <p><span class="lead" data-en="Domery is your AI data assistant. ">Domery 是全链路数据 AI 助手。</span><span class="lead" data-en="Ask it to compare sales by channel and write your weekly report. ">一句话查订单、分析异动、生成周报。</span><span data-en="Missing data? ">新功能还没数据？让它</span><a href="#workflow" class="tracking-link" data-en="Set up tracking">从埋点开始</a><span data-en=" with Domery.">。</span></p>
+      <div class="actions">
+        <a href="https://domery.cn/ai-chat" class="trial" data-en="Try Domery">立即试用<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="jump" href="#workflow" data-en="How it works" data-short="How it works">看分析过程<svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+    </div>
+    <figure class="art" aria-labelledby="channel-title">
+      <div class="plot-meta">
+        <div class="channels" role="group" aria-label="切换销售渠道" data-en-label="Compare sales channels">
+          <button data-channel="all" aria-pressed="true" data-en="All channels">全部渠道</button>
+          <button data-channel="paid" aria-pressed="false" data-en="Paid">推广渠道</button>
+          <button data-channel="organic" aria-pressed="false" data-en="Organic">自然渠道</button>
+        </div>
+        <small id="channel-title" data-en="Sample orders">模拟订单数据</small>
+      </div>
+      <div class="chart-space" role="img" aria-label="模拟订单中，本周四实付销售额为 39,600 元，上周四为 48,000 元。">
+        <svg class="hero-graph" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
+              <stop offset=".24" stop-color="#bac7ff"/><stop offset=".44" stop-color="#bac7ff" stop-opacity=".24"/>
+              <stop offset=".56" stop-color="#bac7ff" stop-opacity=".24"/><stop offset=".76" stop-color="#bac7ff"/>
+            </linearGradient>
+          </defs>
+          <path class="rulings" d="M30 32V286 M120 32V286 M210 32V286 M390 32V286 M480 32V286 M570 32V286"/>
+          <path class="compare-line" d="M30 105L120 69L210 98L300 75L390 84L480 58L570 50"/>
+          <path class="sea" d="M-3000 319H-500 Q-150 330 30 118L120 88L210 137L300 199L390 110L480 78L570 60Q650 46 820 160H3000V920H-3000Z"/>
+          <g class="contours"></g>
+          <path class="thursday" d="M300 75V199"/>
+        </svg>
+        <div class="quote was" aria-hidden="true"><span data-en="Last Thu">上周四</span><b>¥48,000</b></div>
+        <div class="quote now" aria-hidden="true"><span data-en="This Thu">本周四</span><b>¥39,600</b></div>
+        <i class="pin was" aria-hidden="true"></i><i class="pin now" aria-hidden="true"></i>
+      </div>
+      <div class="weekday-labels" aria-hidden="true">
+        <span data-en="Mon">周一</span><span data-en="Tue">周二</span><span data-en="Wed">周三</span><span data-en="Thu">周四</span><span data-en="Fri">周五</span><span data-en="Sat">周六</span><span data-en="Sun">周日</span>
+      </div>
+      <figcaption class="reading"><span class="answer-mark" aria-hidden="true"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="133 68 272 258" fill="#303b78">
+  <g class="ray" fill-rule="evenodd">
+    <path d="M135.7 229.1c.2-7.3 6.8-13.4 15.7-18.7C201 181.5 223 150.2 237.7 97.2c3.7-15.9 12.2-24.5 22.7-24.5 13.2 0 20.8 12.4 27.1 25.4C298.6 123 305 140 327.3 153.6c15.4 9.3 35.8 14.6 55.4 19 21.4 4.8 24.3 18.6 9.6 31.9-21.1 18.6-49 23.6-75.6 23.3-39.7-.4-70.8-9.6-109.2-6.1-20.4 1.9-37.1 8-52.7 13.6-11.1 4-19.3 1.4-19.1-6.2Z M219.8 174.7a12.1 12.1 0 0 1 24.2 0v17.1a12.1 12.1 0 0 1-24.2 0Z M277.8 169.2a12.1 12.1 0 0 1 24.2 0v17.1a12.1 12.1 0 0 1-24.2 0Z"/>
+    <path d="M166 251.7c51.6-19.8 119.6 12.4 184-7.8-29.9 17.2-45.7 36.3-58 64.3-8.1 18.4-27.7 19.7-40.3 5-26.4-32.2-47.4-47.4-85.7-61.5Z"/>
+  </g>
+  <circle class="sun" cx="350.6" cy="100.6" r="29.5" fill="#e85c23"/>
+</svg></span><p id="answer" aria-live="polite" aria-atomic="true">比上周四少了 8,400 元，其中 8,100 元来自推广渠道。</p></figcaption>
+    </figure>
+  </div>
+</section>
+<section id="workflow" class="chapter workflow" aria-label="使用场景" data-en-label="Use cases">
+  <div class="wrap">
+    <div class="choices" data-start role="group" aria-label="选择业务场景" data-en-label="Select a use case">
+      <button data-path="have" aria-pressed="true" data-en="Analyze existing data" data-short="Analyze data">有数据，直接分析</button>
+      <button data-path="new" aria-pressed="false" data-en="Set up tracking">没数据，先做埋点</button>
+    </div>
+    <div class="work-row">
+      <div class="route" aria-live="polite">
+        <div class="steps" id="have">
+          <h2><span data-en="Orders fell">推广渠道少了 90 单，</span><br><span data-en="from 300 to 210">客单价没变</span></h2>
+          <p data-en="Connect your orders table. Domery compares paid traffic on both Thursdays by payment date. The average order held at ¥90. The 90 missing orders account for the entire ¥8,100 drop in that channel.">接入订单表后，Domery 按付款日对比两个周四的订单。推广渠道的客单价都是 90 元，支付订单从 300 笔降至 210 笔，正好少了 8,100 元。</p>
+          <p data-en="To find out why, ask Domery when orders started to fall. Compare those hours with campaign schedules and coupon expiry times before drawing a conclusion.">接着问「订单从几点开始减少？」把每小时的订单量和活动排期放在一起看，核对下滑时间是否与优惠券到期吻合。</p>
+        </div>
+        <div class="steps" id="new" hidden>
+          <h2><span data-en="Who actually used">智能搜索上线了，</span><br><span data-en="Smart Search today?">日活怎么算？</span></h2>
+          <p data-en="Opening search and seeing results are two different things. Here, a person counts as active only after results appear. Further searches that day still count once.">打开搜索页的人，未必搜到了东西。产品和运营约定，看到搜索结果才算用过，同一账号一天只算一次。</p>
+          <p data-en="Domery plans the events and writes the tracking code. Engineers review and release it. As events arrive, Domery checks for missing or duplicate records and builds a daily activity dashboard.">说出这个需求，Domery 会设计埋点、生成代码，交给研发评审发布。数据回流后，它会检查漏报和重复上报，自动生成日活看板。</p>
+        </div>
+      </div>
+      <div class="definition">
+        <div class="ledger" data-ledger="have">
+          <div class="demo-h"><h3 data-en="Paid traffic">推广渠道</h3><small data-en="Sample orders">模拟订单数据</small></div>
+          <table aria-label="推广渠道两周同期表现" data-en-label="Paid channel sales on two Thursdays">
+            <thead><tr><th scope="col" data-en="Metric">指标</th><th scope="col" data-en="Last Thu">上周四</th><th scope="col" data-en="This Thu">本周四</th><th scope="col" data-en="Change">变化</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-en="Paid orders">支付订单量</th><td>300</td><td>210</td><td class="negative">−90</td></tr>
+              <tr><th scope="row" data-en="Avg. order">客单价</th><td>¥90</td><td>¥90</td><td>¥0</td></tr>
+              <tr><th scope="row" data-en="Sales">实付销售额</th><td>¥27,000</td><td>¥18,900</td><td class="negative">−¥8,100</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ledger" data-ledger="new" hidden>
+          <div class="demo-h"><h3 data-en="Smart Search">智能搜索</h3><small data-en="Sample tracking plan">埋点方案示例</small></div>
+          <table class="events" aria-label="搜索行为与日活判断" data-en-label="Search events and daily activity">
+            <thead><tr><th scope="col" data-en="Action">用户行为</th><th scope="col" data-en="Event name">事件名</th><th scope="col" data-en="In DAU?">计入日活</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-en="Open search">打开搜索页</th><td><code>search_open</code></td><td data-en="No">否</td></tr>
+              <tr><th scope="row" data-en="Run query">提交查询</th><td><code>search_submit</code></td><td data-en="No">否</td></tr>
+              <tr><th scope="row" data-en="See results">展示结果</th><td><code>results_shown</code></td><td class="counted" data-en="Yes">是</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="calculator">
+          <summary><span id="metric">实付销售额怎么算？</span></summary>
+          <div class="formula">汇总已支付订单的实付金额</div>
+          <p class="rule">按支付成功时间归属，同一订单只算一次，后续退款另计。</p>
+          <div class="testcases" role="group" aria-label="选择一条记录试算" data-en-label="Choose a record to test"><button aria-pressed="true">下单未付</button><button aria-pressed="false">支付成功</button><button aria-pressed="false">重复通知</button></div>
+          <p id="decision" aria-live="polite">不计入。订单还没付款。</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="chapter team" id="team">
+  <div class="wrap team-row">
+    <div class="semantic-copy">
+      <h2><span data-en="Ordered on Sunday.">周日下单，周一付款，</span><br><span data-en="Paid on Monday.">算哪周的销售额？</span></h2>
+      <p data-en="Which week gets the sale? Your data team decides once in Domery’s enterprise semantic layer. If the rule is “count on payment,” Monday gets the sale in every dashboard and report.">按付款日统计，这笔销售额就算在新的一周。数据团队在企业语义层定义一次，产品、运营、研发和分析师的周报与看板都会沿用这个口径。</p>
+      <h3 data-en="Who can see the orders?">谁能看到订单明细？</h3>
+      <p data-en="Share definitions with a team or your whole organization. Row-level permissions still apply, so a regional manager sees only orders for their region.">指标定义可以分享给团队或整个组织。查询时仍按行级权限过滤，区域负责人只能看到自己获准查看的订单。</p>
+      <h3 data-en="How does the semantic layer improve?">语义库如何跟着团队一起成长？</h3>
+      <p data-en="Domery shares one memory across tracking, governance, analysis and reporting. It learns from questions, SQL queries and dashboards. Once it learns that you compare matching weekdays first, it can reuse that rule in the next sales review.">采集、治理、分析和应用共用一套 Agent 记忆。Domery 从提问、SQL 和看板中学习团队的分析习惯，逐步补充语义库。下次复盘，它就知道先比上周同一天。</p>
+    </div>
+    <div class="registry">
+      <div class="reg-title"><svg aria-hidden="true"><use href="#book"/></svg><h3 data-en="Sales from paid orders">实付销售额</h3><small data-en="Sample definition">团队语义库示例</small></div>
+      <dl class="handoff">
+        <div><dt data-en="Fields">字段信息</dt><dd><code>paid_at</code><span data-en=" is the payment time. "> 是支付时间，</span><code>paid_amount</code><span data-en=" is the amount paid."> 是实付金额。</span></dd></div>
+        <div><dt data-en="Definition">指标口径</dt><dd data-en="Sum payments by payment date. Count each order once and record later refunds separately.">按付款日汇总实付金额，按订单号去重，后续退款另计。</dd></div>
+        <div><dt data-en="Analysis rules">分析规则</dt><dd data-en="Compare matching weekdays, then break down order volume and average order value by channel.">先比上周同一天，再按渠道拆解支付订单量和客单价。</dd></div>
+        <div><dt data-en="Past case">成功案例</dt><dd data-en="In a previous review, the dip in orders coincided with a coupon expiring. Reuse the hourly comparison and check the current campaign dates.">上次复盘发现，订单量从优惠券到期的那一小时开始下降。这次沿用按小时对比的方法，再单独核对本期活动时间。</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+<section class="chapter gallery" id="gallery">
+  <div class="wrap">
+    <div class="gallery-row">
+      <div class="gallery-text">
+        <h2 data-en="One review, four formats">一份分析，四种呈现</h2>
+        <p data-en="Show the finding in an illustration, check each day on the dashboard, or take two slides to the meeting. A static report keeps the calculations on record.">用一张插画说清发现，打开看板逐日核对，带上两页 PPT 去开周会。想查当时怎么算的，静态报告里留有完整记录。</p>
+        <div class="works" role="group" aria-label="选择可视化形式" data-en-label="Choose a visualization format">
+          <button aria-pressed="true" data-board="art"><span><b data-en="Data illustration" data-short="Art">数据插画</b><em data-en="90 fewer orders">推广订单对比</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false" data-board="live"><span><b data-en="Dashboard" data-short="Chart">动态看板</b><em data-en="Compare days">逐日对比</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false" data-board="deck"><span><b data-en="PowerPoint" data-short="PPT">PPT</b><em data-en="Two slides">两页周会简报</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button aria-pressed="false" data-board="page"><span><b data-en="Static page" data-short="Page">静态页面</b><em data-en="Full report">完整分析记录</em></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="outputs">
+        <figure class="poster" data-result="art">
+          <img src="assets/orders.webp?v=ef3abceecf5f" data-en-src="assets/orders-en.webp?v=cab38637cdb2" width="1536" height="1024" alt="两张推广渠道模拟结算单。上周四 300 单，销售额 27,000 元。本周四 210 单，销售额 18,900 元。客单价均为 90 元。橙色票根标出少了 90 单，下降 30%，销售额减少 8,100 元。" data-en-alt="Sample orders from ads. The receipts show 300 orders worth ¥27,000 last Thursday and 210 worth ¥18,900 this Thursday. The average stayed at ¥90, so 90 fewer orders (down 30%) meant ¥8,100 less in sales." loading="lazy" decoding="async">
+          <figcaption>
+            <p id="poster-finding">周四总销售额少了 8,400 元，其中 96.4% 来自推广渠道。</p>
+            <button class="poster-zoom" type="button" aria-haspopup="dialog" data-en="View image" aria-label="查看原图，推广订单对比" data-en-label="View image comparing orders from ads">查看原图<svg aria-hidden="true"><use href="#expand"/></svg></button>
+          </figcaption>
+        </figure>
+        <div data-result="live" hidden>
+          <section class="sample" aria-labelledby="sample-title">
+            <div class="demo-h"><h3 id="sample-title" data-en="Sales from paid orders">实付销售额</h3><small data-en="Sample data">模拟订单数据</small></div>
+            <div class="chart-key"><span data-en="This week">本周</span><span data-en="Last week">上周</span><span data-en="By payment date">按支付日</span></div>
+            <div class="daily-values" aria-hidden="true"><b id="value-now">¥39,600</b><span id="value-last">¥48,000</span></div>
+            <div class="days" role="group" aria-label="选择一天查看销售额和解读" data-en-label="Choose a day to see sales and analysis">
+              <button aria-pressed="false"><span data-en="Mon">周一</span></button>
+              <button aria-pressed="false"><span data-en="Tue">周二</span></button>
+              <button aria-pressed="false"><span data-en="Wed">周三</span></button>
+              <button aria-pressed="true"><span data-en="Thu">周四</span></button>
+              <button aria-pressed="false"><span data-en="Fri">周五</span></button>
+              <button aria-pressed="false"><span data-en="Sat">周六</span></button>
+              <button aria-pressed="false"><span data-en="Sun">周日</span></button>
+            </div>
+            <div class="insight"><p aria-live="polite">周四实付销售额比上周四少了 8,400 元。</p></div>
+          </section>
+        </div>
+        <div data-result="deck" hidden>
+          <div class="slides" aria-live="polite">
+            <div class="slide">
+              <div class="folio"><span data-en="Weekly sales review">销售周报</span><span data-en="Sample data">模拟订单数据</span></div>
+              <h3><span data-en="Thursday sales fell by ¥8,400.">周四少卖了 8,400 元，</span><br><span data-en="Paid channels accounted for ¥8,100.">推广渠道占了 8,100 元。</span></h3>
+              <div class="split-chart" aria-hidden="true"><i></i></div>
+              <div class="split-labels"><span data-en="Paid ¥8,100">推广渠道 ¥8,100</span><span data-en="Organic ¥300">自然渠道 ¥300</span></div>
+            </div>
+            <div class="slide next-slide" hidden>
+              <div class="folio"><span data-en="Weekly sales review">销售周报</span><span data-en="Sample data">模拟订单数据</span></div>
+              <h3 data-en="When did orders start to fall?">订单量从几点开始下降？</h3>
+              <ol><li data-en="Compare hourly orders on both Thursdays.">按小时对比两个周四的推广渠道订单。</li><li data-en="Check when campaigns and coupons ended.">核对投放和优惠券的结束时间。</li><li data-en="Check the payment flow for any interruptions.">排查同时段有没有支付异常。</li></ol>
+            </div>
+          </div>
+          <div class="slide-bar" role="group" aria-label="切换销售周报幻灯片" data-en-label="Choose a slide">
+            <button aria-pressed="true" data-en="Findings">本周发现</button><button aria-pressed="false" data-en="Next steps">下一步</button>
+          </div>
+        </div>
+        <article class="sheet" data-result="page" hidden>
+          <div class="folio"><span data-en="Sales review">销售复盘</span><span data-en="Sample data">模拟订单数据</span></div>
+          <h3 data-en="Thursday’s ¥8,400 shortfall">周四少卖的 8,400 元</h3>
+          <p data-en="Sales fell from ¥48,000 to ¥39,600. The paid channel had 90 fewer orders at the same average order value.">实付销售额从 48,000 元降至 39,600 元。推广渠道客单价持平，支付订单少了 90 笔。</p>
+          <div class="report-strip"><b data-en="Paid">推广渠道</b><i></i><span>−¥8,100</span><b data-en="Organic">自然渠道</b><i></i><span>−¥300</span></div>
+          <h4 data-en="Definition">统计口径</h4><p data-en="Count each paid order once on its payment date. Record refunds separately.">按付款日统计，同一订单只计一次，后续退款另计。</p>
+          <h4 data-en="Open question">待核实</h4><p data-en="Did the drop line up with the end of a campaign? Compare hourly orders with the campaign calendar.">订单减少的时间是否与推广活动结束时间一致？需要逐小时对照活动排期。</p>
+        </article>
+      </div>
+    </div>
+    <div class="examples">
+      <div><h3 data-en="Industry dashboards">行业看板</h3><p data-en="Examples using third-party industry data">第三方行业数据示例</p></div>
+<button class="board" aria-haspopup="dialog" aria-label="放大视频应用活跃分析看板" data-en-label="Enlarge the video app engagement dashboard"><img src="assets/video-zh-thumb.webp?v=e8ecb057a2b6" data-en-src="assets/video-en-thumb.webp?v=bc7e60d7c746" data-full-zh="assets/video-zh.webp?v=3f6bf1c96874" data-full-en="assets/video-en.webp?v=dc569ffb2a20" width="2016" height="1695" alt="国内主流视频应用的行业活跃趋势与时长对比" data-en-alt="Daily active users and time spent on leading video apps in China." loading="lazy"><b data-en="Video app engagement">视频应用活跃分析</b><svg><use href="#expand"/></svg></button>
+<button class="board" aria-haspopup="dialog" aria-label="放大餐饮行业对比看板" data-en-label="Enlarge the restaurant valuations dashboard"><img src="assets/food-zh-thumb.webp?v=b73176b3a00b" data-en-src="assets/food-en-thumb.webp?v=d3af437cc2fd" data-full-zh="assets/food-zh.webp?v=7af2b600bf59" data-full-en="assets/food-en.webp?v=aef6e1ad3021" width="2016" height="1695" alt="港股餐饮板块估值对比，包含多种估值指标的分组图表" data-en-alt="Grouped charts comparing valuation metrics for Hong Kong-listed restaurant companies." loading="lazy"><b data-en="Restaurant valuations">餐饮行业对比</b><svg><use href="#expand"/></svg></button>
+<button class="board" aria-haspopup="dialog" aria-label="放大 NVIDIA 行情与财报看板" data-en-label="Enlarge the NVIDIA market dashboard"><img src="assets/market-zh-thumb.webp?v=1392fe5ed425" data-en-src="assets/market-en-thumb.webp?v=c3eb59e60ec0" data-full-zh="assets/market-zh.webp?v=d945dfb50789" data-full-en="assets/market-en.webp?v=394af0963e73" width="2016" height="1695" alt="NVIDIA 行情与财报看板，包含股价趋势、成交量与日历热力图" data-en-alt="NVIDIA share price trends, trading volume and a calendar heat map of daily returns." loading="lazy"><b data-en="NVIDIA market dashboard">NVIDIA 行情与财报</b><svg><use href="#expand"/></svg></button>
+</div></div></section>
+<section class="chapter faq" id="faq">
+  <div class="wrap faq-row">
+    <h2 data-en="FAQ">常见问题</h2>
+    <div class="questions">
+      <details><summary data-en="I have an orders table. Do I need new tracking?">订单表已经有了，还需要埋点吗？</summary><p data-en="If the table includes payment time, amount and channel, you can analyze sales right away. Add tracking for a new feature when you need events your data doesn’t capture.">如果表里有支付时间、实付金额和渠道，就可以直接分析销售变化。要查新功能的使用情况，缺少对应事件时再补埋点。</p></details>
+      <details><summary data-en="Who decides when tracking code goes live?">谁决定埋点代码何时上线？</summary><p data-en="Your engineers do. Domery can open a merge request in supported repositories. Engineers can also test locally, then review, merge and release the code.">研发团队决定。Domery 可以在支持的代码仓库里提交合并请求，工程师也可以在本地联调。代码由团队评审、合入和发布。</p></details>
+      <details><summary data-en="Can I see the filters the AI used?">能核对 AI 用了哪些筛选条件吗？</summary><p data-en="Yes. Review the inputs and results for each step, then compare the filters with field definitions, allowed values and formulas in the knowledge base.">可以。打开分析过程，查看工具收到的参数和执行结果，再对照语义库中的字段定义、枚举值和计算公式。</p></details>
+      <details><summary data-en="Do shared metrics give everyone access to order details?">共享指标时，订单明细也会共享吗？</summary><p data-en="No. Sharing a formula leaves data permissions in place. A query returns only the records that person is allowed to see.">指标定义和数据权限分开管理。同事可以使用相同的公式，查询结果只包含他们有权查看的记录。</p></details>
+      <details><summary data-en="Can my team receive the report every week?">每周的报告能自动发给团队吗？</summary><p data-en="Yes. Schedule the queries, charts and report for the time you choose. Teammates with access can reuse the analysis and the dashboard.">可以。把取数、制图和生成周报设为定时任务，指定发送时间。团队也能按权限复用同一套分析方法和看板。</p></details>
+    </div>
+  </div>
+</section>
+<section class="outro">
+  <div class="wrap outro-row">
+    <div><h2 data-en="What would you like to know?">你想先查什么？</h2>
+      <a href="https://domery.cn/ai-chat" class="trial" data-en="Try Domery">立即试用<svg><use href="#arrow"/></svg></a></div>
+<div class="signature" role="img" aria-label="Domery 动态标志" data-en-label="Animated Domery logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 164" fill="#303b78" stroke="none" class="lockup" aria-hidden="true">
+<g transform="translate(0 5) scale(.60) translate(-133 -68)">
+  <g class="ray" fill-rule="evenodd">
+    <path d="M135.7 229.1c.2-7.3 6.8-13.4 15.7-18.7C201 181.5 223 150.2 237.7 97.2c3.7-15.9 12.2-24.5 22.7-24.5 13.2 0 20.8 12.4 27.1 25.4C298.6 123 305 140 327.3 153.6c15.4 9.3 35.8 14.6 55.4 19 21.4 4.8 24.3 18.6 9.6 31.9-21.1 18.6-49 23.6-75.6 23.3-39.7-.4-70.8-9.6-109.2-6.1-20.4 1.9-37.1 8-52.7 13.6-11.1 4-19.3 1.4-19.1-6.2Z M219.8 174.7a12.1 12.1 0 0 1 24.2 0v17.1a12.1 12.1 0 0 1-24.2 0Z M277.8 169.2a12.1 12.1 0 0 1 24.2 0v17.1a12.1 12.1 0 0 1-24.2 0Z"/>
+    <path d="M166 251.7c51.6-19.8 119.6 12.4 184-7.8-29.9 17.2-45.7 36.3-58 64.3-8.1 18.4-27.7 19.7-40.3 5-26.4-32.2-47.4-47.4-85.7-61.5Z"/>
+  </g>
+  <circle class="sun" cx="350.6" cy="100.6" r="29.5" fill="#e85c23"/>
+</g>
+<g transform="translate(192 19)" fill="#202b5d" fill-rule="evenodd">
+  <path d="M0 2h40c34 0 54 20.5 54 53.5S74 109 40 109H0Zm23.1 21.1v64.8h16c20.2 0 31.2-11.6 31.2-32.4 0-20.7-11-32.4-31.2-32.4Z"/>
+  <path d="M143.8 28.5c24.9 0 42.4 17.2 42.4 41.3 0 23.9-17.5 41.5-42.4 41.5s-42.4-17.6-42.4-41.5c0-24.1 17.5-41.3 42.4-41.3Zm0 19.6c-12 0-20.1 9.1-20.1 21.7 0 12.6 8.1 21.9 20.1 21.9s20-9.3 20-21.9c0-12.6-8-21.7-20-21.7Z"/>
+  <path d="M196 30.6h21.5v9.8c5.3-7.5 12.4-11.9 23.5-11.9 11.4 0 19.2 4.9 23.8 13.6 6.1-8.6 15.2-13.6 26.6-13.6 17.9 0 28.2 11.3 28.2 31.1V109h-22.3V64c0-10.3-4.2-15.6-13.1-15.6-9 0-15.3 6.9-15.3 18.6v42h-22.2V64c0-10.1-4.4-15.6-13-15.6-9.5 0-15.5 7.3-15.5 18.6v42H196Z"/>
+  <path d="M408.9 76h-57.8c1.6 11.2 9 17.6 20.4 17.6 8.3 0 14.6-3.7 18.1-10.1l17.5 8.2c-6.7 12.8-19.1 19.6-36.7 19.6-24.8 0-41.8-16.8-41.8-41.4 0-23.6 17.6-41.4 40.9-41.4 23.7 0 39.7 16.8 39.7 40 0 2.6 0 4.5-.3 7.5Zm-57.3-14.5h35.5c-1.5-9.8-7.8-15.4-17.5-15.4s-16 5.6-18 15.4Z"/>
+  <path d="M418.5 30.6H440v13.7c4.3-10.1 12.8-15.2 23.6-15.2h2.7v21.6c-1.9-.3-3.9-.5-6.2-.5-12.4 0-19.4 8.1-19.4 21.4V109h-22.2Z"/>
+  <path transform="translate(471)" d="M0 30.6h24.3L43.6 82 62 30.6h23.1l-33.4 84.2c-6.9 17.8-14.4 25.3-33.8 25.3H7.2v-18.9h9c8.3 0 11.6-2.4 14.8-10.1l1.3-3.1Z"/>
+</g></svg></div>
+</div></section>
+</main>
+<footer><div class="wrap foot"><b>© Domery</b><span data-en="A Tencent Beacon product">腾讯灯塔旗下产品</span><a class="jump" href="#top" data-en="Back to top">回到顶部<svg><use href="#down"/></svg></a></div></footer>
+<dialog aria-labelledby="full-title">
+<div class="tools"><b id="full-title" data-en="Industry dashboards">行业看板示例</b><div><button class="language" type="button" lang="en" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span><span class="short">EN</span></button><button id="zoom">原始尺寸</button><button class="close" aria-label="关闭大图" data-en-label="Close image"><svg><use href="#close"/></svg></button></div></div>
+<div class="big" tabindex="0" aria-label="高清图片，原始尺寸下可滚动" data-en-label="Full image. Scroll to explore at actual size."><img alt="" width="2016" height="1695"></div>
+</dialog>
+<script>'use strict';
+const t = locale.t;
+const one = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const header = one('.mast'), menu = one('.menu'), nav = one('#nav');
+function toggleMenu(open) {
+  nav.classList.toggle('visible',open);
+  menu.setAttribute('aria-expanded',String(open));
+  menu.setAttribute('aria-label',open?t('收起导航','Close navigation'):t('打开导航','Open navigation'));
+  menu.querySelector('use').setAttribute('href',open?'#close':'#menu');
+}
+menu.onclick=()=>{
+  const opening=!nav.classList.contains('visible');
+  toggleMenu(opening);
+  if(opening) nav.querySelector('a').focus({preventScroll:true});
+};
+matchMedia('(max-width:760px)').addEventListener('change',()=>toggleMenu(false));
+document.addEventListener('click',e=>{ if(!menu.contains(e.target)) toggleMenu(false) });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && nav.classList.contains('visible')){toggleMenu(false);menu.focus()}
+});
+document.addEventListener('focusin',e=>{ if(!header.contains(e.target)) toggleMenu(false) });
+const setHeader=()=>header.classList.toggle('scrolled',scrollY>10);
+window.addEventListener('scroll',setHeader,{passive:true});
+setHeader();
+const scenarios={
+  have:{
+    metric:'实付销售额怎么算？',
+    formula:'支付成功订单的实付金额之和',rule:'按付款日入账，订单号相同只算一次，后续退款另计。',
+    choices:['下单未付','支付成功','重复通知'],
+    notes:['不计入。订单已提交，款项还没到账。','计入。按支付成功日期，汇总该笔订单的实付金额。','只算一笔。收到两次支付通知，订单号相同，金额不再累加。']
+  },
+  new:{
+    metric:'哪些行为计入搜索日活？',
+    formula:'当天看到搜索结果的独立账号数',rule:'以结果成功展示为准，同一账号每天只计一次。',
+    choices:['只打开页面','展示结果','当天多次使用'],
+    notes:['不计入。只打开搜索页，还没有看到查询结果。','计入。当天首次成功展示搜索结果，记为一次有效使用。','只计一次。同一账号当天多次看到结果，日活仍按账号去重。']
+  }
+};
+const scenariosEn={
+  have:{
+    metric:'How are sales calculated?',
+    formula:'Sum of successful payments',
+    rule:'Use the payment date. Count each order once and track later refunds separately.',
+    choices:['Unpaid','Paid','Duplicate'],
+    notes:['No. The customer placed an order but hasn’t paid yet. The order total doesn’t count as sales.','Yes. Add the actual amount paid to sales for the day the payment cleared.','Count it once. Use the order ID to ignore duplicate payment notifications.']
+  },
+  new:{
+    metric:'What counts as daily use?',
+    formula:'Unique accounts that saw results today',
+    rule:'Count an account once per calendar day when search results appear.',
+    choices:['Opened','Saw results','Repeated'],
+    notes:['No. Opening the search page alone doesn’t mean the person saw results.','Yes. The first time results appear today, the account counts as active.','Count it once. Multiple searches by the same account on the same day still count as one active user.']
+  }
+};
+let current='have',record=0;
+const cases=all('.testcases button');
+const scenario=()=>t(scenarios[current],scenariosEn[current]);
+function selectCase(i) {
+  record=i;
+  const data=scenario();
+  cases.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));b.textContent=data.choices[j]});
+  one('#decision').textContent=data.notes[i];
+}
+function renderScenario() {
+  const data=scenario();
+  one('#metric').textContent=data.metric;
+  one('.formula').textContent=data.formula;
+  one('.rule').textContent=data.rule;
+  selectCase(record);
+}
+cases.forEach((button,i)=>button.onclick=()=>selectCase(i));
+all('[data-path]').forEach(button=>button.onclick=()=>{
+  const path=button.dataset.path;
+  if(current===path)return;
+  current=path;
+  record=0;
+  all('[data-ledger]').forEach(panel=>panel.hidden=panel.dataset.ledger!==path);
+  all('[data-path]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.path===path)));
+  all('.steps').forEach(list=>list.hidden=list.id!==path);
+  renderScenario();
+});
+one('.tracking-link').addEventListener('click',()=>one('.choices [data-path="new"]').click());
+one('.intro-text .jump').addEventListener('click',()=>{
+  one('.choices [data-path="have"]').click();
+});
+const modal=one('dialog'),full=one('.big img'),big=one('.big'),zoom=one('#zoom');
+let previousBoard;
+const forms=all('[data-board]');
+forms.forEach(b=>b.onclick=()=>{
+ forms.forEach(f=>f.setAttribute('aria-pressed',String(f===b)));
+ all('[data-result]').forEach(view=>view.hidden=view.dataset.result!==b.dataset.board);
+});
+const pagination=all('.slide-bar button');
+pagination.forEach((b,i)=>b.onclick=()=>{
+ pagination.forEach(f=>f.setAttribute('aria-pressed',String(f===b)));
+ all('.slide').forEach((slide,j)=>slide.hidden=i!==j);
+});
+function renderZoomLabel() {
+  zoom.textContent=big.classList.contains('original') ? t('适应窗口','Fit to view') : t('原始尺寸','Actual size');
+}
+function setZoom(original){
+  big.classList.toggle('original',original);
+  renderZoomLabel();
+  big.scrollTo(0,0);
+}
+function renderBoard() {
+  if(!previousBoard)return;
+  const poster=previousBoard.closest('.poster');
+  const img=(poster||previousBoard).querySelector('img');
+  // Online thumbnails have a separate full-resolution image for each language.
+  const src=t(img.dataset.fullZh,img.dataset.fullEn) || img.getAttribute('src');
+  if (full.getAttribute('src')!==src) full.src=src;
+  full.alt=img.alt;
+  modal.classList.toggle('illustration',Boolean(poster));
+  full.width=Number(img.getAttribute('width'));
+  full.height=Number(img.getAttribute('height'));
+  one('#full-title').textContent=poster
+    ? t('推广订单对比','Orders from ads')
+    : previousBoard.querySelector('b').textContent;
+}
+all('.board,.poster-zoom').forEach(button=>button.onclick=()=>{
+  previousBoard=button;
+  renderBoard();
+  setZoom(false);modal.showModal();
+});
+zoom.onclick=()=>setZoom(!big.classList.contains('original'));
+one('.close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+modal.onclose=()=>{
+  const last=previousBoard;
+  previousBoard=null;
+  setZoom(false);
+  last?.focus({preventScroll:true});
+};
+// A native vector lockup keeps the mark sharp and avoids browser video overlays.
+const logo=one('.signature');
+let inView=!('IntersectionObserver' in window);
+function animateLogo(){
+  logo.classList.toggle('moving',inView&&!document.hidden);
+}
+if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    animateLogo();
+  }).observe(logo);
+}
+document.addEventListener('visibilitychange',animateLogo);
+animateLogo();
+
+// A single set of illustrative payments feeds the hero and the day-by-day view.
+// The array index represents Mon–Sun and the values are amounts paid in yuan.
+const sampleSales = {
+  paid: {
+    last: [24600, 27300, 25600, 27000, 25800, 27800, 28800],
+    now:  [24000, 25800, 23000, 18900, 24400, 26900, 27600]
+  },
+  organic: {
+    last: [21000, 21600, 21400, 21000, 21500, 21300, 20900],
+    now:  [20900, 21300, 20900, 20700, 21200, 20900, 20700]
+  }
+};
+sampleSales.all = {};
+for (const period of ['last','now']) {
+  sampleSales.all[period]=sampleSales.paid[period].map((n,i)=>n+sampleSales.organic[period][i]);
+}
+const number = n=>n.toLocaleString('en-US');
+const money = n=>'¥'+number(n);
+const thu = 3;
+const loss = (name,i=thu)=>sampleSales[name].last[i]-sampleSales[name].now[i];
+const amount = n=>t(number(n)+' 元',money(n));
+// The illustration compares only paid traffic. Its caption ties that loss
+// to the overall change for Thursday, even if a different filter is active.
+function renderPosterFinding(){
+  const total=loss('all');
+  const share=(100*loss('paid')/total).toFixed(1)+'%';
+  one('#poster-finding').textContent=t(
+    '周四总销售额少了 '+amount(total)+'，其中 '+share+' 来自推广渠道。',
+    'Ads accounted for '+share+' of Thursday’s '+money(total)+' drop in total sales.'
+  );
+}
+const legend = {
+  all:()=>t(['比上周四少了 '+amount(loss('all'))+'，','其中 '+amount(loss('paid'))+'来自推广渠道。'],'Sales fell by '+money(loss('all'))+' from last Thursday. Paid channels accounted for '+money(loss('paid'))+' of the drop.'),
+  paid:()=>t(['客单价仍是 90 元，订单少了 90 笔，','销售额少了 '+amount(loss('paid'))+'。'],'Paid channels lost '+money(loss('paid'))+' in sales. There were 90 fewer paid orders at the same ¥90 average.'),
+  organic:()=>t(['自然渠道只少了 '+amount(loss('organic'))+'。','主要差额来自推广渠道。'],'Organic sales were down just '+money(loss('organic'))+'. Most of the shortfall came from paid channels.')
+};
+const channelButtons=all('[data-channel]');
+let channel='all';
+// Monotonic cubic interpolation keeps each segment between its two data points.
+function trend(values, reverse=false) {
+  const delta=values.slice(1).map((n,i)=>n-values[i]);
+  const slopes=values.map((_,i)=>{
+    if(i===0)return delta[0];
+    if(i===values.length-1)return delta[i-1];
+    const a=delta[i-1],b=delta[i];
+    return a*b<=0?0:2*a*b/(a+b);
+  });
+  const sign=reverse?-1:1;
+  const start=reverse?values.length-1:0;
+  let d=(reverse?'L':'M')+(30+90*start)+' '+values[start];
+  for(let n=0;n<delta.length;n++){
+    const i=start+n*sign, x=30+90*i, j=i+sign;
+    d+=' C'+(x+30*sign)+' '+(values[i]+sign*slopes[i]/3).toFixed(2)+' '+
+      (x+60*sign)+' '+(values[j]-sign*slopes[j]/3).toFixed(2)+' '+(x+90*sign)+' '+values[j];
+  }
+  return d;
+}
+// Keep the samples at their exact coordinates. Only the unlabelled margins of
+// the wave extend past Monday and Sunday to meet the edge of the viewport.
+const graph=one('.chart-space');
+const curves=Array.from({length:20},(_,i)=>{
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const a=i/20;
+  p.setAttribute('stroke-opacity',(0.53*(1-a)**1.62).toFixed(3));
+  one('.contours').append(p);
+  return p;
+});
+function drawTide(current) {
+  const box=graph.getBoundingClientRect();
+  const bottom=one('.actions').getBoundingClientRect().bottom;
+  const marginY=Math.max(365, (bottom+49-box.top)*320/box.height+3);
+  const shoulder=box.width<480 && bottom>box.top ? -108 : -140;
+  function shape(t) {
+    const v=current.map((y,i)=>+(y+(326-y)*t+31*t*Math.sin(i*1.71-t*4+.8)).toFixed(2));
+    const delta=v[1]-v[0];
+    const right=v[6]-v[5];
+    const leftY=marginY+90*t;
+    const leftHandle=+(v[0]-1.1*delta).toFixed(2);
+    const rightHandle=+(v[6]+1.1*right).toFixed(2);
+    const start='M-3200 '+leftY+'H-1250 Q-920 '+(leftY-80)+' -680 '+leftY+
+      ' C-465 '+(leftY+76+55*t)+' '+(shoulder-90)+' '+(leftY+22-54*t)+' '+shoulder+' '+(leftY-48)+
+      ' C'+(shoulder+80)+' '+(leftY-111-48*t)+' -69 '+leftHandle+' 30 '+v[0];
+    return start+trend(v).replace(/^M\S+ \S+/,'')+' C669 '+rightHandle+' 733 '+(v[6]+115)+' 888 '+(v[6]+110)+' Q1040 '+(v[6]+105)+' 1270 '+(v[6]+60)+' H3200';
+  }
+  one('.sea').setAttribute('d',shape(0)+'V1500H-3200Z');
+  curves.forEach((curve,i)=>curve.setAttribute('d',shape((i+1)*.047)));
+}
+function project(series){
+  const y0=channel==='organic'?124:76;
+  const y=n=>y0+(series.last[thu]-n)*.0147;
+  return {before:series.last.map(y),current:series.now.map(y)};
+}
+function plotChannel() {
+  const series=sampleSales[channel];
+  const {before,current}=project(series);
+  drawTide(current);
+  one('.compare-line').setAttribute('d',trend(before));
+  one('.thursday').setAttribute('d','M300 '+before[thu]+'V'+current[thu]);
+  graph.style.setProperty('--last',before[thu]/320*100+'%');
+  graph.style.setProperty('--now',current[thu]/320*100+'%');
+  graph.classList.toggle('near',channel==='organic');
+  one('.was b').textContent=money(series.last[thu]);
+  one('.now b').textContent=money(series.now[thu]);
+  channelButtons.forEach(button=>{
+    const on=button.dataset.channel===channel;
+    button.setAttribute('aria-pressed',String(on));
+    if(on) graph.setAttribute('aria-label',button.textContent+t('实付销售额，上周四 '+amount(series.last[thu])+'，本周四 '+amount(series.now[thu])+'。',' sales. Last Thursday '+money(series.last[thu])+', this Thursday '+money(series.now[thu])+'.'));
+  });
+  const answer=legend[channel]();
+  if(Array.isArray(answer)){
+    one('#answer').replaceChildren(...answer.map(phrase=>{
+      const part=document.createElement('span');
+      part.textContent=phrase;
+      return part;
+    }));
+  }else one('#answer').textContent=answer;
+}
+channelButtons.forEach(button=>button.onclick=()=>{
+  if(channel===button.dataset.channel)return;
+  channel=button.dataset.channel;
+  plotChannel();
+});
+
+const days=all('.days button');
+let weekday=thu;
+days.forEach((btn,i)=>{
+  const pair=document.createElement('span');
+  pair.className='pair';
+  pair.setAttribute('aria-hidden','true');
+  for (const period of ['now','last']) {
+    const bar=document.createElement('i');
+    bar.style.height=sampleSales.all[period][i]/54000*100+'%';
+    pair.append(bar);
+  }
+  btn.prepend(pair);
+  btn.onclick=()=>{weekday=i;renderStory()};
+});
+function renderStory() {
+  const i=weekday,a=sampleSales.all;
+  const label=days[i].textContent.trim();
+  const name=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][i];
+  days.forEach((day,j)=>day.setAttribute('aria-pressed',String(i===j)));
+  one('#value-now').textContent=money(a.now[i]);
+  one('#value-last').textContent=money(a.last[i]);
+  const zh=label+'实付 '+amount(a.now[i])+'，上周同期 '+amount(a.last[i])+'。少卖的 '+amount(loss('all',i))+' 中，推广渠道占 '+amount(loss('paid',i))+'。';
+  const en=name+' sales were '+money(a.now[i])+', down from '+money(a.last[i])+' last week. Paid channels accounted for '+money(loss('paid',i))+' of the '+money(loss('all',i))+' drop.';
+  one('.insight p').textContent=t(zh,en);
+}
+
+
+// Keep the reader's place when one language takes more lines than the other.
+function bookmark() {
+  if (scrollY<8) return null;
+  const focusLine=header.offsetHeight+Math.min(67,innerHeight*.09);
+  const anchors=all('.chapter,.intro-text,.art,.choices,.steps h2,.steps p,.definition,.semantic-copy h2,.semantic-copy h3,.reg-title,.handoff>div,.gallery-text h2,.works,.outputs,.examples>div,.examples .board,details,.outro,.foot');
+  let anchor=null,delta=Infinity,previous=0;
+  for(const node of anchors){
+    const box=node.getBoundingClientRect();
+    if(!box.height || box.bottom<0 || box.top>innerHeight)continue;
+    const distance=node.classList.contains('chapter') && Math.abs(box.top-header.offsetHeight)<2 ? -1 : Math.abs(box.top-focusLine);
+    if(distance<delta){anchor=node;delta=distance;previous=box.top;}
+  }
+  const atBottom=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+  const position={top:big.scrollTop,left:big.scrollLeft};
+  return ()=>{
+    if(atBottom) window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
+    else if(anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-previous,behavior:'instant'});
+    if(modal.open)big.scrollTo(position);
+  };
+}
+locale.init({
+  bookmark,
+  render() {
+    toggleMenu(nav.classList.contains('visible'));
+    renderScenario();
+    plotChannel();
+    renderPosterFinding();
+    renderStory();
+    renderZoomLabel();
+    renderBoard();
+    all('.works button').forEach(button=>{
+      const name=button.querySelector('b');
+      if(locale.language==='en')button.setAttribute('aria-description',name.dataset.en+' · '+button.querySelector('em').textContent);
+      else button.removeAttribute('aria-description');
+    });
+  }
+});
+// Reflow if font loading or a localized caption changes the hero copy height.
+const reflowTide=()=>drawTide(project(sampleSales[channel]).current);
+if('ResizeObserver' in window){
+  const ro=new ResizeObserver(reflowTide);
+  ro.observe(one('.intro-text'));
+  ro.observe(graph);
+}else window.addEventListener('resize',reflowTide);
+</script>
+<!-- See assets/noto-OFL.txt and assets/archivo-OFL.txt for the font licenses. -->
+</body>
+</html>
