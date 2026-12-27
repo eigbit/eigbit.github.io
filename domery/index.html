@@ -200,7 +200,7 @@ html:lang(zh) .intro-text .lead{display:block}
 }
 
 /* The follow-up question sits alongside its supporting records. */
-.workflow{padding-top:clamp(56px,5vw,80px)}
+.workflow{padding-top:clamp(56px,5vw,80px);padding-bottom:0}
 .choices{border-bottom:1px solid var(--rule);gap:36px}
 .choices button{white-space:nowrap;font-size:19px;padding:10px 0 16px}
 .work-row{align-items:start;margin-top:47px}
@@ -228,6 +228,18 @@ details[open]>summary:after{background-size:94% 1.6px,0 0}
 .testcases button{border:1px solid #c9d1e7;border-radius:8px;padding:5px 16px;min-height:40px;font-size:14px}
 .testcases button[aria-pressed=true]{background:#edf0ff;border-color:#6673a1;color:#262f67;font-weight:600}
 #decision{min-height:3.4em}
+/* One localized list serves the full grid and the compact mobile strip. */
+.product-teams{background:var(--white);padding:clamp(64px,5.8vw,90px) 0 clamp(58px,5.6vw,88px)}
+.team-toggle{display:none}
+#teams-title{display:flex;align-items:center;gap:24px;justify-content:center;font-size:19px;letter-spacing:0;line-height:1.5;font-weight:550;color:var(--ink);font-family:inherit}
+#teams-title:before,#teams-title:after{content:"";height:1px;background:var(--rule);flex:1}
+.team-marks{list-style:none;margin-block:36px 0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));row-gap:26px;align-items:center}
+.team-marks li{--logo-width:var(--size-zh);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-width:0;height:44px}
+html:lang(en) .team-marks li{--logo-width:var(--size-en)}
+.team-marks img{width:var(--logo-width);max-width:86%;height:44px;object-fit:contain;filter:url(#team-ink);opacity:.91}
+@media(hover:hover) and (pointer:fine){
+ .team-marks img:hover{filter:none;opacity:1}
+}
 .team{background:#232f65;color:var(--paper)}
 .semantic-copy p{color:#e1e6fa;font-size:16px}
 .semantic-copy h3{color:#ffc28f;font-size:19px;margin:25px 0 0}
@@ -393,6 +405,7 @@ html:lang(en) .board b{line-height:1.35}
  .testcases button:hover{border-color:var(--accent)}
 }
 @media(max-width:1130px){
+ .team-marks{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:21px}
  .wrap{width:90vw}
  .brand{width:clamp(248px,24.7vw,275px)}
  .mast nav{gap:2.1vw}
@@ -513,7 +526,10 @@ html:lang(en) .board b{line-height:1.35}
  .reading{min-height:4.35em;margin-top:16px;padding:16px 0 31px}
  .reading p{font-size:15px}
  .chapter{padding:60px 0}
- .workflow{padding-top:35px}
+ .workflow{padding-top:35px;padding-bottom:0}
+ .product-teams{padding:32px 0}
+ #teams-title{font-size:17px;gap:16px}
+ .team-marks{margin-top:26px;row-gap:16px}
  .choices{gap:clamp(17px,5.5vw,30px)}
  .choices button{font-size:min(4.75vw,17px);padding-bottom:13px}
  .work-row{margin-top:32px;gap:30px}
@@ -578,6 +594,44 @@ html:lang(en) .board b{line-height:1.35}
  .testcases button{padding:6px 10px}
  html:lang(en) .foot span{flex:1;line-height:1.4}
 }
+@media(max-width:554px){
+ .team-marks{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:11px}
+}
+@media screen and (max-width:760px),screen and (max-width:1130px) and (max-height:540px) and (pointer:coarse){
+ .product-teams{padding:22px 0 30px}
+ .team-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #teams-title{flex:1;justify-content:flex-start;font-size:16px}
+ #teams-title:before{content:none}
+ .team-toggle{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:44px;min-width:66px;color:var(--blue);font-size:13px;font-weight:500;white-space:nowrap}
+ .team-toggle svg{width:15px;height:15px;transition:transform .25s var(--ease)}
+ .team-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+ .team-toggle[aria-expanded=false] span+span,.team-toggle[aria-expanded=true] span:first-child{display:none}
+ .team-marks{margin-top:10px;row-gap:10px}
+ .team-marks li,.team-marks img{height:40px}
+ .team-marks[tabindex]{
+  --visible:3;width:min(96vw,590px);grid-template-columns:repeat(8,calc(100% / var(--visible)));
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x mandatory;
+  outline-offset:1px;-webkit-tap-highlight-color:transparent
+ }
+ .team-marks[tabindex]::-webkit-scrollbar{display:none}
+ .team-marks[tabindex] li{scroll-snap-align:start}
+ .team-marks[tabindex].gliding{scroll-snap-type:none;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+ .team-marks[tabindex] img{max-width:82%;user-select:none;-webkit-user-drag:none}
+}
+@media screen and (max-width:359px){
+ .team-marks[tabindex]{--visible:2}
+ html:lang(en) #teams-title{font-size:clamp(14px,4.5vw,16px)}
+ html:lang(en) #teams-title:after{content:none}
+}
+@media screen and (min-width:500px) and (max-width:760px){
+ .team-marks[tabindex]{--visible:4}
+}
+@media screen and (min-width:761px) and (max-width:1130px) and (max-height:540px) and (pointer:coarse){
+ .team-marks[tabindex]{--visible:5;width:94vw}
+}
+@media screen and (min-width:900px) and (max-width:1130px) and (max-height:540px) and (pointer:coarse){
+ .team-marks[tabindex]{--visible:6}
+}
 @media(max-width:480px){
  .headrow{width:calc(100% - 26px)}
  .mast .brand{width:min(232px,calc(100% - 159px))}
@@ -637,12 +691,22 @@ html:lang(en) .board b{line-height:1.35}
  .mast{position:relative}
  .mast nav,.menu,.actions,.trial,.foot .jump{display:none}
  .hero-row,.chapter,.outro-row{padding:30px 0}
- .hero-row,.work-row,.team-row,.gallery-row,.examples,.questions details,.outro{break-inside:avoid}
+ .hero-row,.work-row,.product-teams,.team-row,.gallery-row,.examples,.questions details,.outro{break-inside:avoid}
 }
 </style>
 </head>
 <body id="top">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+  <filter id="team-ink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues=".18 .23 .31 .43 1"/>
+      <feFuncG type="table" tableValues=".23 .29 .37 .48 1"/>
+      <feFuncB type="table" tableValues=".37 .44 .54 .63 1"/>
+    </feComponentTransfer>
+  </filter>
+</defs>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
@@ -789,6 +853,33 @@ html:lang(en) .board b{line-height:1.35}
       </div>
     </div>
   </div>
+</section>
+<section class="product-teams" id="teams" aria-labelledby="teams-title">
+  <div class="wrap team-heading">
+    <h2 id="teams-title" data-en="Tencent teams using Domery">腾讯使用Domery的团队</h2>
+    <button class="team-toggle" type="button" aria-controls="team-marks" aria-expanded="false" hidden>
+      <span data-en="Show all">展开全部</span><span data-en="Collapse">收起</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+    </button>
+  </div>
+  <ul class="wrap team-marks" id="team-marks" role="list" aria-labelledby="teams-title">
+    <li style="--size-zh:84px;--size-en:84px"><img alt="WorkBuddy" src="assets/teams/workbuddy.webp?v=7867882d5000" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:84px;--size-en:84px"><img alt="CodeBuddy" src="assets/teams/codebuddy.svg?v=526182c3e909" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:108px;--size-en:102px"><img alt="腾讯元宝" data-en-alt="Tencent Yuanbao" src="assets/teams/yuanbao-zh.svg?v=5e5db1752b8f" data-en-src="assets/teams/yuanbao-en.svg?v=e6b47d91ab5f" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:94px;--size-en:94px"><img alt="Marvis" src="assets/teams/marvis.svg?v=92866e75f0d9" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:108px;--size-en:110px"><img alt="腾讯混元" data-en-alt="Tencent Hunyuan" src="assets/teams/hunyuan-zh.webp?v=ecbfc4eecf88" data-en-src="assets/teams/hunyuan-en.svg?v=ccb4b25bc85b" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:96px;--size-en:122px"><img alt="腾讯云" data-en-alt="Tencent Cloud" src="assets/teams/cloud-zh.svg?v=eff6a17a78c1" data-en-src="assets/teams/cloud-en.svg?v=aae67d645455" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:114px;--size-en:116px"><img alt="腾讯广告" data-en-alt="Tencent Ads" src="assets/teams/ads-zh.svg?v=5fee71c8f7e4" data-en-src="assets/teams/ads-en.svg?v=5f33fce47199" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:70px;--size-en:74px"><img alt="财付通" data-en-alt="Tenpay" src="assets/teams/tenpay-zh.svg?v=5dca64bb60e4" data-en-src="assets/teams/tenpay-en.svg?v=473fcae1d53c" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:63px;--size-en:63px"><img alt="QQ" src="assets/teams/qq.svg?v=ab8204badbc2" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:110px;--size-en:121px"><img alt="腾讯视频" data-en-alt="Tencent Video" src="assets/teams/video-zh.svg?v=9825cf0ed233" data-en-src="assets/teams/video-en.svg?v=67cb12c1fee0" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:114px;--size-en:91px"><img alt="王者荣耀" data-en-alt="Honor of Kings" src="assets/teams/honor-zh.svg?v=54ef8b1a92b9" data-en-src="assets/teams/honor-en.webp?v=b8ebc8981e30" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:116px;--size-en:121px"><img alt="腾讯地图" data-en-alt="Tencent Maps" src="assets/teams/maps-zh.webp?v=8b22d1690659" data-en-src="assets/teams/maps-en.svg?v=c31cd1754c38" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:115px;--size-en:111px"><img alt="QQ浏览器" data-en-alt="QQ Browser" src="assets/teams/browser-zh.webp?v=32b8460311dd" data-en-src="assets/teams/browser-en.svg?v=c7370f4b5de6" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:110px;--size-en:121px"><img alt="腾讯新闻" data-en-alt="Tencent News" src="assets/teams/news-zh.webp?v=0c520ce807c4" data-en-src="assets/teams/news-en.svg?v=aba6125cd203" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:94px;--size-en:107px"><img alt="QQ输入法" data-en-alt="QQ Pinyin" src="assets/teams/pinyin-zh.webp?v=8640f34dca64" data-en-src="assets/teams/pinyin-en.svg?v=849669c4558d" loading="lazy" decoding="async"></li>
+      <li style="--size-zh:118px;--size-en:92px"><img alt="腾讯应用宝" data-en-alt="Tencent MyApp" src="assets/teams/myapp-zh.svg?v=fbb7096ceb0b" data-en-src="assets/teams/myapp-en.svg?v=8e939fe6e2c0" loading="lazy" decoding="async"></li>
+  </ul>
 </section>
 <section class="chapter team" id="team">
   <div class="wrap team-row">
@@ -947,6 +1038,89 @@ document.addEventListener('focusin',e=>{ if(!header.contains(e.target)) toggleMe
 const setHeader=()=>header.classList.toggle('scrolled',scrollY>10);
 window.addEventListener('scroll',setHeader,{passive:true});
 setHeader();
+
+// One real list, with native horizontal swiping and no cloned wordmarks.
+function initTeamStrip() {
+  const strip=one('#team-marks'), toggle=one('.team-toggle');
+  // Keep the short layout on phones turned sideways, too.
+  const narrow=matchMedia('(max-width:760px), (max-width:1130px) and (max-height:540px) and (pointer:coarse)');
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  let visible=false, expanded=false, manual=false, direction=1;
+  let timer, frame, savedColumn=0;
+  const columnWidth=()=>strip.firstElementChild.getBoundingClientRect().width;
+  const column=()=>Math.round(strip.scrollLeft/columnWidth());
+  function stop() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    strip.classList.remove('gliding');
+  }
+  function schedule() {
+    stop();
+    if(visible && narrow.matches && !expanded && !manual && !reduced.matches && !document.hidden)
+      timer=setTimeout(advance,2700);
+  }
+  function advance() {
+    const width=columnWidth(), start=strip.scrollLeft;
+    const last=Math.round((strip.scrollWidth-strip.clientWidth)/width);
+    if(last<=0)return;
+    if(column()>=last)direction=-1;
+    if(column()===0)direction=1;
+    const next=(column()+direction)*width;
+    const begin=performance.now();
+    strip.classList.add('gliding');
+    // Move both rows by one column, then leave the entire logo visible to read.
+    const move=now=>{
+      const t=Math.min(1,Math.max(0,(now-begin)/850));
+      strip.scrollLeft=start+(next-start)*(.5-.5*Math.cos(t*Math.PI));
+      if(t<1)frame=requestAnimationFrame(move);
+      else schedule();
+    };
+    frame=requestAnimationFrame(move);
+  }
+  function renderStrip() {
+    stop();
+    const compact=narrow.matches && !expanded;
+    toggle.hidden=!narrow.matches;
+    toggle.setAttribute('aria-expanded',String(expanded));
+    if(compact){
+      strip.setAttribute('tabindex','0');
+      strip.scrollLeft=savedColumn*columnWidth();
+    }else strip.removeAttribute('tabindex');
+    schedule();
+  }
+  toggle.addEventListener('click',()=>{
+    if(!expanded)savedColumn=column();
+    expanded=!expanded;
+    renderStrip();
+  });
+  // Once the reader takes control, never move the list under their finger.
+  const takeOver=()=>{
+    if(narrow.matches && !expanded){manual=true;stop()}
+  };
+  for(const event of ['pointerdown','focus'])
+    strip.addEventListener(event,takeOver,{passive:true});
+  strip.addEventListener('wheel',e=>{if(e.deltaX || e.shiftKey)takeOver()},{passive:true});
+  strip.addEventListener('keydown',event=>{
+    if(!narrow.matches || expanded || event.altKey || event.ctrlKey || event.metaKey)return;
+    const next={ArrowLeft:column()-1,ArrowRight:column()+1,Home:0,End:strip.children.length}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    takeOver();
+    strip.scrollLeft=next*columnWidth();
+  });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      visible=entry.intersectionRatio>=.75;
+      schedule();
+    },{threshold:.75}).observe(strip);
+  }
+  narrow.addEventListener('change',renderStrip);
+  reduced.addEventListener('change',schedule);
+  document.addEventListener('visibilitychange',schedule);
+  renderStrip();
+}
+initTeamStrip();
+
 const scenarios={
   have:{
     metric:'实付销售额怎么算？',
@@ -1226,7 +1400,7 @@ function renderStory() {
 function bookmark() {
   if (scrollY<8) return null;
   const focusLine=header.offsetHeight+Math.min(67,innerHeight*.09);
-  const anchors=all('.chapter,.intro-text,.art,.choices,.steps h2,.steps p,.definition,.semantic-copy h2,.semantic-copy h3,.reg-title,.handoff>div,.gallery-text h2,.works,.outputs,.examples>div,.examples .board,details,.outro,.foot');
+  const anchors=all('.chapter,.intro-text,.art,.choices,.steps h2,.steps p,.definition,.product-teams,.team-marks li,.semantic-copy h2,.semantic-copy h3,.reg-title,.handoff>div,.gallery-text h2,.works,.outputs,.examples>div,.examples .board,details,.outro,.foot');
   let anchor=null,delta=Infinity,previous=0;
   for(const node of anchors){
     const box=node.getBoundingClientRect();
