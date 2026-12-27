@@ -368,6 +368,13 @@ html:lang(en) .slide h3{font-size:5.12cqw}
 html:lang(en) .reg-title{gap:8px}
 html:lang(en) .works b{letter-spacing:-.02em}
 html:lang(en) .board b{line-height:1.35}
+/* The two labels share a cell. Keep the full label measurable when hidden. */
+.foot-caption{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.foot-caption span{grid-area:1/1}
+html:lang(en) .tagline{width:max-content}
+.tagline-short{display:none}
+html:lang(en) .foot-caption.tight .tagline{visibility:hidden}
+html:lang(en) .foot-caption.tight .tagline-short{display:block}
 @media(hover:hover){
  .mast nav a:hover,.jump:hover,summary:hover,.works button:hover,.tools button:hover,.board:hover,:is(.channels,.choices,.switch,.slide-bar) button:hover,.days button:hover{color:var(--red)}
  .trial:hover{background:#ab301e}
@@ -544,8 +551,10 @@ html:lang(en) .board b{line-height:1.35}
  .outro h2{font-size:clamp(29px,8.55vw,40px)}
  .outro .trial{margin-top:24px}
  .signature{width:100%}
- .foot{padding:20px 0;gap:14px;font-size:13px;flex-wrap:wrap}
- .foot .jump{font-size:13px}
+ .foot{padding:20px 0;gap:14px;font-size:13px}
+ .foot b,.foot .jump{flex:none;white-space:nowrap}
+ .foot .jump{font-size:inherit}
+ html:lang(en) .foot{gap:clamp(9px,2.3vw,14px);font-size:clamp(12px,3vw,13px)}
  .tools{height:auto;min-height:56px;gap:7px;padding:0 6px 0 13px}
  .tools>div{gap:9px}
  .tools b{line-height:1.28;font-size:14px}
@@ -564,7 +573,6 @@ html:lang(en) .board b{line-height:1.35}
  .choices button{font-size:16px}
  html:lang(en) .choices{gap:22px}
  .testcases button{padding:6px 10px}
- html:lang(en) .foot span{flex:1;line-height:1.4}
 }
 @media(max-width:365px){
  .mast .brand{font-size:16px}
@@ -595,7 +603,6 @@ html:lang(en) .board b{line-height:1.35}
  .examples .board{gap:11px}
  th,td,thead th{font-size:13px}
  .foot{gap:9px;font-size:12px}
- .foot .jump{font-size:12px}
 }
 @supports selector(dialog:has(.big)){
  dialog:has(.big:not(.original)){width:min(96vw,max(510px,(94dvh - 64px)*1.18938));height:min(94dvh,calc(80.715vw + 64px))}
@@ -845,7 +852,14 @@ html:lang(en) .board b{line-height:1.35}
 <div class="signature"><video muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" poster="assets/signature.jpg?v=d8718a54b9bf" aria-label="axirow 动态字标" data-en-label="Animated axirow logo" src="assets/brand-motion.mp4?v=821513cbc81e" width="990" height="330"></video></div>
 </div></section>
 </main>
-<footer><div class="wrap foot"><b>© axirow</b><span data-en="AI for data collection and analysis">全链路数据 AI 助手</span><a class="jump" href="#top" data-en="Back to top">回到顶部<svg><use href="#down"/></svg></a></div></footer>
+<footer><div class="wrap foot">
+  <b>© axirow</b>
+  <span class="foot-caption">
+    <span class="tagline" data-en="AI for data collection and analysis">全链路数据 AI 助手</span>
+    <span class="tagline-short" lang="en">AI data assistant</span>
+  </span>
+  <a class="jump" href="#top" data-en="Back to top">回到顶部<svg aria-hidden="true"><use href="#down"/></svg></a>
+</div></footer>
 <dialog aria-labelledby="full-title">
 <div class="tools"><b id="full-title" data-en="Industry dashboards">行业看板示例</b><div><button class="language" type="button" lang="en" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span><span class="short">EN</span></button><button id="zoom">原始尺寸</button><button class="close" aria-label="关闭大图" data-en-label="Close dashboard"><svg><use href="#close"/></svg></button></div></div>
 <div class="big" tabindex="0" aria-label="高清看板，原始尺寸下可滚动" data-en-label="Full dashboard. Scroll to explore at actual size."><img alt="" width="2016" height="1695"></div>
@@ -1157,9 +1171,20 @@ function bookmark() {
     if(modal.open)big.scrollTo(position);
   };
 }
+// The same viewport can have different text widths in an in-app browser.
+const caption=one('.foot-caption'), tagline=one('.foot-caption .tagline');
+function fitFooter() {
+  caption.classList.toggle('tight',tagline.getBoundingClientRect().width>caption.getBoundingClientRect().width);
+}
+if('ResizeObserver' in window){
+  const observer=new ResizeObserver(fitFooter);
+  observer.observe(caption);
+  observer.observe(tagline);
+}else window.addEventListener('resize',fitFooter);
 locale.init({
   bookmark,
   render() {
+    fitFooter();
     toggleMenu(nav.classList.contains('visible'));
     renderScenario();
     plotChannel();
