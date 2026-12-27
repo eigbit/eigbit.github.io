@@ -5,10 +5,12 @@
   const projects = new Map([
     ['3am-bakery', ['凌晨三点的面包店', 'toast', '#c07317', '#fff0d8']],
     ['astra', ['Astra 提示词库', 'star', '#6744df', '#eee9ff']],
+    ['bamboo-blade', ['竹影剑心', 'game', '#a63529', '#ffe9e5']],
     ['bonus-tax', ['年终奖个税测算器', 'calculator', '#315dfa', '#e8efff']],
     ['curtain-model', ['拉窗帘模型', 'curtain', '#df7619', '#fff0de']],
     ['games', ['口袋游戏厅', 'game', '#ed516c', '#ffe8ee']],
     ['jiangnan-papercraft', ['江南水乡 · 立体纸雕', 'bridge', '#018673', '#dcf6ef']],
+    ['modu', ['墨渡', 'bridge', '#266650', '#e2f4ec']],
     ['my-little-planet', ['我的小小星球', 'planet', '#4d5ecb', '#e9ebff']],
     ['paws-off', ['猫猫别推了！', 'paw', '#c66b26', '#ffeddc']],
     ['pawtone', ['听爪 Pawtone', 'audio', '#315ced', '#e5edff']],

@@ -15,12 +15,23 @@
     floe: 'bay.penguin.v1',
     paws: 'paws.danta.01',
     toast: 'bread.bakery03.v1',
-    planet: 'my-tiny-planet.gardens.v1'
+    planet: 'my-tiny-planet.gardens.v1',
+    modu: 'modu-v1',
+    blade: 'bamboo-blade-v1'
   }
   const reactions = ['head','ear','cheek','nose','chin','back','belly','paw','tail','bell','purr','knead']
   const positive = (n,max) => Number.isInteger(n) && n > 0 && n <= max
   function progress(game, state) {
     if (!state || typeof state !== 'object') return ''
+    if (game === 'modu' || game === 'blade') {
+      if (!Array.isArray(state.stages) || state.stages.length !== 5) return ''
+      const boat = game === 'modu'
+      const cleared = state.stages.filter((s,i) => boat
+        ? positive(s?.best, [3,3,4,3,3][i])
+        : ['绝','甲','乙','丙'].includes(s?.grade) && Number.isFinite(s?.score) && s.score >= 0).length
+      if (cleared === 5) return boat ? '五卷皆渡' : '五关尽破'
+      return cleared ? '已过 ' + cleared + '/5 ' + (boat ? '卷' : '关') : ''
+    }
     if (game === 'momo') {
       if (state.version !== 1 || !Array.isArray(state.stamps)) return ''
       const found = new Set(state.stamps)

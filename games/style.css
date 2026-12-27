@@ -396,3 +396,29 @@ html.in-game{overflow:hidden;overscroll-behavior:none}
 .opening > button{background:#fffdf5;min-height:44px;border:2px solid currentColor;border-radius:22px;box-shadow:0 3px #18386466;font-size:15px;font-weight:800;padding:8px 16px}
 .opening > button:first-of-type{background:#ffe880}
 .game-screen iframe{display:block;border:0;width:100%;height:100%;min-width:0;min-height:0}
+
+
+/* The two ink paintings share a row below the original five on wider screens. */
+.modu{--paint:#ffbc81;--edge-color:#c46234;--tint:#ffe1c5;--shine:#ffdeac}
+.blade{--paint:#86d4c9;--edge-color:#268a86;--tint:#ceefe8;--shine:#bef2df}
+.modu .cover img{object-position:13% center}
+.blade .cover img{object-position:50% 47%}
+@media (min-width:961px) and (orientation:landscape), (min-width:1201px), (min-width:560px) and (max-height:570px) and (orientation:landscape){
+  .rack{grid-template-columns:repeat(10,minmax(0,1fr));row-gap:calc(var(--gap) + 6px)}
+  .game{grid-column:span 2}
+  .game.ink{grid-column:span 5}
+  .ink .launch{display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-rows:1fr auto 1fr;column-gap:4%}
+  .ink .cover{grid-area:1/1/4/2;margin-right:0;align-self:stretch;aspect-ratio:1.78;min-height:100%;width:100%}
+  .ink .cover img{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+  .ink h2{margin:0;align-self:end;font-size:calc(var(--title)*1.09)}
+  .ink p{margin:.3em 0 .8em}
+  .ink .start{margin:0 37% 0 0;align-self:end}
+  .ink .preview{width:16%}
+}
+@media (min-width:560px) and (max-width:793px) and (max-height:570px) and (orientation:landscape){
+  .ink .launch{grid-template-rows:1fr 1fr}
+  .ink .cover{grid-row:1/3}
+  .ink h2{margin:0 0 8px;font-size:calc(var(--title)*1.25)}
+  .ink .start{margin-right:calc(33px + var(--gap)*.75)}
+  .ink .preview{width:33px}
+}
