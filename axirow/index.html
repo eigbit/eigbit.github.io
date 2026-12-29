@@ -118,7 +118,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .wrap{width:min(1200px,87vw);margin-inline:auto}
 .mast{position:sticky;top:0;z-index:5;background:var(--paper)}
 .mast.scrolled{box-shadow:0 1px 0 #34202914}
-.headrow,.foot,.actions,.tools,.tools>div,.demo-h,.jump,.trial,.brand,.menu,.close{display:flex;align-items:center}
+.headrow,.actions,.tools,.tools>div,.demo-h,.jump,.trial,.brand,.menu,.close{display:flex;align-items:center}
 .headrow{height:var(--nav);justify-content:space-between}
 .brand{gap:.5em;font-size:24px;width:max-content;flex-shrink:0}
 .mark,.name{display:block;background-image:var(--logo);background-repeat:no-repeat;flex-shrink:0}
@@ -329,11 +329,7 @@ details[open]>summary:after{background-size:94% 1.6px,0 0}
 .outro .trial{margin-top:28px}
 .signature{width:52%}
 .signature video{pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 94%,transparent);filter:brightness(1.002)}
-footer{background:#fdf9f8}
-.foot{padding:30px 0;gap:24px;border-top:1px solid var(--rule);font-size:14px;color:var(--text)}
-.foot .brand{font-size:18px}
-.foot .jump{margin-left:auto;font-size:14px}
-.foot svg{transform:rotate(180deg)}
+.site-footer{--night:#0c0b0d;--pale:#faf9fb;--quiet:#aaa8b1;--line:#2a292e;--light:#ff9661;--stamp:212 205 213;--logo-size:132px}
 body:has(dialog[open]){overflow:hidden}
 dialog{width:96vw;height:94vh;height:94dvh;max-height:none;max-width:none;padding:0;border:none;border-radius:12px;color:var(--ink);background:var(--white)}
 dialog::backdrop{background:#1e1720cc}
@@ -368,13 +364,6 @@ html:lang(en) .slide h3{font-size:5.12cqw}
 html:lang(en) .reg-title{gap:8px}
 html:lang(en) .works b{letter-spacing:-.02em}
 html:lang(en) .board b{line-height:1.35}
-/* The two labels share a cell. Keep the full label measurable when hidden. */
-.foot-caption{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
-.foot-caption span{grid-area:1/1}
-html:lang(en) .tagline{width:max-content}
-.tagline-short{display:none}
-html:lang(en) .foot-caption.tight .tagline{visibility:hidden}
-html:lang(en) .foot-caption.tight .tagline-short{display:block}
 @media(hover:hover){
  .mast nav a:hover,.jump:hover,summary:hover,.works button:hover,.tools button:hover,.board:hover,:is(.channels,.choices,.switch,.slide-bar) button:hover,.days button:hover{color:var(--red)}
  .trial:hover{background:#ab301e}
@@ -547,14 +536,14 @@ html:lang(en) .foot-caption.tight .tagline-short{display:block}
  .questions summary{padding:19px 0;font-size:16px;gap:14px}
  .questions p{margin:0 18px 20px 0;font-size:15px}
  .faq-row{gap:26px}
- .outro-row{padding:62px 0;align-items:start;flex-direction:column;gap:42px}
+ .outro-row{padding:52px 0 46px;align-items:center;text-align:center;flex-direction:column-reverse;gap:48px}
  .outro h2{font-size:clamp(29px,8.55vw,40px)}
- .outro .trial{margin-top:24px}
+ .outro .trial{margin:21px auto 0}
  .signature{width:100%}
- .foot{padding:20px 0;gap:14px;font-size:13px}
- .foot b,.foot .jump{flex:none;white-space:nowrap}
- .foot .jump{font-size:inherit}
- html:lang(en) .foot{gap:clamp(9px,2.3vw,14px);font-size:clamp(12px,3vw,13px)}
+
+
+
+
  .tools{height:auto;min-height:56px;gap:7px;padding:0 6px 0 13px}
  .tools>div{gap:9px}
  .tools b{line-height:1.28;font-size:14px}
@@ -602,7 +591,7 @@ html:lang(en) .foot-caption.tight .tagline-short{display:block}
  .sample .demo-h small{font-size:12px}
  .examples .board{gap:11px}
  th,td,thead th{font-size:13px}
- .foot{gap:9px;font-size:12px}
+
 }
 @supports selector(dialog:has(.big)){
  dialog:has(.big:not(.original)){width:min(96vw,max(510px,(94dvh - 64px)*1.18938));height:min(94dvh,calc(80.715vw + 64px))}
@@ -619,6 +608,129 @@ html:lang(en) .foot-caption.tight .tagline-short{display:block}
  .mast nav,.menu,.actions,.trial,.foot .jump{display:none}
  .hero-row,.chapter,.outro-row{padding:30px 0}
  .hero-row,.work-row,.team-row,.gallery-row,.examples,.questions details,.outro{break-inside:avoid}
+}
+
+/* Dark closing panel. Ink, logo size and focus color come from the brand theme. */
+.site-footer{color:var(--quiet);background:var(--night);font-size:14px;line-height:1.55}
+.foot{max-width:1120px;padding-block:clamp(50px,4.4vw,74px) 0}
+.foot-grid{display:grid;grid-template-columns:1.58fr 1fr 1.09fr 1.1fr auto;column-gap:clamp(24px,2.9vw,54px);align-items:start;padding-bottom:44px}
+.foot-id{display:grid;justify-items:start;gap:14px}
+.foot-logo{display:block;width:var(--logo-size);margin-top:1px}
+.foot-logo img{width:100%;height:auto}
+.foot-id p{color:inherit;line-height:1.95;font-size:13px}
+.foot-id p span{display:block}
+.foot .jump{color:inherit;font-size:13px;font-weight:500;min-height:32px;gap:6px}
+.foot .jump svg{width:16px;height:16px;transform:rotate(180deg);transition:transform .25s var(--ease)}
+.site-footer .foot h2{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;line-height:1.5;color:var(--pale);text-wrap:wrap}
+.foot-col h2{margin-bottom:13px}
+.foot-col>div{display:flex;flex-direction:column;align-items:flex-start}
+.foot-col a,.foot-col .contact-code{display:flex;align-items:center;min-height:32px}
+.foot a,.foot button{transition:color .18s ease}
+.foot :focus-visible{outline:2px solid var(--light);outline-offset:3px;border-radius:3px}
+.foot-mail{display:flex;position:relative;align-items:center;gap:2px;white-space:nowrap}
+.copy-address{display:grid;place-items:center;min-width:30px;min-height:32px}
+.copy-address svg{width:16px;height:16px;stroke-width:1.65}
+.copy-status{position:absolute;bottom:calc(100% + 2px);right:0;background:var(--pale);color:var(--night);font-size:12px;border-radius:5px;line-height:1.5;white-space:normal}
+.copy-status:not(:empty){padding:4px 9px}
+#examples,.questions details[id]{scroll-margin-top:20px}
+
+/* A full-width, native horizontal list is the baseline, including without JS. */
+.connections{padding:24px 0 26px;border-block:1px solid var(--line)}
+.site-footer .connections h2{text-align:center;font-size:13px;font-weight:500;letter-spacing:.09em;color:var(--quiet);margin-bottom:18px}
+html:lang(en) .foot .connections h2{font-size:12px;text-transform:uppercase;letter-spacing:.115em;font-weight:600}
+.platform-window{--fade:clamp(24px,4.6%,64px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;mask-image:linear-gradient(to right,transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent)}
+.platform-window::-webkit-scrollbar{display:none}
+.foot .platform-window:focus-visible{outline-offset:-2px}
+.platform-belt{display:flex;width:max-content;padding-inline:var(--fade)}
+.platform-belt ul{display:flex;gap:21px;list-style:none;padding:5px 0;margin:0}
+.platform-belt li{font-size:14px;letter-spacing:-.01em;font-weight:600;height:38px;padding:0 15px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid #ffffff36;border-radius:6px;color:#f4f4f5;background:#ffffff03}
+.platform-belt img{height:21px;width:21px;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.platform-belt .light{background:#f2f3f5;color:#191a21}
+.platform-belt .starrocks img{width:92px}
+.platform-belt .clickhouse img{filter:brightness(0) saturate(100%) invert(91%) sepia(83%) saturate(1605%) hue-rotate(354deg) brightness(111%) contrast(100%)}
+.platform-belt .mac img{filter:brightness(0) invert(1)}
+.platform-window.looping{overflow-x:hidden}
+.looping .platform-belt{animation:source-loop 69s linear -65.5s infinite paused;padding-inline:0}
+.looping .platform-belt ul{padding-right:21px}
+.looping.scrolling .platform-belt{animation-play-state:running}
+@keyframes source-loop{to{transform:translateX(-50%)}}
+
+/* One mask follows the vector lettering. The other sets an even, screen-sized dot pitch. */
+.foot-type{--pitch:8px;width:83%;aspect-ratio:var(--ratio);margin:clamp(35px,3.2vw,54px) auto 0;position:relative;mask:var(--word) center/contain no-repeat}
+.foot-type::before,.foot-type::after{content:"";position:absolute;inset:0;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect x='2.3' y='2.3' width='3.4' height='3.4' rx='.65'/%3E%3C/svg%3E") 50% 0 / var(--pitch) repeat}
+.foot-type::before{background:linear-gradient(to bottom,rgb(var(--stamp)/.34),rgb(var(--stamp)/.25) 36%,rgb(var(--stamp)/.14) 71%,rgb(var(--stamp)/.015))}
+.foot-type::after{background:radial-gradient(ellipse 20% 90% at var(--mx,50%) var(--my,50%),var(--light),transparent);opacity:0;transition:opacity .5s}
+.site-footer{padding-bottom:clamp(36px,4vw,72px)}
+@media(hover:hover){
+ .platform-window{cursor:grab;user-select:none}
+ .platform-window:active{cursor:grabbing}
+ .foot a:hover,.foot button:hover{color:var(--light)}
+ .foot .jump:hover svg{transform:translateY(-3px) rotate(180deg)}
+ .looping:hover .platform-belt{animation-play-state:paused}
+}
+@media(max-width:1260px){
+ .foot-type{--pitch:7px}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .foot-type:hover::after{opacity:.46}
+}
+@media(max-width:1120px){
+ .foot-grid{column-gap:24px;grid-template-columns:1.35fr 1fr 1.15fr 1.18fr auto}
+ .site-footer{font-size:13px}
+ .site-footer .foot h2{font-size:15px}
+ .foot-type{--pitch:6px}
+ .foot-id p{font-size:12px}
+}
+@media(min-width:761px) and (max-width:970px){
+ .foot{padding-top:42px}
+ .foot-grid{grid-template-columns:1fr 1.12fr 1.15fr auto;row-gap:32px;padding-bottom:32px;column-gap:15px}
+ .foot-id{grid-column:1/-1;display:flex;align-items:center;gap:28px;border-bottom:1px solid var(--line);padding-bottom:26px}
+ .foot-id .jump{margin-left:auto}
+ .foot-id p{line-height:1.6}
+ .foot-type{--pitch:5px}
+}
+@media(max-width:760px){
+ .site-footer{padding-bottom:max(30px,env(safe-area-inset-bottom));font-size:14px}
+ .foot{padding-top:32px}
+ .foot-grid{display:block;padding-bottom:0}
+ .foot-id{grid-template-columns:1fr auto;gap:9px 12px;align-items:center;padding-bottom:23px}
+ .foot-id .jump{grid-area:1/2;min-height:44px}
+ .foot-logo{width:calc(var(--logo-size)*.89);margin:0}
+ .foot-id p{grid-column:1/-1;line-height:1.65}
+ .foot-id p span{display:inline}
+ .foot-id p span+span{margin-left:12px;white-space:nowrap}
+ .foot-col{border-top:1px solid var(--line)}
+ .site-footer .foot-col h2{margin:0;font-size:15px;line-height:1.5}
+ .foot-col h2 button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;text-align:left}
+ .foot-col h2 button::after{content:"";width:8px;height:8px;border:solid var(--quiet);border-width:0 1.5px 1.5px 0;transform:translate(-4px,-2px) rotate(45deg);transition:transform .18s}
+ .foot-col h2 button[aria-expanded=true]::after{transform:translate(-4px,2px) rotate(225deg)}
+ .foot-col>div{padding:0 0 12px}
+ .foot-col a,.foot-col .contact-code,.copy-address{min-height:44px}
+ .copy-address{min-width:44px}
+ .connections{padding:21px 0}
+ .site-footer .connections h2{font-size:12px;margin-bottom:11px}
+ html:lang(en) .foot .connections h2{font-size:11px}
+ .platform-belt ul{gap:14px}
+ .looping .platform-belt ul{padding-right:14px}
+ .platform-belt li{font-size:13px;height:35px;padding-inline:11px}
+ .platform-belt img{width:19px;height:19px}
+ .platform-belt .starrocks img{width:84px}
+ .foot-type{--pitch:4px;width:98%;margin-top:27px}
+ .foot-type::before{background:linear-gradient(to bottom,rgb(var(--stamp)/.48),rgb(var(--stamp)/.36) 38%,rgb(var(--stamp)/.22) 71%,rgb(var(--stamp)/.045))}
+}
+@media(min-width:971px) and (max-height:860px){
+ .site-footer{padding-bottom:32px}
+ .foot{padding-top:44px}
+ .foot-grid{padding-bottom:30px}
+ .connections{padding:18px 0 19px}
+ .foot .connections h2{margin-bottom:13px}
+ .foot-type{margin-top:32px;width:min(82%,max(700px,103vh))}
+}
+@media print{
+ .site-footer{padding:0;background:none;color:var(--ink)}
+ .foot{padding:20px 0}
+ .foot-grid,.foot-id{display:block;padding:0}
+ .foot-col,.foot-logo,.connections,.foot-type,.foot .jump{display:none}
 }
 </style>
 </head>
@@ -827,7 +939,7 @@ html:lang(en) .foot-caption.tight .tagline-short{display:block}
         </article>
       </div>
     </div>
-    <div class="examples">
+    <div class="examples" id="examples">
       <div><h3 data-en="Industry dashboards">行业看板</h3><p data-en="Examples using third-party industry data">第三方行业数据示例</p></div>
 <button class="board" aria-haspopup="dialog" aria-label="放大视频应用活跃分析看板" data-en-label="Enlarge the video app engagement dashboard"><img src="assets/video-zh-thumb.webp?v=e8ecb057a2b6" data-en-src="assets/video-en-thumb.webp?v=bc7e60d7c746" data-full-zh="assets/video-zh.webp?v=3f6bf1c96874" data-full-en="assets/video-en.webp?v=dc569ffb2a20" width="2016" height="1695" alt="国内主流视频应用的行业活跃趋势与时长对比" data-en-alt="Daily active users and time spent on leading video apps in China." loading="lazy"><b data-en="Video app engagement">视频应用活跃分析</b><svg><use href="#expand"/></svg></button>
 <button class="board" aria-haspopup="dialog" aria-label="放大餐饮行业对比看板" data-en-label="Enlarge the restaurant valuations dashboard"><img src="assets/food-zh-thumb.webp?v=b73176b3a00b" data-en-src="assets/food-en-thumb.webp?v=d3af437cc2fd" data-full-zh="assets/food-zh.webp?v=7af2b600bf59" data-full-en="assets/food-en.webp?v=aef6e1ad3021" width="2016" height="1695" alt="港股餐饮板块估值对比，包含多种估值指标的分组图表" data-en-alt="Grouped charts comparing valuation metrics for Hong Kong-listed restaurant companies." loading="lazy"><b data-en="Restaurant valuations">餐饮行业对比</b><svg><use href="#expand"/></svg></button>
@@ -837,11 +949,11 @@ html:lang(en) .foot-caption.tight .tagline-short{display:block}
   <div class="wrap faq-row">
     <h2 data-en="FAQ">常见问题</h2>
     <div class="questions">
-      <details><summary data-en="I have an orders table. Do I need new tracking?">订单表已经有了，还需要埋点吗？</summary><p data-en="If the table includes payment time, amount and channel, you can analyze sales right away. Add tracking for a new feature when you need events your data doesn’t capture.">如果表里有支付时间、实付金额和渠道，就可以直接分析销售变化。要查新功能的使用情况，缺少对应事件时再补埋点。</p></details>
-      <details><summary data-en="Who decides when tracking code goes live?">谁决定埋点代码何时上线？</summary><p data-en="Your engineers do. axirow can open a merge request in supported repositories. Engineers can also test locally, then review, merge and release the code.">研发团队决定。axirow 可以在支持的代码仓库里提交合并请求，工程师也可以在本地联调。代码由团队评审、合入和发布。</p></details>
-      <details><summary data-en="Can I see the filters the AI used?">能核对 AI 用了哪些筛选条件吗？</summary><p data-en="Yes. Review the inputs and results for each step, then compare the filters with field definitions, allowed values and formulas in the knowledge base.">可以。打开分析过程，查看工具收到的参数和执行结果，再对照语义库中的字段定义、枚举值和计算公式。</p></details>
-      <details><summary data-en="Do shared metrics give everyone access to order details?">共享指标时，订单明细也会共享吗？</summary><p data-en="No. Sharing a formula leaves data permissions in place. A query returns only the records that person is allowed to see.">指标定义和数据权限分开管理。同事可以使用相同的公式，查询结果只包含他们有权查看的记录。</p></details>
-      <details><summary data-en="Can my team receive the report every week?">每周的报告能自动发给团队吗？</summary><p data-en="Yes. Schedule the queries, charts and report for the time you choose. Teammates with access can reuse the analysis and the dashboard.">可以。把取数、制图和生成周报设为定时任务，指定发送时间。团队也能按权限复用同一套分析方法和看板。</p></details>
+      <details id="existing-data"><summary data-en="I have an orders table. Do I need new tracking?">订单表已经有了，还需要埋点吗？</summary><p data-en="If the table includes payment time, amount and channel, you can analyze sales right away. Add tracking for a new feature when you need events your data doesn’t capture.">如果表里有支付时间、实付金额和渠道，就可以直接分析销售变化。要查新功能的使用情况，缺少对应事件时再补埋点。</p></details>
+      <details id="release"><summary data-en="Who decides when tracking code goes live?">谁决定埋点代码何时上线？</summary><p data-en="Your engineers do. axirow can open a merge request in supported repositories. Engineers can also test locally, then review, merge and release the code.">研发团队决定。axirow 可以在支持的代码仓库里提交合并请求，工程师也可以在本地联调。代码由团队评审、合入和发布。</p></details>
+      <details id="verification"><summary data-en="Can I see the filters the AI used?">能核对 AI 用了哪些筛选条件吗？</summary><p data-en="Yes. Review the inputs and results for each step, then compare the filters with field definitions, allowed values and formulas in the knowledge base.">可以。打开分析过程，查看工具收到的参数和执行结果，再对照语义库中的字段定义、枚举值和计算公式。</p></details>
+      <details id="access"><summary data-en="Do shared metrics give everyone access to order details?">共享指标时，订单明细也会共享吗？</summary><p data-en="No. Sharing a formula leaves data permissions in place. A query returns only the records that person is allowed to see.">指标定义和数据权限分开管理。同事可以使用相同的公式，查询结果只包含他们有权查看的记录。</p></details>
+      <details id="weekly-reports"><summary data-en="Can my team receive the report every week?">每周的报告能自动发给团队吗？</summary><p data-en="Yes. Schedule the queries, charts and report for the time you choose. Teammates with access can reuse the analysis and the dashboard.">可以。把取数、制图和生成周报设为定时任务，指定发送时间。团队也能按权限复用同一套分析方法和看板。</p></details>
     </div>
   </div>
 </section>
@@ -852,19 +964,244 @@ html:lang(en) .foot-caption.tight .tagline-short{display:block}
 <div class="signature"><video muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" poster="assets/signature.jpg?v=d8718a54b9bf" aria-label="axirow 动态字标" data-en-label="Animated axirow logo" src="assets/brand-motion.mp4?v=821513cbc81e" width="990" height="330"></video></div>
 </div></section>
 </main>
-<footer><div class="wrap foot">
-  <b>© axirow</b>
-  <span class="foot-caption">
-    <span class="tagline" data-en="AI for data collection and analysis">全链路数据 AI 助手</span>
-    <span class="tagline-short" lang="en">AI data assistant</span>
-  </span>
-  <a class="jump" href="#top" data-en="Back to top">回到顶部<svg aria-hidden="true"><use href="#down"/></svg></a>
-</div></footer>
+<footer class="site-footer" id="footer">
+  <div class="wrap foot">
+    <nav class="foot-grid" aria-label="页脚导航" data-en-label="Footer navigation">
+      <div class="foot-id">
+        <a class="foot-logo" href="#top" aria-label="axirow 首页" data-en-label="axirow home"><img src="assets/footer-logo.svg?v=79d92bde600d" alt="axirow"></a>
+        <p><span data-en="AI for data collection and analysis">全链路数据 AI 助手</span><span>© <time>2026</time> axirow</span></p>
+        <a class="jump" href="#top" data-en="Back to top">回到顶部<svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
+      <section class="foot-col">
+        <h2><span data-en="Product">产品</span></h2>
+        <div id="foot-product">
+          <a href="#workflow" data-use="have" data-en="Data analysis">数据分析</a>
+          <a href="#workflow" data-use="new" data-en="Event tracking">埋点采集</a>
+          <a href="#team" data-en="Semantic layer">企业语义层</a>
+          <a href="#weekly-reports" data-en="Scheduled reports">定时报告</a>
+        </div>
+      </section>
+      <section class="foot-col">
+        <h2><span data-en="Visualizations">可视化示例</span></h2>
+        <div id="foot-examples">
+          <a href="#gallery" data-visual="live" data-en="Live dashboard">动态看板</a>
+          <a href="#gallery" data-visual="deck" data-en="Slide deck">PPT 简报</a>
+          <a href="#gallery" data-visual="page" data-en="Web report">网页报告</a>
+          <a href="#gallery" data-visual="art" data-en="Data illustration">数据插画</a>
+          <a href="#examples" data-en="Industry dashboards">行业看板</a>
+        </div>
+      </section>
+      <section class="foot-col">
+        <h2><span data-en="FAQ">常见问题</span></h2>
+        <div id="foot-resources">
+          <a href="#existing-data" data-en="Using existing data">接入已有数据</a>
+          <a href="#release" data-en="Releasing tracking code">上线埋点代码</a>
+          <a href="#verification" data-en="Checking AI results">核对分析结果</a>
+          <a href="#access" data-en="Data access">数据权限</a>
+        </div>
+      </section>
+      <section class="foot-col">
+        <h2><span data-en="Contact us">联系我们</span></h2>
+        <div id="foot-contact">
+          <div class="foot-mail">
+            <a href="mailto:support@axirow.ai">support@axirow.ai</a>
+            <button type="button" class="copy-address" hidden aria-label="复制邮箱" data-en-label="Copy email address">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4c0-.6-.6-1-1.2-1H5a2 2 0 0 0-2 2v9c0 .8.6 1.4 1.4 1.4H5"/></svg>
+            </button>
+            <span class="copy-status" role="status"></span>
+          </div>
+        </div>
+      </section>
+    </nav>
+    <section class="connections" aria-labelledby="platform-title">
+      <h2 id="platform-title" data-en="Data sources &amp; platforms">数据源与采集平台</h2>
+      <div class="platform-window" role="group" tabindex="0" aria-label="支持的数据库、文件和平台，可左右滚动" data-en-label="Supported databases, files and platforms. Scroll horizontally to explore.">
+        <div class="platform-belt">
+          <ul role="list">
+            <li class="light"><img loading="lazy" decoding="async" alt="" src="assets/sources/mysql.webp?v=e84f8ea19ac1"><span>MySQL</span></li>
+            <li class="clickhouse"><img loading="lazy" decoding="async" alt="" src="assets/sources/clickhouse.webp?v=6f97db22160d"><span>ClickHouse</span></li>
+            <li class="light starrocks"><img loading="lazy" decoding="async" alt="StarRocks" src="assets/sources/starrocks.webp?v=307c7cc95581"></li>
+            <li><img loading="lazy" decoding="async" alt="" src="assets/sources/excel.svg?v=e4a882f333fc"><span>Excel / CSV</span></li>
+            <li class="light"><img loading="lazy" decoding="async" alt="" src="assets/sources/ios.svg?v=c29527b52c62"><span>iOS</span></li>
+            <li><img loading="lazy" decoding="async" alt="" src="assets/sources/android.svg?v=0145b7fb0823"><span>Android</span></li>
+            <li><img loading="lazy" decoding="async" alt="" src="assets/sources/web.svg?v=49d224876880"><span>Web / H5</span></li>
+            <li class="light"><img loading="lazy" decoding="async" alt="" src="assets/sources/windows.svg?v=5b01ddb32b15"><span>Windows</span></li>
+            <li><img loading="lazy" decoding="async" alt="" src="assets/sources/wechat.svg?v=a98ea7f1d2b2"><span data-en="Mini Programs">小程序</span></li>
+            <li><img loading="lazy" decoding="async" alt="" src="assets/sources/linux.svg?v=7ef0d958b2ba"><span>Linux</span></li>
+            <li class="light"><img loading="lazy" decoding="async" alt="" src="assets/sources/harmony.svg?v=6470b1d76ec7"><span>HarmonyOS</span></li>
+            <li class="mac"><img loading="lazy" decoding="async" alt="" src="assets/sources/ios.svg?v=c29527b52c62"><span>macOS</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <div class="foot-type" aria-hidden="true" style="--word:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjI1NSA4NjkgODM0IDIwMiIgd2lkdGg9IjgzNCIgaGVpZ2h0PSIyMDIiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iYXhpcm93Ij4KPHRpdGxlPmF4aXJvdzwvdGl0bGU+CjxnIGZpbGw9IiNGRkZGRkYiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CjxwYXRoIGQ9Ik0zNzEuOCA5NDguOEMzNjAuNyA5MzcuNSAzNDYuMSA5MzEuMyAzMjcuNSA5MzEuM0MyODkuNCA5MzEuMyAyNjAuNyA5NjEuMiAyNjAuNyA5OTguOEMyNjAuNyAxMDM3LjEgMjg4LjkgMTA2Ni40IDMyNy45IDEwNjYuNEMzNDUuNiAxMDY2LjQgMzYwLjUgMTA1OS44IDM3MS44IDEwNDguM1YxMDYzLjJINDAzLjNWOTM0LjRIMzcxLjhaTTMzMi4yIDk2MC40QzM1NC41IDk2MC40IDM3MS4xIDk3Ny42IDM3MS4xIDk5OC44QzM3MS4xIDEwMjAuMSAzNTQgMTAzNy4xIDMzMi4yIDEwMzcuMUMzMTAgMTAzNy4xIDI5My40IDEwMjAuMSAyOTMuNCA5OTguOEMyOTMuNCA5NzYuOSAzMTAuMiA5NjAuNCAzMzIuMiA5NjAuNFoiLz4KPHBhdGggZD0iTTQyMCA5MzQuNEg0NTdMNDg3LjI1IDk3My44TDUxOC40NSA5MzQuNEg1NTUuMTVMNTA2LjkgOTk2LjM1TDU1OC4yNSAxMDYzLjJINTIwLjVMNDg2LjYgMTAxOC43TDQ1MiAxMDYzLjJINDE1LjFMNDY3LjkgOTk2LjM1WiIvPgo8ZWxsaXBzZSBjeD0iNTkxLjc1IiBjeT0iODkzLjM1IiByeD0iMTkuNCIgcnk9IjE5LjgiLz48cGF0aCBkPSJNNTc1LjQgOTM0LjRINjA3LjQ1VjEwNjMuMkg1NzUuNFoiLz4KPHBhdGggZD0iTTYzNS4yNSA5MzQuNEg2NjUuOVY5NDkuNTVDNjc0LjUgOTM3LjYgNjg3LjMgOTMxLjMgNzAyLjkgOTMxLjNDNzA4LjYgOTMxLjMgNzEzLjIgOTMyLjQgNzE3LjU1IDkzNC4zNUw3MTIuNyA5NjMuNjVDNzA3LjUgOTYyLjQgNzAyLjkgOTYxLjk1IDY5OC44IDk2MS45NUM2NzguMSA5NjEuOTUgNjY2Ljk1IDk3NS43NSA2NjYuOTUgOTk3LjFWMTA2My4ySDYzNS4yNVoiLz4KPHBhdGggZD0iTTc5MS42NSA5MzEuM0M4MzIuNyA5MzEuMyA4NjIuMiA5NjAuNSA4NjIuMiA5OTguN0M4NjIuMiAxMDM2LjQ1IDgzMS45NSAxMDY2LjQgNzkxLjUgMTA2Ni40Qzc1MC44IDEwNjYuNCA3MjAuNiAxMDM3LjEgNzIwLjYgOTk4LjdDNzIwLjYgOTYwLjI1IDc1MC45IDkzMS4zIDc5MS42NSA5MzEuM1pNNzkxLjUgOTYwLjRDNzY5LjY1IDk2MC40IDc1MyA5NzYuNjUgNzUzIDk5OC43Qzc1MyAxMDIwLjg1IDc2OS43NSAxMDM3LjEgNzkxLjUgMTAzNy4xQzgxMy4zIDEwMzcuMSA4MzAgMTAyMC42NSA4MzAgOTk4LjdDODMwIDk3Ni45IDgxMy4xIDk2MC40IDc5MS41IDk2MC40WiIvPgo8cGF0aCBkPSJNODY2LjU1IDkzNC40SDkwMC4yNUw5MjkuMSAxMDE3Ljk1TDk2MC42NSA5MzQuNEg5OTAuMUwxMDIxLjkgMTAxNy45NUwxMDUwLjU1IDkzNC40SDEwODMuNkwxMDM3IDEwNjMuMkgxMDA3LjlMOTc1LjMgOTc4LjRMOTQyLjI1IDEwNjMuMkg5MTMuNDVaIi8+CjwvZz4KPC9zdmc+Cg==);--ratio:834/202"></div>
+  </div>
+</footer>
 <dialog aria-labelledby="full-title">
 <div class="tools"><b id="full-title" data-en="Industry dashboards">行业看板示例</b><div><button class="language" type="button" lang="en" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span><span class="short">EN</span></button><button id="zoom">原始尺寸</button><button class="close" aria-label="关闭大图" data-en-label="Close dashboard"><svg><use href="#close"/></svg></button></div></div>
 <div class="big" tabindex="0" aria-label="高清看板，原始尺寸下可滚动" data-en-label="Full dashboard. Scroll to explore at actual size."><img alt="" width="2016" height="1695"></div>
 </dialog>
 <script>'use strict';
+(() => {
+  const foot=document.querySelector('.site-footer');
+  const byId=id=>document.getElementById(id);
+  foot.querySelector('time').textContent=new Date().getFullYear();
+
+  // Keep the original controls in charge of selecting a workflow or report.
+  // The browser still owns the anchor jump, history and keyboard position.
+  foot.addEventListener('click',event=>{
+    const a=event.target.closest('a[href^="#"]');
+    if(!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    const {use,visual}=a.dataset;
+    if(use)document.querySelector('.choices [data-path="'+use+'"]').click();
+    if(visual)document.querySelector('.works [data-board="'+visual+'"]').click();
+    const target=byId(a.hash.slice(1));
+    if(target?.matches('.questions details'))target.open=true;
+  });
+  function openAnswer(){
+    const target=byId(location.hash.slice(1));
+    if(target?.matches('.questions details'))target.open=true;
+  }
+  window.addEventListener('hashchange',openAnswer);
+  openAnswer();
+
+  // Static headings on desktop; real, keyboard-operable disclosures on phones.
+  const compact=matchMedia('(max-width:760px)');
+  for(const heading of foot.querySelectorAll('.foot-col h2')){
+    const contents=heading.nextElementSibling, label=heading.firstElementChild;
+    const button=document.createElement('button');
+    button.type='button';
+    button.setAttribute('aria-controls',contents.id);
+    function expand(open){
+      contents.hidden=!open;
+      button.setAttribute('aria-expanded',String(open));
+    }
+    function layout(){
+      if(compact.matches){
+        heading.append(button);
+        button.append(label);
+        expand(contents.contains(document.activeElement));
+      }else{
+        heading.replaceChildren(label);
+        expand(true);
+      }
+    }
+    button.addEventListener('click',()=>expand(contents.hidden));
+    compact.addEventListener('change',layout);
+    layout();
+  }
+
+  const copy=foot.querySelector('.copy-address');
+  if(navigator.clipboard?.writeText){
+    const email=foot.querySelector('.foot-mail a');
+    const status=foot.querySelector('.copy-status');
+    let clear;
+    const dismiss=()=>{clearTimeout(clear);status.textContent=''};
+    copy.hidden=false;
+    copy.addEventListener('blur',dismiss);
+    copy.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(email.textContent);
+        status.textContent=locale.t('邮箱已复制','Email copied');
+      }catch{
+        const range=document.createRange();
+        range.selectNodeContents(email);
+        const selection=getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent=locale.t('请复制选中的邮箱','Copy the selected address');
+      }
+      clearTimeout(clear);
+      clear=setTimeout(dismiss,2000);
+    });
+  }
+
+  // Scroll the decorative copy only while visible. Takeover converts the current
+  // frame into a native scroll position without snapping back to the first mark.
+  const reel=foot.querySelector('.platform-window');
+  const belt=reel.firstElementChild;
+  const list=belt.firstElementChild;
+  const twin=list.cloneNode(true);
+  twin.setAttribute('aria-hidden','true');
+  twin.setAttribute('inert','');
+  belt.append(twin);
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  let visible=false, manual=false;
+  function updateMotion(){
+    reel.classList.toggle('scrolling',visible && !manual && !document.hidden && !reduce.matches);
+  }
+  function nativeScroll(){
+    if(!reel.classList.contains('looping'))return;
+    const edge=reel.getBoundingClientRect().left;
+    const offset=edge-list.getBoundingClientRect().left;
+    reel.classList.remove('looping','scrolling');
+    twin.hidden=true;
+    const inset=list.getBoundingClientRect().left-edge;
+    // Near the seam, bring the already-passed marks round to the far end.
+    // The manual list stays finite, with each source appearing exactly once.
+    let left=offset+inset;
+    const end=reel.scrollWidth-reel.clientWidth;
+    while(left>end*.6 && list.children.length>1){
+      const first=list.firstElementChild;
+      const step=first.nextElementSibling.offsetLeft-first.offsetLeft;
+      if(step<=0 || step>left)break;
+      list.append(first);
+      left-=step;
+    }
+    reel.scrollLeft=left;
+  }
+  function mode(){
+    if(reduce.matches || manual || !('IntersectionObserver' in window)){
+      nativeScroll();
+      twin.hidden=true;
+    }else{
+      reel.scrollLeft=0;
+      twin.hidden=false;
+      reel.classList.add('looping');
+      updateMotion();
+    }
+  }
+  function takeOver(){manual=true;nativeScroll()}
+  reel.addEventListener('focus',takeOver);
+  reel.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary || event.button!==0)return;
+    takeOver();
+    if(event.pointerType!=='mouse')return; // Touch and trackpads use native scrolling.
+    const start=reel.scrollLeft+event.clientX;
+    const drag=e=>{reel.scrollLeft=start-e.clientX};
+    reel.setPointerCapture(event.pointerId);
+    reel.addEventListener('pointermove',drag);
+    reel.addEventListener('lostpointercapture',()=>reel.removeEventListener('pointermove',drag),{once:true});
+  });
+  reel.addEventListener('wheel',e=>{if(e.deltaX || e.shiftKey)takeOver()},{passive:true});
+  reel.addEventListener('keydown',event=>{
+    if(event.altKey||event.metaKey||event.ctrlKey)return;
+    const target={ArrowLeft:reel.scrollLeft-150,ArrowRight:reel.scrollLeft+150,Home:0,End:reel.scrollWidth}[event.key];
+    if(target===undefined)return;
+    event.preventDefault();
+    reel.scrollLeft=target;
+  });
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      updateMotion();
+    }).observe(reel);
+  }
+  reduce.addEventListener('change',mode);
+  document.addEventListener('visibilitychange',updateMotion);
+  mode();
+
+  const word=foot.querySelector('.foot-type');
+  const fine=matchMedia('(hover:hover) and (pointer:fine)');
+  word.addEventListener('pointermove',e=>{
+    if(reduce.matches||!fine.matches)return;
+    const rect=word.getBoundingClientRect();
+    word.style.setProperty('--mx',(e.clientX-rect.left)+'px');
+    word.style.setProperty('--my',(e.clientY-rect.top)+'px');
+  });
+})();
+
+'use strict';
 const t = locale.t;
 const one = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
@@ -968,7 +1305,7 @@ one('.tracking-link').addEventListener('click',()=>one('.choices [data-path="new
 one('.intro-text .jump').addEventListener('click',()=>{
   if(!document.documentElement.classList.contains('flow-first'))one('.choices [data-path="have"]').click();
 });
-const modal=one('dialog'),full=one('.big img'),big=one('.big'),zoom=one('#zoom');
+const modal=one('dialog[aria-labelledby="full-title"]'),full=one('.big img'),big=one('.big'),zoom=one('#zoom');
 let previousBoard;
 const forms=all('[data-board]');
 forms.forEach(b=>b.onclick=()=>{
@@ -1171,20 +1508,9 @@ function bookmark() {
     if(modal.open)big.scrollTo(position);
   };
 }
-// The same viewport can have different text widths in an in-app browser.
-const caption=one('.foot-caption'), tagline=one('.foot-caption .tagline');
-function fitFooter() {
-  caption.classList.toggle('tight',tagline.getBoundingClientRect().width>caption.getBoundingClientRect().width);
-}
-if('ResizeObserver' in window){
-  const observer=new ResizeObserver(fitFooter);
-  observer.observe(caption);
-  observer.observe(tagline);
-}else window.addEventListener('resize',fitFooter);
 locale.init({
   bookmark,
   render() {
-    fitFooter();
     toggleMenu(nav.classList.contains('visible'));
     renderScenario();
     plotChannel();
